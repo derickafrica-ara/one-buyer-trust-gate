@@ -1,6 +1,8 @@
 .PHONY: setup demo test eval eval-claude sync-policy check docker org-deploy org-agent org-check org-test
 
 PY ?= python3
+# sf CLI alias of the target org; override with: make org-check ORG=myalias
+ORG ?= trustgate
 VENV := .venv
 BIN := $(VENV)/bin
 
@@ -30,24 +32,24 @@ docker:           ## two containers: boundary + console
 	docker compose up --build
 
 org-deploy:       ## deploy Apex, CMDT policy, credentials, permset (not the agent) to the default org
-	sf project deploy start \
+	sf project deploy start --target-org $(ORG) \
 	  --source-dir force-app/main/default/classes \
 	  --source-dir force-app/main/default/objects \
 	  --source-dir force-app/main/default/customMetadata \
 	  --source-dir force-app/main/default/externalCredentials \
 	  --source-dir force-app/main/default/namedCredentials \
 	  --source-dir force-app/main/default/permissionsets
-	sf org assign permset --name Trust_Gate_Agent
+	sf org assign permset --name Trust_Gate_Agent --target-org $(ORG)
 
 org-agent:        ## validate + publish the Agent Script bundle (set default_agent_user first)
-	sf agent validate authoring-bundle --api-name Platts_SDR_Agent
-	sf agent publish authoring-bundle --api-name Platts_SDR_Agent
+	sf agent validate authoring-bundle --api-name Platts_SDR_Agent --target-org $(ORG)
+	sf agent publish authoring-bundle --api-name Platts_SDR_Agent --target-org $(ORG)
 
 org-check:        ## run the two live checks (boundary callout, data graph) as anonymous Apex
-	sf apex run --file scripts/org/check_boundary.apex | grep -E "USER_DEBUG|Error|error" || true
-	sf apex run --file scripts/org/check_datagraph.apex | grep -E "USER_DEBUG|Error|error" || true
+	sf apex run --target-org $(ORG) --file scripts/org/check_boundary.apex | grep -E "USER_DEBUG|Error|error" || true
+	sf apex run --target-org $(ORG) --file scripts/org/check_datagraph.apex | grep -E "USER_DEBUG|Error|error" || true
 
 org-test:         ## Apex tests + Agentforce test spec in the org
-	sf apex run test --class-names TrustGateTest --class-names BuyerContextActionTest --result-format human --wait 10
-	sf agent test create --spec specs/Platts_SDR_Agent-testSpec.yaml --api-name Platts_SDR_Trust_Gate_Tests
-	sf agent test run --api-name Platts_SDR_Trust_Gate_Tests --wait 10 --result-format human
+	sf apex run test --target-org $(ORG) --class-names TrustGateTest --class-names BuyerContextActionTest --result-format human --wait 10
+	sf agent test create --target-org $(ORG) --spec specs/Platts_SDR_Agent-testSpec.yaml --api-name Platts_SDR_Trust_Gate_Tests
+	sf agent test run --target-org $(ORG) --api-name Platts_SDR_Trust_Gate_Tests --wait 10 --result-format human
