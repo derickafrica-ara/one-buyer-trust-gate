@@ -132,7 +132,7 @@ Then, once:
 4. Set `default_agent_user` in `force-app/main/default/aiAuthoringBundles/Platts_SDR_Agent/Platts_SDR_Agent.agent`, then `make org-agent` validates and publishes the agent. Activate it in Setup.
 5. `make org-test` runs the Apex tests and the 49-case Agentforce test spec. `python -m evals.run --agentforce` runs the 48 prompts through the Agent API.
 
-**Live org results** ([docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md), Developer Edition, 2026-12-11): the Apex deploys and its tests run; the boundary callout through the Named Credential returns PERSONALIZED with commercial fields stripped; the `CdpQuery` data graph call reaches Data 360. Still to verify: the Agent Script bundle and the data graph lookup-key syntax. The first deploy found three bugs the local checks missed (a reserved Apex word, the credential protocol, the header formula); all are fixed.
+**Live org results** ([docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md), Developer Edition, 2026-12-11): the Apex deploys; the boundary callout through the Named Credential returns PERSONALIZED with commercial fields stripped; the `CdpQuery` data graph call reaches Data 360. Still to verify: the Agent Script bundle and the data graph lookup-key syntax. The first deploy found three bugs the local checks missed (a reserved Apex word, the credential protocol, the header formula); all are fixed.
 
 ---
 
