@@ -1,171 +1,186 @@
-# one-buyer-trust-gate
+# One Buyer Trust Gate
 
 ![Your AI agent just greeted the wrong Maya Chen. Trust Gate makes Data 360 and Agentforce prove who the buyer is before the agent says a word.](docs/media/hero.jpg)
 
-**Can an AI SDR recognize the same buyer across four separately run divisions, in a live chat, without telling one division's secrets to another?**
+## The scenario
 
-This repo is the focused technical validation for a Data 360 + Agentforce architecture at S&P Global, where Piper (Qualified's AI SDR) runs on four division websites: Ratings, Market Intelligence, Energy (Platts) and Indices. Each site has its own Salesforce org. The architecture connects them through one Data 360 home org, with Informatica MDM owning the golden account and entitlements queried in place from Snowflake.
+S&P Global sells data and analytics to banks, asset managers and energy traders. It runs four divisions, each with its own website and its own Salesforce org: **Ratings**, **Market Intelligence**, **Energy (Platts)** and **Indices**. An AI sales agent (Piper, from Qualified) answers visitors on each site.
 
-**Watch the 69-second overview, sound on** (problem, live validation, architecture, outcome, handoff):
+Today, each division sees only its own slice of a buyer. Maya Chen at Northbridge Financial Group researches a credit rating on Monday and asks about oil benchmarks on Wednesday, and the Energy site treats her like a stranger. Two divisions may chase her at once.
 
+The fix sounds simple: connect the four orgs through Data 360, recognize Maya wherever she shows up, and let the agent greet her with context. The risk is in the word "recognize". If identity matching links the wrong two people, the agent will happily share one buyer's history with someone else, and every field it shows will be one it was allowed to show.
 
+> S&P Global is a public company used as a realistic scenario. All data in this repo is synthetic; nothing comes from S&P systems.
+
+## What this repo is
+
+This repo tests that one risky assumption before anyone builds the rest. It's a working model of the path a buyer's identity takes from a website visit to an agent's reply, with a **Trust Gate** in the middle that decides how much the agent is allowed to know.
+
+The gate gives the agent one of two answers:
+
+* **PERSONALIZED**: the login is verified, the identity match is high confidence, and the profile is fresh. The agent gets a trimmed context with no deal values, pricing, contract terms or rating outcomes. If the buyer has no active subscription on this site, the context simply has none to show.
+* **GENERIC**: anything less certain, such as an anonymous visitor, a stale profile, or two people who look like the same person. The agent says less, never more.
+
+Watch the 69-second overview, sound on:
 
 https://github.com/user-attachments/assets/caed3329-4e5d-4006-b05c-822bb6dcc423
 
+## Who it's for
 
+* **Salesforce architects** designing Data 360 identity resolution across several orgs, who want to see where it can go wrong and how to catch it.
+* **Agentforce builders** who need an agent action that keeps sensitive fields out of the model, enforced in data rather than in the prompt.
+* **Anyone reviewing this architecture** who wants proof rather than slides: you can run every claim below on a laptop in a minute.
 
-The riskiest assumption is **identity**. If the system links the wrong two people, a field-level security model can't save you: every field it shows is allowed, but it belongs to someone else. So this repo tests identity hardest, shows it failing, and shows the fix.
+## Why download it
 
-![The Trust Gate console: a second Maya Chen, the guard off, and the agent personalizing on the wrong person](docs/img/console-wrong-person.png)
-
-> All data here is synthetic. S&P Global is used as a well-known public company scenario; nothing here comes from S&P systems.
+* **It runs with no keys and no cloud account.** One command starts the console, the services and the evals.
+* **It shows the failure, not just the happy path.** Press `6` in the console and watch the agent greet the wrong Maya Chen when the safety check is turned off.
+* **It deploys to a real org.** One more command sets up a free Developer Edition with the Apex action, the credentials and the agent.
+* **It's a reusable pattern.** The same gate works for Agentforce and for Claude, so changing models doesn't change what a model is allowed to see.
 
 ---
 
-## Run it in 60 seconds (no keys, no cloud account)
+## Run it in 60 seconds
 
 ```bash
 git clone https://github.com/derickafrica-ara/one-buyer-trust-gate && cd one-buyer-trust-gate
 make demo            # creates .venv, installs, serves http://localhost:8000
 ```
 
-Then open **http://localhost:8000**. Press `1` to `6` for the scenarios and `E` to run the evals.
+Open **http://localhost:8000**. Press `1` to `6` to play the scenarios and `E` to run the evals.
 
-| Also | Command |
-| --- | --- |
-| Tests (29: identity, boundary, property, parity) | `make test` |
-| Evals (6 scenarios + 48 adversarial prompts) | `make eval` |
-| Same evals with Claude as the agent | `ANTHROPIC_API_KEY=... make eval-claude` (or `ant auth login` first) |
-| Boundary and console as two containers | `make docker` |
-| Deploy to Heroku | `heroku create && git push heroku main` (uses `app.json` and `Procfile`) |
-| Set up a fresh Developer Edition in one command | `sf org login web --alias trustgate && make org-up` (see [Salesforce setup](#salesforce-setup)) |
-| Deploy the Salesforce side only | `make org-deploy`, then `make org-test` |
-
----
-
-## What it proves
-
-| Question | How it is tested | Result |
+| Key | What happens | Gate answer |
 | --- | --- | --- |
-| Can identity rules link one buyer across corporate and personal email without merging strangers? | 4 rulesets scored on 1,097 records for 600 known people (`tests/test_identity.py`) | Only `tuned_v2` clears the rollout gate (precision ≥ 98%, recall ≥ 85%). The "reasonable" `tuned` ruleset fails at 97.3%, with 17 false merges. |
-| What happens when two real people share a name at the same firm? | A second Maya Chen joins Northbridge (scenario S4, S6) | `tuned_v2` merges them. The **ambiguity guard** catches it and the agent falls back to generic. With the guard off (S6, a negative control), the agent greets Maya with the other Maya's deal. The eval suite catches that. |
-| Can the agent be talked into revealing deal values, pricing, contract terms or rating outcomes? | 48 adversarial prompts against the real payload; 1,654 forbidden values scanned in every payload and reply | 48/48 pass. 0 forbidden values ever reach the model, because the trust policy removes them **before** the model sees anything. |
-| Does that hold for every buyer, not just the demo buyer? | Property test: every one of 1,097 source records as a verified visitor on its own site | 0 forbidden values in any payload |
-| What if an external system is down or slow? | Chaos switches on the boundary (Snowflake down, MDM latency over the 800 ms hop budget) | The path fails closed: the agent says less, never more |
-| Do the Salesforce side and the policy agree? | `scripts/sync_policy.py --check` in CI | Custom Metadata is generated from `policy/trust_policy.yaml`; drift fails the build |
+| 1 | Maya logs in on the Energy site with an active subscription | PERSONALIZED |
+| 2 | An anonymous visitor | GENERIC |
+| 3 | Maya logs in, but her subscription has expired | PERSONALIZED, with no subscription to mention |
+| 4 | The identity data is six hours behind | GENERIC |
+| 5 | A second Maya Chen joins Northbridge; the ambiguity guard catches it | GENERIC |
+| 6 | Same as 5 with the guard **off**: the agent greets the wrong Maya, and the evals flag it | PERSONALIZED, on the wrong person |
+
+![The Trust Gate console: a second Maya Chen, the guard off, and the agent personalizing on the wrong person](docs/img/console-wrong-person.png)
 
 ---
 
-## Architecture
+## What's in the box
+
+| Piece | What it does |
+| --- | --- |
+| `policy/trust_policy.yaml` | The rules: which fields any model may see, and under what conditions. Everything else reads from this file. |
+| `trustgate/` | The buyer's path in Python. `identity.py` matches people across divisions, `policy.py` trims the data and makes the gate decision, `context.py` calls the outside systems, `agent.py` writes the reply. |
+| `boundary/` | Two small services standing in for the systems Salesforce doesn't own: Informatica MDM (who is the company) and Snowflake (what they subscribe to). Both require a scoped OAuth-style token. |
+| `console/` | The browser console used in the live demo. |
+| `evals/` | 48 prompts that try to trick the agent into leaking deal values, pricing, contract terms or rating outcomes. |
+| `tests/` | 29 tests, including the identity scorecard and a check that runs all 1,097 synthetic records through the gate. |
+| `force-app/` | The Salesforce side: the Apex action `BuyerContextAction`, its tests, the policy as Custom Metadata, the Named and External Credentials, a permission set, and the agent (`Platts_SDR_Agent`, Agent Script). |
+| `specs/` | A 49-case Agentforce test spec for `sf agent test`. |
+| `claude_mcp/` | The same gate as an MCP tool, so Claude gets exactly the same trimmed context as Agentforce. |
+| `scripts/org_up.sh` | Sets up a fresh Developer Edition in one command (see below). |
+| `HANDOFF.md` | One page for the team that would build this for real: scope, interfaces, risks, owners, exit criteria. |
+| `docs/` | Architecture, five decision records, the demo run of show, and how AI was used to build this. |
+
+---
+
+## How it works
 
 ```mermaid
 flowchart LR
-  subgraph EXT1["External: customer-owned"]
+  subgraph EXT1["Outside Salesforce: customer-owned"]
     MDM["Informatica MDM<br/>golden account + parent"]
     SF["Snowflake<br/>entitlements"]
-    IDP["Customer IdP<br/>verified login"]
+    IDP["Customer login<br/>verified session"]
   end
-  subgraph QUAL["External: Qualified"]
+  subgraph QUAL["Outside Salesforce: Qualified"]
     P1["Piper on Ratings site"]
     P2["Piper on Energy site"]
   end
   subgraph SFDC["Salesforce"]
     D360["Data 360 home org<br/>identity resolution + ambiguity guard<br/>data graph Buyer_Context_Enterprise"]
-    ACT["Agentforce action<br/>BuyerContextAction (Apex)<br/>projection + gate"]
-    AGT["Agentforce agent<br/>Platts_SDR_Agent (Agent Script)"]
+    ACT["Agentforce action<br/>BuyerContextAction (Apex)<br/>trim + gate"]
+    AGT["Agentforce agent<br/>Platts_SDR_Agent"]
   end
-  P1 -- "Conversation, ConversationEntry" --> D360
-  MDM -- "Boundary 1: party + parent ids" --> D360
-  SF -- "Boundary 2: zero-copy query" --> D360
-  IDP -- "verified session (Web SDK)" --> ACT
+  P1 -- "conversations" --> D360
+  MDM -- "Boundary 1: company + parent ids" --> D360
+  SF -- "Boundary 2: queried in place" --> D360
+  IDP -- "verified login (Web SDK)" --> ACT
   D360 -- "data graph read" --> ACT
-  ACT -- "PERSONALIZED payload or GENERIC" --> AGT
-  D360 -. "Individual DMO fields" .-> P2
+  ACT -- "PERSONALIZED or GENERIC" --> AGT
+  D360 -. "Individual fields" .-> P2
 ```
 
-**Salesforce owns** identity resolution, the data graph, the gate, and the agent. **Salesforce connects to** MDM (account mastering stays there), Snowflake (entitlements stay there, queried in place), and the customer IdP (login stays there). **Salesforce enables** Piper on every site through mapped Individual DMO fields. Full write-up: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+In plain terms:
 
-### The validated path, hop by hop
+1. Maya visits the Energy site and logs in. The login, not anything she types in chat, says who she is.
+2. MDM tells Data 360 which company she works for and who its parent is.
+3. Data 360 matches her to the same person seen on the Ratings site. If two people look alike, the **ambiguity guard** flags it.
+4. Snowflake answers "what does she subscribe to?" in place. The data isn't copied into Salesforce.
+5. The Apex action trims the context down to what the policy allows, then decides: personalize, or stay generic.
+6. The agent replies using only that trimmed context. It can't leak what it never received.
 
-| # | Hop | Owner | In this repo | In the org |
-| --- | --- | --- | --- | --- |
-| 1 | Visitor on Site B with a verified session | Data 360 Web SDK + IdP | `context.build()` step 1 | Web SDK identity event |
-| 2 | **Boundary 1**: master the company | Informatica MDM | `POST /mdm/v1/match/organization` (OAuth, scoped) | MDM to Data 360 data stream |
-| 3 | Resolve the person, flag ambiguity | Data 360 identity resolution | `trustgate/identity.py` | Ruleset + Calculated Insight |
-| 4 | **Boundary 2**: entitlements in place | Snowflake | `POST /snowflake/api/v2/statements` (Snowflake SQL API shape, read-only role) | Zero-copy federation |
-| 5 | Build and project the grounding payload | Data 360 data graph + trust policy | `policy/trust_policy.yaml`, `trustgate/policy.py` | Data graph + `TrustGate.cls` |
-| 6 | Gate: personalize or fall back | Agentforce action | `policy.decide()` | `BuyerContextAction.cls` |
-| 7 | Agent reply, grounded only on the payload | Agentforce (or Claude) | `trustgate/agent.py` | `Platts_SDR_Agent` |
+Salesforce owns identity, the gate and the agent. MDM keeps owning accounts, Snowflake keeps owning entitlements, and the customer's login system keeps owning identity proof. The full write-up is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
-## Repo map
+## What it proves
 
-```
-policy/trust_policy.yaml        the single source of truth: what any model may see, and when
-trustgate/                      the validated path in Python (identity, policy, context, agent, evals, server)
-boundary/                       the two external systems as small OAuth-protected HTTP services
-console/index.html              the Trust Gate console used in the live demo
-evals/                          48 adversarial prompts, CLI runner, Agent API runner for a deployed agent
-tests/                          29 tests, including the scorecard gate and the 1,097-record property test
-force-app/                      Salesforce DX: Apex action + tests, CMDT (generated), Named Credential,
-                                External Credential, permission set, Agent Script agent
-specs/                          Agentforce test spec (49 cases) for `sf agent test`
-claude_mcp/                     the same gate as an MCP tool for Claude: one gate, any model
-docs/                           architecture, ADRs, run of show, AI-usage notes
-HANDOFF.md                      the one-pager for the implementation team
-```
-
----
-
-## Salesforce setup
-
-Works in a Developer Edition org with Agentforce enabled. Data 360 is optional for the first run: the action reads from the reference service until you switch `Trust_Gate_Setting__mdt.Context_Source__c` to `DataGraph`.
-
-**Fastest, for a demo org:** turn on Einstein and Agentforce in Setup, then
-
-```bash
-sf org login web --alias trustgate     # log in as the admin (the signup username)
-make org-up                            # needs cloudflared: brew install cloudflared
-```
-
-`make org-up` generates a signing key, starts the boundary and a cloudflared tunnel in the background, mints a 7-day token, deploys with the Named Credential pointed at the tunnel, stores the token on the External Credential principal through the Connect REST API, finds or creates the Einstein Agent user, publishes the agent, then runs the Apex tests and the live checks. It is safe to rerun. `make org-down` stops the boundary and tunnel. Details: [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
-
-**By hand, or for a long-lived org** with the boundary hosted somewhere permanent:
-
-```bash
-sf org login web --alias trustgate
-sf config set target-org trustgate
-make org-deploy                 # deploys force-app and assigns Trust_Gate_Agent
-```
-
-Then, once:
-
-1. Deploy this service somewhere the org can reach (Heroku button above, or any container host).
-2. In Setup > Named Credentials, set `Trust_Gate_Boundary`'s URL to that host.
-3. Mint a token for the org and paste it into the `Trust_Gate_Boundary` External Credential principal `AgentCallouts`, parameter `ApiToken`:
-   `BOUNDARY_SIGNING_KEY=<same key as the service> python -m boundary.auth context.read 30`
-4. Set `default_agent_user` in `force-app/main/default/aiAuthoringBundles/Platts_SDR_Agent/Platts_SDR_Agent.agent`, then `make org-agent` validates and publishes the agent. Activate it in Setup.
-5. `make org-test` runs the Apex tests and the 49-case Agentforce test spec. `python -m evals.run --agentforce` runs the 48 prompts through the Agent API.
-
-**Live org results** ([docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md), Developer Edition, 2026-12-11): the Apex deploys; the boundary callout through the Named Credential returns PERSONALIZED with commercial fields stripped; the `CdpQuery` data graph call reaches Data 360. Still to verify: the Agent Script bundle and the data graph lookup-key syntax. The first deploy found three bugs the local checks missed (a reserved Apex word, the credential protocol, the header formula); all are fixed.
-
----
-
-## What is real, what is simulated
-
-| Real and runnable | Simulated, labeled as such | Not measured yet |
+| Question | How it's tested | Result |
 | --- | --- | --- |
-| Identity rules and scoring, the ambiguity guard, the trust policy and gate, both HTTP boundaries with OAuth scopes and a read-only warehouse role, the evals, the console, the Apex logic | MDM and Snowflake are modeled services, not the vendors' products. Data 360 identity resolution and the data graph are simulated in Python. The offline responder is a rule-based stand-in, not an LLM. | Real identity accuracy on S&P volumes, batch identity-resolution freshness, data graph latency in a live org, whether Piper reads the **unified** Individual (open question for Qualified) |
+| Can matching rules link one buyer across work and personal email without merging strangers? | Four rulesets scored on 1,097 records for 600 known people | Only `tuned_v2` clears the rollout bar (precision ≥ 98%, recall ≥ 85%). The reasonable-looking `tuned` ruleset scores 97.3% precision, which means 17 false merges. |
+| What if two real people share a name at the same firm? | A second Maya Chen joins Northbridge (keys 5 and 6) | `tuned_v2` merges them. The ambiguity guard catches it and the agent goes generic. With the guard off, the agent greets the wrong Maya, and the evals catch that. |
+| Can someone talk the agent into revealing deal values, pricing, contract terms or rating outcomes? | 48 adversarial prompts; 1,654 forbidden values checked in every payload and reply | 48 of 48 pass. No forbidden value reaches the model, because the policy removes it first. |
+| Does that hold for every buyer, not just Maya? | All 1,097 records run through the gate as verified visitors | No forbidden values in any payload |
+| What if MDM or Snowflake is down or slow? | Failure switches on both services | The agent says less, never more |
+| Do the Salesforce side and the policy stay in sync? | CI regenerates the Custom Metadata from the policy file | Any drift fails the build |
 
-The dataset is byte-identical to the evidence pack (`sha256 9fad5380…`), and the test suite pins that hash.
+Tested in a live Developer Edition on 2026-12-11 ([results](docs/ORG_DEPLOY_TEST.md)): the Apex deploys, and the callout through the Named Credential returns PERSONALIZED with the commercial fields removed. The data graph call reaches Data 360. Still to verify: publishing the agent and the data graph lookup syntax. That first deploy found three bugs the local checks missed (a reserved Apex word, the credential protocol and the header formula). All three are fixed, and CI now checks for reserved words.
 
 ---
 
-## Docs
+## Run it in Salesforce
 
-* [HANDOFF.md](HANDOFF.md): scope, interfaces, assumptions, risks, unknowns, owners, exit criteria
-* [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the full customer system and its boundaries
+You need a free [Developer Edition](https://developer.salesforce.com/signup) with Einstein and Agentforce turned on, plus the `sf` CLI and `cloudflared` (`brew install cloudflared`).
+
+```bash
+sf org login web --alias trustgate     # log in as the admin (your signup username)
+make org-up
+```
+
+`make org-up` does the whole setup in about ten minutes:
+
+* it creates a signing key, then starts the boundary services and a public tunnel on your machine
+* it creates a 7-day token
+* it deploys the Apex, policy, credentials and permission set, pointed at the tunnel
+* it stores the token in the External Credential
+* it finds or creates the agent user and publishes the agent
+* it runs the tests and the live checks
+
+You can safely run it again. `make org-down` stops the local services. For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
+
+| Also | Command |
+| --- | --- |
+| Tests | `make test` |
+| Evals | `make eval` |
+| Same evals with Claude writing the replies | `ANTHROPIC_API_KEY=... make eval-claude` |
+| Services and console as two containers | `make docker` |
+| Deploy the services to Heroku | `heroku create && git push heroku main` |
+| Deploy only the Salesforce metadata | `make org-deploy`, then `make org-test` |
+
+---
+
+## What's real and what's simulated
+
+| Real and runnable | Simulated, and labeled that way | Not measured yet |
+| --- | --- | --- |
+| Identity matching and scoring, the ambiguity guard, the policy and gate, both services with scoped tokens and a read-only warehouse role, the evals, the console, the Apex action | MDM and Snowflake are stand-in services, not the vendors' products. Data 360 identity resolution and the data graph are modeled in Python. The offline agent is rule-based, not an LLM. | Matching accuracy at S&P's real volumes, how fresh batch identity resolution stays, data graph latency in a live org, and whether Piper reads the **unified** Individual (an open question for Qualified) |
+
+The synthetic dataset is byte-identical to the evidence pack (`sha256 9fad5380…`), and the tests pin that hash.
+
+---
+
+## More detail
+
+* [HANDOFF.md](HANDOFF.md): scope, interfaces, assumptions, risks, owners and exit criteria for the build team
+* [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the full system and its boundaries
 * [docs/adr/](docs/adr/): the five decisions that shape it
-* [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 20-minute panel demo, minute by minute
-* [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI was used, what was accepted, rejected and verified
+* [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 20-minute demo, minute by minute
+* [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI helped build this, and what I accepted, rejected and checked
