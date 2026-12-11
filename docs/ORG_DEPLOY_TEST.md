@@ -8,6 +8,18 @@ Goal: turn the three "verify on first deploy" items into proven facts.
 | 2 | Agent Script bundle and its variable bindings to the Apex action | `make org-agent` validates and publishes with no errors, and Agentforce Builder preview shows **Get Buyer Context** running |
 | 3 | `ConnectApi.CdpQuery.getDataGraphDataWithLookupKeys` lookup-key syntax and response envelope | `make org-check` prints `CHECK3 raw=...` with data, and `CHECK3 parsed found=true` |
 
+## Results so far (Developer Edition, 2026-12-11)
+
+| Item | Status | What the first deploy taught us |
+|------|--------|---------------------------------|
+| Apex compiles in a real org | **Proven** | `blob` is a reserved Apex identifier; the CI parser accepted it, the org did not. Fixed, and CI now checks reserved words. |
+| 1. Named Credential header + token | **Proven** | The External Credential must use the **Custom** protocol (No Authentication has no principal parameters). The header formula must wrap the whole expression: `{!'Bearer ' & $Credential.Trust_Gate_Boundary.ApiToken}`; `'Bearer ' & {!...}` sends the quote and ampersand literally. Result: `CHECK1 mode=PERSONALIZED`, with deal values, pricing and contract terms absent from the projected context. |
+| 3. `CdpQuery` data graph read | **Partly proven** | The call compiles and reaches the Data 360 query service (`/query/v1/dataGraph/...`); it returns a clean 404 until the graph exists. Lookup-key syntax still to verify in step 5. |
+| 2. Agent Script bundle | Open | Step 4. |
+
+Log the CLI in as the org's **admin** (the signup username). Logged in as the Einstein Agent user, every deploy fails with `sObject type 'Organization' is not supported`.
+After the credentials are configured in Setup, redeploy Apex with `sf project deploy start --target-org trustgate --source-dir force-app/main/default/classes`; a full `make org-deploy` also redeploys the credentials and resets what you set by hand.
+
 Time: about 1 hour for items 1 and 2. Item 3 needs Data 360 provisioned and a small data graph, so allow 2 to 3 more hours, much of it waiting.
 
 ## 0. Tools on the Mac (10 min)
