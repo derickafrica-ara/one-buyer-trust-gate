@@ -15,7 +15,7 @@ The riskiest assumption is **identity**. If the system links the wrong two peopl
 ## Run it in 60 seconds (no keys, no cloud account)
 
 ```bash
-git clone https://github.com/<you>/one-buyer-trust-gate && cd one-buyer-trust-gate
+git clone https://github.com/derickafrica-ara/one-buyer-trust-gate && cd one-buyer-trust-gate
 make demo            # creates .venv, installs, serves http://localhost:8000
 ```
 
