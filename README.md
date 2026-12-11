@@ -2,7 +2,7 @@
 
 ![Your AI agent just greeted the wrong Maya Chen. Trust Gate makes Data 360 and Agentforce prove who the buyer is before the agent says a word.](docs/media/hero.jpg)
 
-### Your customers see one S&P. Your AI sees four strangers.
+### Your customers know one S&P. Your AI treats them like four strangers.
 
 Salesforce gives every S&P website the same view of the same customer. This repo proves it can do that without ever greeting the wrong one.
 
