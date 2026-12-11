@@ -24,6 +24,7 @@ sync-policy:      ## regenerate Salesforce CMDT from policy/trust_policy.yaml
 
 check: test eval  ## everything CI runs
 	$(BIN)/python scripts/sync_policy.py --check
+	$(BIN)/python scripts/check_apex_reserved.py
 
 docker:           ## two containers: boundary + console
 	docker compose up --build

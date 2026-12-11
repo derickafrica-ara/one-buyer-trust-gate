@@ -14,6 +14,8 @@ jobs:
         run: python -m evals.run
       - name: Salesforce policy metadata matches policy/trust_policy.yaml
         run: python scripts/sync_policy.py --check
+      - name: No reserved words as Apex identifiers
+        run: python scripts/check_apex_reserved.py
   apex-syntax:
     runs-on: ubuntu-latest
     steps:

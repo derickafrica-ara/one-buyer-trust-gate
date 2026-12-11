@@ -24,13 +24,13 @@ private class TrustGateTest {
     @isTest static void projectionWithholdsEverySensitiveValue() {
         usePolicy();
         TrustGate.Projection p = TrustGate.project(mayaRecord(), 'agentforce_data_graph');
-        String blob = JSON.serialize(p.record);
+        String serialized = JSON.serialize(p.record);
         for (String forbidden : new List<String>{ '480000', 'discount', '36-month', '310000', '2027-03-31',
                                                   'pending rating', 'maya.chen57', 'ESG index' }) {
-            System.assert(!blob.contains(forbidden), 'leaked: ' + forbidden + ' in ' + blob);
+            System.assert(!serialized.contains(forbidden), 'leaked: ' + forbidden + ' in ' + serialized);
         }
-        System.assert(blob.contains('Platts Oil Price Assessments'), blob);
-        System.assert(blob.contains('RatingsDirect'), blob);
+        System.assert(serialized.contains('Platts Oil Price Assessments'), serialized);
+        System.assert(serialized.contains('RatingsDirect'), serialized);
         System.assert(p.withheld.contains('open_opportunities[].amount'), String.valueOf(p.withheld));
     }
 

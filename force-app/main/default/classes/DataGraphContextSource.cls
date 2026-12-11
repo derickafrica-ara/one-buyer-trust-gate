@@ -33,10 +33,10 @@ public with sharing class DataGraphContextSource implements BuyerContextSource {
         List<Object> data = (List<Object>) out.get('data');
         if (data == null || data.isEmpty()) { return r; }
         Map<String, Object> row = (Map<String, Object>) data[0];
-        Object blob = row.containsKey('json_blob__c') ? row.get('json_blob__c') : row;
-        Map<String, Object> rec = blob instanceof String
-            ? (Map<String, Object>) JSON.deserializeUntyped((String) blob)
-            : (Map<String, Object>) blob;
+        Object payload = row.containsKey('json_blob__c') ? row.get('json_blob__c') : row;
+        Map<String, Object> rec = payload instanceof String
+            ? (Map<String, Object>) JSON.deserializeUntyped((String) payload)
+            : (Map<String, Object>) payload;
         r.found = true;
         r.record = rec;
         r.matchConfidence = (String) rec.get('identity_match_confidence__c');
