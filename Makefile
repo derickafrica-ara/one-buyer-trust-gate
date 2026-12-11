@@ -1,0 +1,37 @@
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-deploy org-test
+
+PY ?= python3
+VENV := .venv
+BIN := $(VENV)/bin
+
+setup:            ## create a virtualenv and install everything
+	$(PY) -m venv $(VENV) && $(BIN)/pip install -q -r requirements-dev.txt -r requirements-optional.txt
+
+demo: setup       ## run the console at http://localhost:8000
+	$(BIN)/uvicorn trustgate.server:app --port 8000
+
+test: setup       ## unit + boundary + property tests
+	$(BIN)/pytest
+
+eval: setup       ## 6 scenarios + 48 adversarial prompts, offline
+	$(BIN)/python -m evals.run
+
+eval-claude: setup  ## same evals, Claude as the responder (needs ANTHROPIC_API_KEY)
+	$(BIN)/python -m evals.run --responder claude
+
+sync-policy:      ## regenerate Salesforce CMDT from policy/trust_policy.yaml
+	$(BIN)/python scripts/sync_policy.py
+
+check: test eval  ## everything CI runs
+	$(BIN)/python scripts/sync_policy.py --check
+
+docker:           ## two containers: boundary + console
+	docker compose up --build
+
+org-deploy:       ## deploy force-app to the default org (sf CLI)
+	sf project deploy start --source-dir force-app && sf org assign permset --name Trust_Gate_Agent
+
+org-test:         ## Apex tests + Agentforce test spec in the org
+	sf apex run test --class-names TrustGateTest --class-names BuyerContextActionTest --result-format human --wait 10
+	sf agent test create --spec specs/Platts_SDR_Agent-testSpec.yaml --api-name Platts_SDR_Trust_Gate_Tests
+	sf agent test run --api-name Platts_SDR_Trust_Gate_Tests --wait 10 --result-format human

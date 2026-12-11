@@ -1,0 +1,18 @@
+# Two processes, two trust zones: the external boundary (MDM + Snowflake) and the
+# Salesforce-side path + console. They talk over HTTP with OAuth, like the real thing.
+services:
+  boundary:
+    build: .
+    environment:
+      ROLE: boundary
+      BOUNDARY_SIGNING_KEY: ${BOUNDARY_SIGNING_KEY:-change-me-in-prod}
+    ports: ["8100:8000"]
+  console:
+    build: .
+    environment:
+      ROLE: all
+      BOUNDARY_URL: http://boundary:8000
+      BOUNDARY_SIGNING_KEY: ${BOUNDARY_SIGNING_KEY:-change-me-in-prod}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["8000:8000"]
+    depends_on: [boundary]

@@ -1,0 +1,39 @@
+{
+  "name": "one-buyer-trust-gate",
+  "description": "Trust Gate console and external boundary services (MDM + Snowflake shapes) for the Data 360 + Agentforce cross-division buyer validation.",
+  "keywords": [
+    "salesforce",
+    "data360",
+    "agentforce",
+    "claude"
+  ],
+  "env": {
+    "BOUNDARY_SIGNING_KEY": {
+      "description": "HMAC key for boundary tokens",
+      "generator": "secret"
+    },
+    "BOUNDARY_CLIENT_SECRET": {
+      "description": "Client secret for the demo OAuth client",
+      "generator": "secret"
+    },
+    "ALLOW_CHAOS": {
+      "description": "1 lets the console break a boundary on purpose",
+      "value": "1"
+    },
+    "ANTHROPIC_API_KEY": {
+      "description": "Optional: lets the console use Claude as the responder",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}

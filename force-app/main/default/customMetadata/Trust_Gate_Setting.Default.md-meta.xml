@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Context_Source__c</field>
+        <value xsi:type="xsd:string">Boundary</value>
+    </values>
+    <values>
+        <field>Data_Graph_Name__c</field>
+        <value xsi:type="xsd:string">Buyer_Context_Enterprise</value>
+    </values>
+    <values>
+        <field>Max_Profile_Age_Minutes__c</field>
+        <value xsi:type="xsd:double">180</value>
+    </values>
+    <values>
+        <field>Required_Confidence__c</field>
+        <value xsi:type="xsd:string">HIGH</value>
+    </values>
+</CustomMetadata>

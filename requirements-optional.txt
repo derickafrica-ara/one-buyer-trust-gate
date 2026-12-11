@@ -1,0 +1,4 @@
+# Claude responder (evals --responder claude, console ?responder=claude)
+anthropic>=1.0
+# MCP server (claude_mcp/trustgate_mcp.py)
+mcp>=2
