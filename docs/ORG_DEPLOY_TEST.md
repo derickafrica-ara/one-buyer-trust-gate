@@ -17,6 +17,43 @@ Goal: turn the three "verify on first deploy" items into proven facts.
 | 3. `CdpQuery` data graph read | **Partly proven** | The call compiles and reaches the Data 360 query service (`/query/v1/dataGraph/...`); it returns a clean 404 until the graph exists. Lookup-key syntax still to verify in step 5. |
 | 2. Agent Script bundle | Open | Step 4. |
 
+## Fast path: one command (about 10 minutes)
+
+Developer Edition orgs expire, so the whole setup below is scripted. On the Mac, with the tools from step 0:
+
+1. Sign up for the org and turn on **Einstein** and **Agentforce** in Setup (step 1, items 1 and 2). These two switches have no API.
+2. Run:
+
+```bash
+sf org login web --alias trustgate     # log in as the admin (the signup username)
+make org-up
+```
+
+`make org-up` (`scripts/org_up.sh`) does steps 2 to 4 for you:
+
+| # | What it does | Replaces |
+|---|--------------|----------|
+| 1 | Checks `sf`, `cloudflared`, the venv, and that you are logged in as the admin | the `Organization not supported` trap |
+| 2 | Generates a signing key once, in `.trustgate/local.env` (gitignored, mode 600) | `openssl rand` + copy/paste |
+| 3 | Starts the boundary on `localhost:8000` in the background | terminal A |
+| 4 | Starts a cloudflared quick tunnel and reads its `trycloudflare.com` URL | terminal B |
+| 5 | Mints a 7-day token and proves the local boundary accepts it | terminal C |
+| 6 | Deploys Apex, policy, credentials and permset, with the Named Credential URL set to the tunnel (the repo file is restored afterwards) | Setup > Named Credentials > Edit URL |
+| 7 | Assigns `Trust_Gate_Agent` to you | |
+| 8 | Stores the token as `ApiToken` on the `AgentCallouts` principal through the Connect REST API (`named-credentials/credential`), so it never lands in a debug log | Setup > External Credentials > add parameter |
+| 9 | Finds the Einstein Agent user, or creates one; gives it the permset; puts it in the `.agent` file for the publish only; validates and publishes the agent | step 1 item 3, step 4 |
+| 10 | Runs the Apex tests and both live checks, then prints a summary | `make org-check` |
+
+It is safe to rerun: a running boundary, tunnel and key are reused. Settings: `ORG=myalias`, `PORT=8001`, `TOKEN_DAYS=7`, `AGENT_USER=<username>`, `SKIP_AGENT=1`, `SKIP_TESTS=1`. Logs are in `.trustgate/`. `make org-down` stops the boundary and tunnel; the key stays, so the token keeps working after the next `make org-up`.
+
+The quick tunnel gets a new URL every time it restarts (for example after the Mac sleeps). Rerun `make org-up`; it redeploys the Named Credential with the new URL.
+
+Still by hand: the data graph (step 5), because Data 360 provisioning has no API worth scripting for a 7-day org, and activating the agent in Agentforce Builder.
+
+**The org you set up by hand on 2026-12-11:** there the `Authorization` header lives on the External Credential. `make org-up` deploys the header on the Named Credential (as in the repo), so the callout would carry two. Delete the External Credential's custom header first, or just use the script on a fresh org.
+
+The manual steps below are kept as the reference for what the script does.
+
 Log the CLI in as the org's **admin** (the signup username). Logged in as the Einstein Agent user, every deploy fails with `sObject type 'Organization' is not supported`.
 After the credentials are configured in Setup, redeploy Apex with `sf project deploy start --target-org trustgate --source-dir force-app/main/default/classes`; a full `make org-deploy` also redeploys the credentials and resets what you set by hand.
 

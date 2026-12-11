@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-deploy org-agent org-check org-test
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -27,9 +27,16 @@ sync-policy:      ## regenerate Salesforce CMDT from policy/trust_policy.yaml
 check: test eval  ## everything CI runs
 	$(BIN)/python scripts/sync_policy.py --check
 	$(BIN)/python scripts/check_apex_reserved.py
+	bash -n scripts/org_up.sh && bash -n scripts/org_down.sh
 
 docker:           ## two containers: boundary + console
 	docker compose up --build
+
+org-up:           ## fresh Dev Edition to proven callout in one go: key, boundary, tunnel, token, deploy, agent, checks
+	ORG=$(ORG) bash scripts/org_up.sh
+
+org-down:         ## stop the boundary and tunnel that org-up started
+	bash scripts/org_down.sh
 
 org-deploy:       ## deploy Apex, CMDT policy, credentials, permset (not the agent) to the default org
 	sf project deploy start --target-org $(ORG) \

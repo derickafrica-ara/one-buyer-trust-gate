@@ -7,3 +7,4 @@ evals/results/
 .sf/
 .sfdx/
 node_modules/
+.trustgate/

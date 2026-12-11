@@ -38,7 +38,8 @@ Then open **http://localhost:8000**. Press `1` to `6` for the scenarios and `E` 
 | Same evals with Claude as the agent | `ANTHROPIC_API_KEY=... make eval-claude` (or `ant auth login` first) |
 | Boundary and console as two containers | `make docker` |
 | Deploy to Heroku | `heroku create && git push heroku main` (uses `app.json` and `Procfile`) |
-| Deploy the Salesforce side | `make org-deploy`, then `make org-test` (see [Salesforce setup](#salesforce-setup)) |
+| Set up a fresh Developer Edition in one command | `sf org login web --alias trustgate && make org-up` (see [Salesforce setup](#salesforce-setup)) |
+| Deploy the Salesforce side only | `make org-deploy`, then `make org-test` |
 
 ---
 
@@ -120,6 +121,17 @@ HANDOFF.md                      the one-pager for the implementation team
 ## Salesforce setup
 
 Works in a Developer Edition org with Agentforce enabled. Data 360 is optional for the first run: the action reads from the reference service until you switch `Trust_Gate_Setting__mdt.Context_Source__c` to `DataGraph`.
+
+**Fastest, for a demo org:** turn on Einstein and Agentforce in Setup, then
+
+```bash
+sf org login web --alias trustgate     # log in as the admin (the signup username)
+make org-up                            # needs cloudflared: brew install cloudflared
+```
+
+`make org-up` generates a signing key, starts the boundary and a cloudflared tunnel in the background, mints a 7-day token, deploys with the Named Credential pointed at the tunnel, stores the token on the External Credential principal through the Connect REST API, finds or creates the Einstein Agent user, publishes the agent, then runs the Apex tests and the live checks. It is safe to rerun. `make org-down` stops the boundary and tunnel. Details: [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
+
+**By hand, or for a long-lived org** with the boundary hosted somewhere permanent:
 
 ```bash
 sf org login web --alias trustgate
