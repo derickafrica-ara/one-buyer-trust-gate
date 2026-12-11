@@ -1,8 +1,14 @@
 # one-buyer-trust-gate
 
+![One buyer. Four divisions. Never the wrong person.](docs/media/hero.png)
+
 **Can an AI SDR recognize the same buyer across four separately run divisions, in a live chat, without telling one division's secrets to another?**
 
 This repo is the focused technical validation for a Data 360 + Agentforce architecture at S&P Global, where Piper (Qualified's AI SDR) runs on four division websites: Ratings, Market Intelligence, Energy (Platts) and Indices. Each site has its own Salesforce org. The architecture connects them through one Data 360 home org, with Informatica MDM owning the golden account and entitlements queried in place from Snowflake.
+
+**Watch the 69-second overview** (problem, live validation, architecture, outcome, handoff):
+
+[![Play the 69-second overview](docs/media/demo-poster.png)](docs/media/demo.mp4)
 
 The riskiest assumption is **identity**. If the system links the wrong two people, a field-level security model can't save you: every field it shows is allowed, but it belongs to someone else. So this repo tests identity hardest, shows it failing, and shows the fix.
 
