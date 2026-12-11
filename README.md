@@ -1,6 +1,6 @@
 # one-buyer-trust-gate
 
-![One buyer. Four divisions. Never the wrong person.](docs/media/hero.png)
+![Your AI agent just greeted the wrong Maya Chen. Trust Gate makes Data 360 and Agentforce prove who the buyer is before the agent says a word.](docs/media/hero.jpg)
 
 **Can an AI SDR recognize the same buyer across four separately run divisions, in a live chat, without telling one division's secrets to another?**
 

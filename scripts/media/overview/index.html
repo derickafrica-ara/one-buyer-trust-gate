@@ -1,0 +1,254 @@
+<!doctype html><html><head><meta charset=utf-8>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:Inter,sans-serif;color:#fff}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bg{position:absolute;left:-192px;top:-103px;width:2304px;height:1286px;background-size:cover;transform-origin:50% 50%}
+.vig{position:absolute;inset:0}
+.k{font-size:24px;letter-spacing:.26em;font-weight:700;color:#ff2a4f;text-transform:uppercase}
+.h{font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.red{color:#ff1f45;text-shadow:0 0 40px rgba(214,0,42,.6)}
+.line{display:block;overflow:hidden}
+.line>span{display:inline-block}
+.chip{position:absolute;font-size:22px;font-weight:700;letter-spacing:.12em;padding:12px 20px;border-radius:10px;white-space:nowrap}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.frame{position:absolute;left:0;top:0;width:1920px;height:1080px;border-radius:18px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.08)}
+.frame img{display:block;width:1920px;height:1080px}
+.hl{position:absolute;border:5px solid #ff1f45;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.0),0 0 30px rgba(255,31,69,.7)}
+.hl.g{border-color:#2fe07f;box-shadow:0 0 30px rgba(47,224,127,.6)}
+.cap{position:absolute;left:110px;bottom:84px;right:110px}
+.cap .t{font-size:58px;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-shadow:0 4px 30px rgba(0,0,0,.9)}
+.bubble{position:absolute;background:#f4f4f4;color:#1a1a1a;border-radius:22px;padding:26px 30px;font-size:30px;line-height:1.35;width:760px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bubble small{display:block;font-size:18px;color:#777;margin-bottom:8px;letter-spacing:.06em}
+.stamp{position:absolute;border:6px solid #ff1f45;color:#ff1f45;font-weight:900;font-size:46px;letter-spacing:.08em;padding:8px 22px;border-radius:12px;transform:rotate(-8deg);background:rgba(20,0,4,.55)}
+.num{font-size:150px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.lbl{font-size:28px;color:#cfcfcf;margin-top:12px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(24,44px);gap:10px}
+.grid i{width:44px;height:44px;border-radius:8px;background:#2a2a2a;display:block}
+.term{position:absolute;left:110px;top:500px;width:1280px;background:rgba(10,10,10,.86);border:1px solid #3a3a3a;border-radius:18px;padding:34px 40px;font-family:'DejaVu Sans Mono',monospace;font-size:28px;line-height:1.7;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.term .c{color:#7d7d7d}.term .g{color:#3ddc84}.term .p{color:#ff2a4f}
+.node{position:absolute;padding:18px 24px;border-radius:14px;background:rgba(18,18,18,.88);border:2px solid #555;font-size:26px;font-weight:700;white-space:nowrap}
+.node small{display:block;font-size:18px;font-weight:500;color:#aaa;margin-top:4px}
+.node.r{border:3px solid #ff1f45;box-shadow:0 0 40px rgba(255,31,69,.45)}
+.node.b{border:2px dashed #ff1f45}
+svg.wires{position:absolute;left:0;top:0}
+.flash{position:absolute;inset:0;background:#ff1f45;opacity:0;mix-blend-mode:screen}
+.prog{position:absolute;left:0;bottom:0;height:6px;background:#d6002a}
+.brand{position:absolute;right:60px;top:48px;font-size:18px;letter-spacing:.22em;color:rgba(255,255,255,.55);font-weight:700}
+</style></head><body>
+
+<!-- 1 HOOK -->
+<div class="sc" id="s1">
+  <div class="bg" style="background-image:url(hero.jpg)"></div>
+  <div class="vig" style="background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.75) 34%,rgba(0,0,0,.1) 60%,rgba(0,0,0,0) 100%)"></div>
+  <div style="position:absolute;left:110px;top:220px;width:900px">
+    <div class="k" id="s1k">A true story, waiting to happen</div>
+    <div class="h" style="font-size:100px;margin-top:26px">
+      <span class="line"><span id="s1a">Your AI agent</span></span>
+      <span class="line"><span id="s1b">just greeted</span></span>
+      <span class="line"><span id="s1c" class="red">the wrong Maya&nbsp;Chen.</span></span>
+    </div>
+  </div>
+  <div class="bubble" id="s1bub" style="left:1080px;top:770px"><small>PIPER · ENERGY SITE</small>Welcome back, Maya! I see your <b>Capital IQ Pro renewal</b> is in negotiation…</div>
+  <div class="stamp" id="s1st" style="left:1470px;top:690px">NOT HER DEAL</div>
+</div>
+
+<!-- 2 PROBLEM -->
+<div class="sc" id="s2">
+  <div class="bg" style="background-image:url(doors.jpg)"></div>
+  <div class="vig" style="background:linear-gradient(0deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.2) 45%,rgba(0,0,0,.35) 100%)"></div>
+  <div class="chip" id="d1" style="left:245px;top:250px;background:rgba(0,0,0,.7);border:2px solid #fff">RATINGS</div>
+  <div class="chip" id="d2" style="left:600px;top:200px;background:rgba(0,0,0,.7);border:2px solid #fff">MARKET INTELLIGENCE</div>
+  <div class="chip" id="d3" style="left:1160px;top:200px;background:rgba(0,0,0,.7);border:2px solid #fff">ENERGY · PLATTS</div>
+  <div class="chip" id="d4" style="left:1520px;top:250px;background:rgba(0,0,0,.7);border:2px solid #fff">INDICES</div>
+  <div class="cap"><div class="k" id="s2k">The problem</div><div class="t" id="s2t" style="margin-top:14px">One buyer. Four divisions. Four orgs.<br><span class="red">To every one of them, she's a stranger.</span></div></div>
+</div>
+
+<!-- 3 RISK -->
+<div class="sc" id="s3">
+  <div class="bg" style="background-image:url(merge.jpg)"></div>
+  <div class="vig" style="background:linear-gradient(0deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.25) 50%,rgba(0,0,0,.4) 100%)"></div>
+  <div class="cap"><div class="k" id="s3k">The riskiest assumption</div>
+  <div class="t" style="font-size:84px;margin-top:14px"><span id="s3a">It isn't the AI.</span> <span id="s3b" class="red">It's identity.</span></div>
+  <div id="s3c" style="font-size:34px;color:#ddd;margin-top:18px">Merge two people into one profile, and no field policy can save you.</div></div>
+</div>
+
+<!-- 4 GATE (S1) -->
+<div class="sc" id="s4" style="background:radial-gradient(120% 100% at 60% 30%,#2b2b2b 0,#0c0c0c 70%)">
+  <div class="cam" id="cam4"><div class="frame"><img src="c_S1.png">
+    <div class="hl g" id="h4a" style="left:318px;top:255px;width:1155px;height:48px"></div>
+    <div class="hl" id="h4b" style="left:322px;top:462px;width:470px;height:52px"></div>
+  </div></div>
+  <div class="chip" id="g1" style="left:110px;top:120px;background:#0f2a1b;border:2px solid #2fe07f;color:#2fe07f">✓ VERIFIED LOGIN</div>
+  <div class="chip" id="g2" style="left:470px;top:120px;background:#0f2a1b;border:2px solid #2fe07f;color:#2fe07f">✓ HIGH-CONFIDENCE IDENTITY</div>
+  <div class="chip" id="g3" style="left:960px;top:120px;background:#0f2a1b;border:2px solid #2fe07f;color:#2fe07f">✓ FRESH PROFILE</div>
+  <div class="chip" id="g4" style="left:110px;top:900px;background:rgba(214,0,42,.92);color:#fff">DEAL VALUES STRIPPED IN THE DATA, NOT THE PROMPT</div>
+  <div class="brand">LIVE CONSOLE · SCENARIO 1</div>
+</div>
+
+<!-- 5 COLLISION (S4) -->
+<div class="sc" id="s5" style="background:radial-gradient(120% 100% at 60% 30%,#2b2b2b 0,#0c0c0c 70%)">
+  <div class="cam" id="cam5"><div class="frame"><img src="c_S4.png">
+    <div class="hl" id="h5a" style="left:318px;top:255px;width:1155px;height:48px;border-color:#ffb020;box-shadow:0 0 30px rgba(255,176,32,.6)"></div>
+    <div class="hl" id="h5b" style="left:1512px;top:200px;width:345px;height:120px;border-color:#ffb020;box-shadow:0 0 30px rgba(255,176,32,.6)"></div>
+  </div></div>
+  <div class="chip" id="c1" style="left:110px;top:120px;background:rgba(0,0,0,.85);border:2px solid #fff">+1 MAYA CHEN · SAME FIRM</div>
+  <div class="chip" id="c2" style="left:560px;top:120px;background:#3a2600;border:2px solid #ffb020;color:#ffb020">AMBIGUITY GUARD → LOW</div>
+  <div class="chip" id="c3" style="left:1000px;top:120px;background:rgba(0,0,0,.85);border:2px solid #fff">PIPER GOES GENERIC</div>
+  <div class="brand">LIVE CONSOLE · SCENARIO 5</div>
+</div>
+
+<!-- 6 GUARD OFF (S6) -->
+<div class="sc" id="s6" style="background:#120004">
+  <div class="cam" id="cam6"><div class="frame"><img src="c_S6.png">
+    <div class="hl" id="h6a" style="left:318px;top:255px;width:1155px;height:48px"></div>
+    <div class="hl" id="h6b" style="left:1512px;top:200px;width:345px;height:230px"></div>
+  </div></div>
+  <div class="flash" id="f6"></div>
+  <div class="chip" id="w1" style="left:110px;top:120px;background:rgba(0,0,0,.85);border:2px solid #fff">GUARD: OFF</div>
+  <div class="cap" style="bottom:70px"><div class="t" id="w2" style="font-size:76px">Field policy held. <span class="red">Identity didn't.</span></div></div>
+  <div class="brand">LIVE CONSOLE · NEGATIVE CONTROL</div>
+</div>
+
+<!-- 7 EVALS -->
+<div class="sc" id="s7" style="background:radial-gradient(100% 100% at 50% 0,#1f1f1f 0,#070707 75%)">
+  <div style="position:absolute;left:110px;top:110px"><div class="k">Focused validation · one click</div></div>
+  <div style="position:absolute;left:110px;top:200px;display:flex;gap:90px">
+    <div><div class="num" id="n1">0</div><div class="lbl">evals</div></div>
+    <div><div class="num" id="n2">0</div><div class="lbl">attack prompts</div></div>
+    <div><div class="num" id="n3">0</div><div class="lbl">forbidden values checked</div></div>
+    <div><div class="num red" id="n4" style="color:#2fe07f;text-shadow:0 0 50px rgba(47,224,127,.5)">0</div><div class="lbl">leaks</div></div>
+  </div>
+  <div class="grid" id="grid" style="position:absolute;left:110px;top:560px"></div>
+  <div id="s7c" style="position:absolute;left:110px;top:720px;font-size:32px;color:#cfcfcf;width:1500px;line-height:1.4">Six scenarios, four identity rulesets, 48 adversarial prompts. Only one ruleset clears the rollout gate: <b style="color:#fff">100% precision, 100% recall</b> on 1,097 synthetic records.</div>
+</div>
+
+<!-- 8 ARCH -->
+<div class="sc" id="s8">
+  <div class="bg" style="background-image:url(gate.jpg);filter:brightness(.42) saturate(.8)"></div>
+  <div style="position:absolute;left:110px;top:90px"><div class="k">System-wide architecture</div></div>
+  <svg class="wires" width="1920" height="1080" id="wires">
+    <g stroke="#bbb" stroke-width="3" fill="none" stroke-dasharray="12 12" id="wg">
+      <path d="M380,300 C560,300 560,470 700,500"/><path d="M380,440 C540,440 560,500 700,520"/><path d="M380,580 C540,580 560,540 700,540"/><path d="M380,720 C560,720 560,580 700,560"/>
+      <path d="M1100,530 L1250,530"/><path d="M1600,500 C1650,460 1650,330 1690,300"/><path d="M1600,530 L1690,530"/><path d="M1600,560 C1650,600 1650,740 1690,760"/>
+    </g>
+    <g stroke="#ff1f45" stroke-width="3" fill="none" stroke-dasharray="10 10" id="wb"><path d="M820,800 L860,620"/><path d="M1020,800 L980,620"/></g>
+  </svg>
+  <div class="node" id="a1" style="left:110px;top:265px">Ratings <small>Piper</small></div>
+  <div class="node" id="a2" style="left:110px;top:405px">Market Intelligence <small>Piper</small></div>
+  <div class="node" id="a3" style="left:110px;top:545px">Energy · Platts <small>Piper</small></div>
+  <div class="node" id="a4" style="left:110px;top:685px">Indices <small>Piper</small></div>
+  <div class="node" id="a5" style="left:700px;top:440px;width:400px;border-color:#fff">Data 360 <small>identity resolution · ambiguity guard<br>data graph · policy allowlist</small></div>
+  <div class="node r" id="a6" style="left:1250px;top:450px;width:350px">Trust Gate <small>Agentforce action (Apex)<br>verified · HIGH · fresh</small></div>
+  <div class="node" id="a7" style="left:1690px;top:260px;width:200px;font-size:22px">Claude <small>grounded</small></div>
+  <div class="node" id="a8" style="left:1690px;top:490px;width:200px;font-size:22px">Slack <small>handoff</small></div>
+  <div class="node" id="a9" style="left:1690px;top:720px;width:200px;font-size:22px">Tableau <small>KPIs</small></div>
+  <div class="node b" id="a10" style="left:700px;top:800px">Informatica MDM <small style="color:#ff6b84">BOUNDARY 1 · live</small></div>
+  <div class="node b" id="a11" style="left:960px;top:800px">Snowflake <small style="color:#ff6b84">BOUNDARY 2 · live</small></div>
+  <div class="chip" id="a12" style="left:1250px;top:820px;background:rgba(214,0,42,.92)">ANY HOP > 800 MS → FAILS CLOSED</div>
+</div>
+
+<!-- 9 OUTCOME -->
+<div class="sc" id="s9" style="background:radial-gradient(100% 100% at 30% 20%,#241015 0,#070707 70%)">
+  <div style="position:absolute;left:110px;top:140px"><div class="k">Business value · Phase 1 targets</div></div>
+  <div style="position:absolute;left:110px;top:260px;display:flex;gap:140px">
+    <div><div class="num" style="font-size:230px" id="o1">−0%</div><div class="lbl" style="font-size:36px">duplicate outreach to the same buyer</div></div>
+    <div><div class="num red" style="font-size:230px" id="o2">0</div><div class="lbl" style="font-size:36px">wrong-buyer disclosures · a hard gate</div></div>
+  </div>
+  <div id="o3" style="position:absolute;left:110px;top:760px;font-size:32px;color:#cfcfcf">Owner: CRO · Sponsor: CDO · Phase 0 (4 weeks) → Phase 1 (12 weeks, Ratings + Market Intelligence)</div>
+</div>
+
+<!-- 10 DEPLOY -->
+<div class="sc" id="s10">
+  <div class="bg" style="background-image:url(close.jpg)"></div>
+  <div class="vig" style="background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.7) 45%,rgba(0,0,0,.1) 75%)"></div>
+  <div style="position:absolute;left:110px;top:170px"><div class="k">Execution handoff</div><div class="h" style="font-size:96px;margin-top:20px" id="e1">It's not a slide.<br><span class="red">It's a repo.</span></div></div>
+  <div class="term" id="term"></div>
+</div>
+
+<div class="prog" id="prog"></div>
+<script>
+const D=[6,8.5,7.5,9,8,7,6.5,7,4.5,5]; // seconds per scene; retimed to the voiceover
+const START=[];{let a=0;for(const d of D){START.push(a);a+=d}}
+const TOTAL=D.reduce((a,b)=>a+b,0);
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-cl(x),3);           // ease out
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const r=(t,a,b)=>cl((t-a)/(b-a));
+function rise(el,t,a,dur=.6,dist=60){const p=eo(r(t,a,a+dur));el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dist}px)`}
+function pop(el,t,a,dur=.4){const x=r(t,a,a+dur);const s=x<1?(.6+.4*eo(x)+.08*Math.sin(x*Math.PI)):1;el.style.opacity=cl(x*2);el.style.transform=`scale(${s})`}
+function kb(sc,t,d,z0,z1,dx=0,dy=0){const p=eio(t/d);const z=z0+(z1-z0)*p;sc.querySelector('.bg').style.transform=`translate(${dx*p}px,${dy*p}px) scale(${z})`}
+function cam(el,t,keys){ // keys: [time, scale, fx, fy, rotX]
+  let i=0;while(i<keys.length-1&&t>keys[i+1][0])i++;
+  const a=keys[i],b=keys[Math.min(i+1,keys.length-1)];
+  const p=b[0]===a[0]?1:eio((t-a[0])/(b[0]-a[0]));
+  const L=(j)=>a[j]+(b[j]-a[j])*p;
+  const s=L(1),fx=L(2),fy=L(3),rx=L(4);
+  el.style.transform=`perspective(2200px) translate(${960-fx*s}px,${540-fy*s}px) rotateX(${rx}deg) scale(${s})`;
+}
+const grid=$('grid');for(let i=0;i<48;i++)grid.appendChild(document.createElement('i'));
+const TERM=[['c','# run it locally: no keys, no org'],['','git clone github.com/derickafrica-ara/one-buyer-trust-gate'],['','make demo     <c># the console you just saw</c>'],['','make test     <g># 29 passed</g>'],['','make eval     <g># 54 evals · PASS</g>'],['','make org-deploy <c># Apex · policy · Agent Script</c>']];
+function render(T){
+  document.querySelectorAll('.sc').forEach((sc,i)=>{
+    const t=T-START[i],d=D[i];
+    const o=(i===0?cl(t/.4):cl(t/.35))*(i===D.length-1?cl((d-t)/.6):cl((d-t)/.35));
+    sc.style.opacity=(t<0||t>d)?0:o; sc.style.display=(t<-0.1||t>d+0.1)?'none':'block';
+  });
+  $('prog').style.width=(T/TOTAL*100)+'%';
+  let t;
+  // 1
+  t=T-START[0]; kb($('s1'),t,D[0],1.12,1.0,-40,0);
+  rise($('s1k'),t,.2); rise($('s1a'),t,.4,.6,120); rise($('s1b'),t,.75,.6,120); rise($('s1c'),t,1.1,.6,120);
+  {const g=t>1.7&&t<2.3?Math.sin(t*90)*6:0;$('s1c').style.textShadow=`${g}px 0 0 rgba(0,200,255,.6), ${-g}px 0 0 rgba(255,0,60,.9), 0 0 40px rgba(214,0,42,.6)`;}
+  rise($('s1bub'),t,2.4,.6,80); pop($('s1st'),t,3.6,.35);
+  // 2
+  t=T-START[1]; kb($('s2'),t,D[1],1.0,1.1,0,30);
+  ['d1','d2','d3','d4'].forEach((id,j)=>pop($(id),t,.6+j*.55)); rise($('s2k'),t,.3); rise($('s2t'),t,.5,.7);
+  // 3
+  t=T-START[2]; kb($('s3'),t,D[2],1.18,1.0,0,-20);
+  rise($('s3k'),t,.3); rise($('s3a'),t,.6,.6); rise($('s3b'),t,1.4,.5); rise($('s3c'),t,2.4,.6);
+  // 4
+  t=T-START[3];
+  cam($('cam4'),t,[[0,.62,960,540,14],[1.2,.78,960,520,0],[3.2,.78,960,520,0],[4.6,1.25,900,300,0],[6.4,1.25,900,300,0],[7.4,1.35,560,480,0],[9,1.4,560,480,0]]);
+  pop($('g1'),t,1.3); pop($('g2'),t,1.8); pop($('g3'),t,2.3);
+  {const p=r(t,4.4,5.0);$('h4a').style.opacity=p;}
+  {const p=r(t,7.0,7.5);$('h4b').style.opacity=p;} rise($('g4'),t,7.2,.5);
+  // 5
+  t=T-START[4];
+  cam($('cam5'),t,[[0,.78,960,540,0],[1.0,.78,960,540,0],[2.6,1.3,900,290,0],[4.6,1.3,900,290,0],[5.8,1.5,1680,280,0],[8,1.55,1680,280,0]]);
+  pop($('c1'),t,.4); pop($('c2'),t,1.6); pop($('c3'),t,4.6);
+  $('h5a').style.opacity=r(t,2.4,2.9); $('h5b').style.opacity=r(t,5.4,5.9);
+  // 6
+  t=T-START[5];
+  {const sh=(t>1.0&&t<1.6)?Math.sin(t*120)*10*(1.6-t):0;
+   cam($('cam6'),t,[[0,.8,960,540,0],[1.0,.8,960,540,0],[2.0,1.32,900,300,0],[3.6,1.32,900,300,0],[4.6,1.5,1690,320,0],[7,1.55,1690,320,0]]);
+   $('cam6').style.transform+=` translateX(${sh}px)`;}
+  $('f6').style.opacity=t>1.0?Math.max(0,.55-(t-1.0)*1.2):0;
+  pop($('w1'),t,.3); $('h6a').style.opacity=r(t,1.0,1.2)*(0.75+0.25*Math.sin(t*10)); $('h6b').style.opacity=r(t,4.3,4.7);
+  rise($('w2'),t,4.6,.6);
+  // 7
+  t=T-START[6];
+  {const p=eo(r(t,.3,2.2));$('n1').textContent=Math.round(54*p);$('n2').textContent=Math.round(48*p);$('n3').textContent=Math.round(1654*p).toLocaleString('en-US');}
+  pop($('n4'),t,2.4);
+  [...grid.children].forEach((c,j)=>{const on=t>0.5+j*0.035;c.style.background=on?'#1fbf6a':'#2a2a2a';c.style.boxShadow=on?'0 0 14px rgba(47,224,127,.5)':'none'});
+  rise($('s7c'),t,2.8,.6);
+  // 8
+  t=T-START[7]; kb($('s8'),t,D[7],1.05,1.15);
+  ['a1','a2','a3','a4'].forEach((id,j)=>rise($(id),t,.2+j*.12,.5,30)); rise($('a5'),t,.9,.5,30); rise($('a6'),t,1.4,.5,30);
+  ['a7','a8','a9'].forEach((id,j)=>rise($(id),t,1.9+j*.12,.5,30)); rise($('a10'),t,2.6,.5,30); rise($('a11'),t,2.8,.5,30); pop($('a12'),t,4.2);
+  $('wg').style.opacity=r(t,.9,1.6); $('wb').style.opacity=r(t,2.7,3.2);
+  $('wg').setAttribute('stroke-dashoffset',-t*60); $('wb').setAttribute('stroke-dashoffset',-t*50);
+  // 9
+  t=T-START[8];
+  {const p=eo(r(t,.2,1.6));$('o1').textContent='−'+Math.round(50*p)+'%';} pop($('o2'),t,1.2); rise($('o3'),t,1.8,.6);
+  // 10
+  t=T-START[9]; kb($('s10'),t,D[9],1.0,1.08,-30,0); rise($('e1'),t,.2,.6);
+  {const chars=Math.floor(Math.max(0,t-.6)*95);let n=chars,html='';
+   for(const [cls,txt] of TERM){const plain=txt.replace(/<\/?[cg]>/g,'');if(n<=0)break;const shown=plain.slice(0,n);n-=plain.length+4;
+     let line=shown; if(shown.length===plain.length){line=txt.replace(/<c>/g,'<span class=c>').replace(/<g>/g,'<span class=g>').replace(/<\/[cg]>/g,'</span>')}
+     html+=(cls==='c'?'<span class=c>'+line+'</span>':'<span class=p>$ </span>'+line)+'<br>';}
+   $('term').innerHTML=html+(Math.floor(t*2)%2?'▌':'&nbsp;'); $('term').style.opacity=r(t,.4,.7);}
+}
+window.TOTAL=TOTAL; window.render=render; render(0);
+</script></body></html>
