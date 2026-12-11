@@ -16,7 +16,7 @@ public with sharing class BoundaryContextSource implements BuyerContextSource {
         try {
             HttpResponse res = new Http().send(req);
             if (res.getStatusCode() != 200) {
-                r.error = 'boundary returned ' + res.getStatusCode();
+                r.error = 'boundary returned ' + res.getStatusCode() + ' ' + String.valueOf(res.getBody()).left(120);
                 return r;
             }
             Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
