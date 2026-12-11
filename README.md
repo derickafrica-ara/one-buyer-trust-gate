@@ -123,10 +123,10 @@ Then, once:
 2. In Setup > Named Credentials, set `Trust_Gate_Boundary`'s URL to that host.
 3. Mint a token for the org and paste it into the `Trust_Gate_Boundary` External Credential principal `AgentCallouts`, parameter `ApiToken`:
    `BOUNDARY_SIGNING_KEY=<same key as the service> python -m boundary.auth context.read 30`
-4. Set `default_agent_user` in `force-app/main/default/aiAuthoringBundles/Platts_SDR_Agent/Platts_SDR_Agent.agent`, redeploy, and activate the agent.
+4. Set `default_agent_user` in `force-app/main/default/aiAuthoringBundles/Platts_SDR_Agent/Platts_SDR_Agent.agent`, then `make org-agent` validates and publishes the agent. Activate it in Setup.
 5. `make org-test` runs the Apex tests and the 49-case Agentforce test spec. `python -m evals.run --agentforce` runs the 48 prompts through the Agent API.
 
-**Not yet verified against a live org** (see [HANDOFF.md](HANDOFF.md)): the Named Credential header formula, the Agent Script variable bindings, and the `CdpQuery` lookup-key syntax for the data graph. The Apex classes are parsed by the Apex parser in CI, and their logic mirrors the Python that the tests run.
+**Not yet verified against a live org** (see [HANDOFF.md](HANDOFF.md); [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md) is the step-by-step test, and `make org-check` runs the live checks): the Named Credential header formula, the Agent Script variable bindings, and the `CdpQuery` lookup-key syntax for the data graph. The Apex classes are parsed by the Apex parser in CI, and their logic mirrors the Python that the tests run.
 
 ---
 

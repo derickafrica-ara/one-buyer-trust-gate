@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-deploy org-test
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-deploy org-agent org-check org-test
 
 PY ?= python3
 VENV := .venv
@@ -28,8 +28,23 @@ check: test eval  ## everything CI runs
 docker:           ## two containers: boundary + console
 	docker compose up --build
 
-org-deploy:       ## deploy force-app to the default org (sf CLI)
-	sf project deploy start --source-dir force-app && sf org assign permset --name Trust_Gate_Agent
+org-deploy:       ## deploy Apex, CMDT policy, credentials, permset (not the agent) to the default org
+	sf project deploy start \
+	  --source-dir force-app/main/default/classes \
+	  --source-dir force-app/main/default/objects \
+	  --source-dir force-app/main/default/customMetadata \
+	  --source-dir force-app/main/default/externalCredentials \
+	  --source-dir force-app/main/default/namedCredentials \
+	  --source-dir force-app/main/default/permissionsets
+	sf org assign permset --name Trust_Gate_Agent
+
+org-agent:        ## validate + publish the Agent Script bundle (set default_agent_user first)
+	sf agent validate authoring-bundle --api-name Platts_SDR_Agent
+	sf agent publish authoring-bundle --api-name Platts_SDR_Agent
+
+org-check:        ## run the two live checks (boundary callout, data graph) as anonymous Apex
+	sf apex run --file scripts/org/check_boundary.apex | grep -E "USER_DEBUG|Error|error" || true
+	sf apex run --file scripts/org/check_datagraph.apex | grep -E "USER_DEBUG|Error|error" || true
 
 org-test:         ## Apex tests + Agentforce test spec in the org
 	sf apex run test --class-names TrustGateTest --class-names BuyerContextActionTest --result-format human --wait 10
