@@ -8,7 +8,11 @@ This repo is the focused technical validation for a Data 360 + Agentforce archit
 
 **Watch the 69-second overview, sound on** (problem, live validation, architecture, outcome, handoff):
 
-[![Play the 69-second overview](docs/media/overview-poster.png)](docs/media/demo.mp4)
+
+
+https://github.com/user-attachments/assets/caed3329-4e5d-4006-b05c-822bb6dcc423
+
+
 
 The riskiest assumption is **identity**. If the system links the wrong two people, a field-level security model can't save you: every field it shows is allowed, but it belongs to someone else. So this repo tests identity hardest, shows it failing, and shows the fix.
 
