@@ -8,7 +8,12 @@ Each contact keeps its division in Department and its source record id in Descri
 ("Synthetic demo <source_record_id>"), so the load is idempotent: rows already in the org
 (matched on that Description, or on email for the hand-made Maya Chen) are skipped.
 
-Usage:  python scripts/org/load_synthetic.py [--org trustgate] [--dry-run]
+--update-mdm writes each contact's firm (its MDM parent, `mdm_parent_id`) into the Mailing
+address as a synthetic HQ address, so a Data 360 match rule can test "same firm". Data 360
+rejects name + Primary Account as too weak a rule, but accepts its standard name + address
+shape (Address Line 1, City, Country), so the firm travels as an address.
+
+Usage:  python scripts/org/load_synthetic.py [--org trustgate] [--dry-run] [--update-mdm]
 """
 from __future__ import annotations
 
@@ -88,16 +93,61 @@ def insert_allowing_duplicates(org: str, rows: list[dict], tmp: Path) -> None:
     print(f"  Contact (duplicate-rule fallback, {len(rows)} rows): {'; '.join(msgs) or out.stdout[-500:]}")
 
 
+def firm_address(mdm_parent_id: str) -> dict:
+    """A synthetic HQ address that stands for the firm (MDM parent). Fake, one per parent."""
+    return {"MailingStreet": f"{mdm_parent_id} Synthetic HQ", "MailingCity": "New York",
+            "MailingCountry": "United States"}
+
+
+def update_mdm(org: str, contacts: list[dict], tmp: Path) -> None:
+    """Write each synthetic contact's MDM parent into its Mailing address (see module doc)."""
+    by_desc = {f"{TAG} {c['source_record_id']}": c for c in contacts}
+    maya = next(c for c in contacts if c["planted_case"] == "personal_email" and c["first_name"] == "Maya")
+    rows = []
+    for r in query(org, "SELECT Id, Email, Description, MailingStreet FROM Contact"):
+        c = by_desc.get(r.get("Description") or "")
+        if c is None and (r.get("Email") or "").lower() == maya["email"].lower():
+            c = maya  # the hand-made Maya Chen stands for this record
+        if c is None:
+            continue
+        addr = firm_address(c["mdm_parent_id"])
+        if r.get("MailingStreet") != addr["MailingStreet"]:
+            rows.append({"Id": r["Id"], **addr})
+    if not rows:
+        print("  Contact: firm addresses already set")
+        return
+    fields = ["Id", "MailingStreet", "MailingCity", "MailingCountry"]
+    path = tmp / "firm.csv"
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    out = subprocess.run(["sf", "data", "update", "bulk", "--target-org", org, "--sobject", "Contact",
+                          "--file", str(path), "--wait", "10", "--line-ending", "LF", "--json"],
+                         capture_output=True, text=True)
+    data = json.loads(out.stdout or "{}")
+    print(f"  Contact firm address: {len(rows)} rows, {data.get('message') or 'no failures'}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--org", default="trustgate")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--update-mdm", action="store_true",
+                    help="write each contact's MDM parent into its Mailing address, then exit")
     a = ap.parse_args()
 
     contacts = synth.contacts()
     companies = sorted({c["company"] for c in contacts})
     print(f"synthetic set: {len(companies)} accounts, {len(contacts)} contacts")
     if a.dry_run:
+        return
+    if a.update_mdm:
+        with tempfile.TemporaryDirectory() as d:
+            update_mdm(a.org, contacts, Path(d))
+        n = sum(1 for r in query(a.org, "SELECT MailingStreet FROM Contact")
+                if (r.get("MailingStreet") or "").endswith("Synthetic HQ"))
+        print(f"{n} contacts carry a firm address. Refresh Contact_Home, then rerun the ruleset.")
         return
 
     have_acct = {r["Name"]: r["Id"] for r in query(a.org, "SELECT Id, Name FROM Account")}

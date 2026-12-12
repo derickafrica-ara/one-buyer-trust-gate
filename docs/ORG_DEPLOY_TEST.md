@@ -37,6 +37,27 @@ What it shows: Data 360 reproduces the local scorecard for exact email exactly. 
 
 Notes: the org's standard Contact duplicate rule blocked 2 of the 1,097 rows in bulk (same synthetic person, second division); the loader inserts those through Apex with `allowSave`, leaving the rule unchanged. Email matching ignored case: 679 equals the count of distinct lower-cased emails. Data storage was 2% before the load (Setup > Storage Usage recalculates later; about 2.3 MB of 5 MB expected).
 
+### Live tuned ruleset (TGTN), 2026-12-12
+
+A second ruleset, **Trust Gate Tuned** (`TGTN`), runs beside `TGEM` on the same 1,097 records; `TGEM`, the data graph and the Apex lookup are unchanged (TGEM still has 679 profiles). It mirrors the local `tuned` ruleset (`trustgate/identity.py`):
+
+- R1: Contact Point Email > Email Address, Exact Normalized.
+- R2: Individual First Name (Fuzzy, medium precision) + Last Name (Exact) + same firm.
+
+How the firm reaches Data 360: Data 360 rejected name + Individual Primary Account (Contact.AccountId) as "too weak" (UI and API, with fuzzy or exact first name). It accepts its standard name + address shape: Address Line 1 (Exact Normalized), City (Exact) and Country (Exact Normalized), on the City and Country id fields. So `load_synthetic.py --update-mdm` writes each contact's MDM parent into its Mailing address as a synthetic HQ (`MDM-1029 Synthetic HQ`, New York, United States), and Contact_Home carries it into Contact Point Address. The address stands for the MDM parent, so subsidiaries roll up to their parent firm, as in the local model.
+
+| Measure | Live org (`TGTN`) | Local model (`tuned`, clustered) |
+|---|---|---|
+| Unified profiles (`UnifiedssotIndividualTgtn__dlm`) | 591 | 591 |
+| Pairwise precision | 0.9731 (616 true, 17 false merges) | 0.9731 (17 false merges) |
+| Pairwise recall | 1.000 (616 of 616; 0 missed) | 1.0 |
+| People split across more than one profile | 0 | |
+| Maya Chen | **One profile**: RATINGS-00112, MI-00114 and ENERGY-00113 (personal Gmail) | one profile |
+
+Sample false merges (all synthetic): two different people named James Rossi at MDM-1029 (`jrossi066@…` RATINGS-00133 / MI-00135 and `jrossi491@…` MI-00911 / ENERGY-00910), and two Linda Patels at MDM-1022 (INDICES-01005 and RATINGS-00587). Same name, same firm, different email: the name + firm rule cannot tell them apart.
+
+What it shows: the tuned rule closes the email gap (Maya becomes one buyer, recall 0.820 to 1.000) at the cost of 17 namesake merges (precision 1.000 to 0.973). The 17 pairs sit in 9 profiles, live and in the local `cluster_report`: the guard in `identity.confidence` marks 6 of them LOW, including James Rossi (two MI records in one profile), and 3 would still reach the agent. Data 360's fuzzy first name scored the same as the local nickname table on this set: no pair depended on a nickname.
+
 ## Fast path: one command (about 10 minutes)
 
 Developer Edition orgs expire, so the whole setup below is scripted. On the Mac, with the tools from step 0:
