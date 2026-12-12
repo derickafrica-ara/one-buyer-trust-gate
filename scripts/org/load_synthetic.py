@@ -51,10 +51,41 @@ def bulk_insert(org: str, sobject: str, rows: list[dict], fields: list[str], tmp
         w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    res = sf("data", "import", "bulk", "--target-org", org, "--sobject", sobject,
-             "--file", str(path), "--wait", "10", "--line-ending", "LF")
-    ok = res.get("processedRecords", len(rows)) - res.get("failedRecords", 0)
-    print(f"  {sobject}: {ok} loaded, {res.get('failedRecords', 0)} failed")
+    out = subprocess.run(["sf", "data", "import", "bulk", "--target-org", org, "--sobject", sobject,
+                          "--file", str(path), "--wait", "10", "--line-ending", "LF", "--json"],
+                         capture_output=True, text=True)
+    data = json.loads(out.stdout or "{}")
+    if data.get("status", 0) != 0 and "failed to process" not in (data.get("message") or ""):
+        sys.exit(f"sf data import bulk failed: {data.get('message')}")
+    print(f"  {sobject}: bulk job done ({data.get('message') or 'no failures'})")
+
+
+def insert_allowing_duplicates(org: str, rows: list[dict], tmp: Path) -> None:
+    """Insert contacts the org's standard duplicate rule blocked in bulk.
+
+    The same synthetic person has a record in several divisions (the point of the set), and
+    the standard Contact duplicate rule blocks a few of them. Bulk API 2.0 cannot set
+    allowSave, so these go through anonymous Apex with DuplicateRuleHeader.allowSave = true.
+    The org's duplicate rules are not changed.
+    """
+    if not rows:
+        return
+    lit = lambda v: "'" + str(v).replace("\\", "\\\\").replace("'", "\\'") + "'"
+    lines = ["List<Contact> cs = new List<Contact>();"]
+    for r in rows:
+        lines.append("cs.add(new Contact(" + ", ".join(f"{k}={lit(v)}" for k, v in r.items()) + "));")
+    lines += ["Database.DMLOptions o = new Database.DMLOptions();",
+              "o.DuplicateRuleHeader.allowSave = true;",
+              "Database.SaveResult[] rs = Database.insert(cs, o);",
+              "Integer ok = 0; for (Database.SaveResult s : rs) { if (s.isSuccess()) ok++; "
+              "else System.debug(LoggingLevel.ERROR, 'LOADFAIL ' + s.getErrors()[0].getMessage()); }",
+              "System.debug(LoggingLevel.ERROR, 'LOADOK ' + ok);"]
+    path = tmp / "dupes.apex"
+    path.write_text("\n".join(lines) + "\n")
+    out = subprocess.run(["sf", "apex", "run", "--target-org", org, "--file", str(path)],
+                         capture_output=True, text=True)
+    msgs = [l.split("|")[-1] for l in out.stdout.splitlines() if "USER_DEBUG" in l and ("LOADOK" in l or "LOADFAIL" in l)]
+    print(f"  Contact (duplicate-rule fallback, {len(rows)} rows): {'; '.join(msgs) or out.stdout[-500:]}")
 
 
 def main() -> None:
@@ -95,11 +126,15 @@ def main() -> None:
             })
         bulk_insert(a.org, "Contact", new_contacts,
                     ["FirstName", "LastName", "Email", "Department", "Description", "AccountId"], tmp)
+        loaded = {r["Description"] for r in query(a.org, "SELECT Description FROM Contact")
+                  if r.get("Description")}
+        insert_allowing_duplicates(a.org, [c for c in new_contacts if c["Description"] not in loaded], tmp)
 
-    n = sf("data", "query", "--target-org", a.org, "--query",
-           "SELECT COUNT() FROM Contact WHERE Description LIKE 'Synthetic demo%'")["totalSize"]
+    # Description is long text and cannot be filtered in SOQL; count client-side.
+    n = sum(1 for r in query(a.org, "SELECT Description FROM Contact")
+            if (r.get("Description") or "").startswith(TAG))
     print(f"{n} synthetic contacts in the org.")
-    print("Data 360 Data 360 picks these up on the next Contact_Home / Account_Home refresh.")
+    print("Data 360 picks these up on the next Contact_Home / Account_Home refresh.")
 
 
 if __name__ == "__main__":

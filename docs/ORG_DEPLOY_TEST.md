@@ -14,9 +14,28 @@ Goal: turn the three "verify on first deploy" items into proven facts.
 |------|--------|---------------------------------|
 | Apex compiles in a real org | **Proven** | `blob` is a reserved Apex identifier; the CI parser accepted it, the org did not. Fixed, and CI now checks reserved words. |
 | 1. Named Credential header + token | **Proven** | The External Credential must use the **Custom** protocol (No Authentication has no principal parameters). The header formula must wrap the whole expression: `{!'Bearer ' & $Credential.Trust_Gate_Boundary.ApiToken}`; `'Bearer ' & {!...}` sends the quote and ampersand literally. Result: `CHECK1 mode=PERSONALIZED`, with deal values, pricing and contract terms absent from the projected context. |
-| 3. `CdpQuery` data graph read | **Partly proven** | The call compiles and reaches the Data 360 query service (`/query/v1/dataGraph/...`); it returns a clean 404 until the graph exists. Lookup-key syntax still to verify in step 5. |
+| 3. `CdpQuery` data graph read | **Proven** | Data graph `Buyer_Context_Enterprise` (Unified Individual + Unified Contact Point Email) returns Maya: `CHECK3 parsed found=true`. Two lessons: the graph only accepts a lookup on its primary key or a declared secondary lookup (a secondary lookup is permanent and billable, so the demo resolves email to unified ID with Data 360 SQL first), and `JSON.serialize` on a `CdpQueryOutput` with rows throws, so the class reads the row's string form. The gate still answers GENERIC from this source until the graph carries `identity_match_confidence__c` and `profile_refreshed_at__c`. |
 | 2. Agent Script bundle | **Proven** | Agentforce Preview ran **Get Buyer Context**, the callout reached the boundary (`POST /context/v1/buyer` 200), the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. It named the buyer's Platts subscription and nothing from Ratings. Four lessons: the agent user needs the standard **AgentforceServiceAgentUser** permission set (without it, CLI publish 404s with `AgentApiNotFound`, a Builder commit fails with no errors, and Preview says "Something went wrong"); in the new Builder, **Commit Version** is publish, then **Activate**; `mutable` variables are not filled from Preview's Context Variables panel, so the bundle gives them safe defaults; and any user making the callout needs Read on **UserExternalCredential** (now in `Trust_Gate_Agent`). Without that last one the gate fails closed: GENERIC, "context unavailable". |
 | Token for Connect REST | **Fixed** | `sf org display --json` now redacts the access token; `org_up.sh` uses `sf org auth show-access-token`. |
+
+## Live identity resolution, 2026-12-12
+
+`scripts/org/load_synthetic.py` loaded the evidence-pack set (`trustgate.synth`, seed 42; all synthetic) into the Developer Edition org: 50 accounts and 1,097 contacts, Department = division. Contact_Home carried them into Data 360, and ruleset **Trust Gate Exact Email** (`TGEM`: one rule, exact match on Contact Point Email > Email Address) ran on them. Counts come from Data 360 SQL; pair scores compare the Unified Link table with `ground_truth_person_id`.
+
+| Measure | Live org | Local model (`identity.score`, `email_only`) |
+|---|---|---|
+| Source records (`ssot__Individual__dlm`) | 1,097 | 1,097 |
+| Unified profiles (`UnifiedssotIndividualTgem__dlm`) | 679 | |
+| Ground-truth persons | 600 | 600 |
+| Consolidation rate (1 - 679 / 1,097) | 38.1% | |
+| Pairwise precision | 1.000 (0 false merges) | 1.0 |
+| Pairwise recall | 0.820 (505 of 616 true pairs; 111 missed) | 0.8198 |
+| People split across more than one profile | 79 | |
+| Maya Chen split | **Yes**: 2 profiles, work email (`mchen057@northbridgefg.example`, Ratings + MI) and personal Gmail (`maya.chen57@gmail.example`, Energy) | |
+
+What it shows: Data 360 reproduces the local scorecard for exact email exactly. Email alone never merges strangers, but it cannot join a buyer's personal email to her work email, which is the cross-site recognition gap the plan's `tuned_v2` ruleset (MDM parent + name) closes. CHECK3 still finds exactly one profile for `maya.chen57@gmail.example`.
+
+Notes: the org's standard Contact duplicate rule blocked 2 of the 1,097 rows in bulk (same synthetic person, second division); the loader inserts those through Apex with `allowSave`, leaving the rule unchanged. Email matching ignored case: 679 equals the count of distinct lower-cased emails. Data storage was 2% before the load (Setup > Storage Usage recalculates later; about 2.3 MB of 5 MB expected).
 
 ## Fast path: one command (about 10 minutes)
 
@@ -151,9 +170,9 @@ Only once Data 360 shows as provisioned.
 2. Data Cloud app > **Data Streams** > New > **Salesforce CRM** > Contact (the standard bundle maps Contact to Individual and Contact Point Email). Deploy and wait for the first refresh.
 3. **Identity Resolutions** > New ruleset on Individual, match rule **Exact email**. Run it.
 4. **Data Graphs** > New: name `Buyer_Context_Enterprise`, primary object the unified Individual, with its contact point email related. Save and wait until it is ready.
-5. Open `scripts/org/check_datagraph.apex`. Put the email field's API name exactly as the data graph shows it into `lookup` (on a unified graph it may not be `ssot__ContactPointEmail__dlm`; finding the right one is the point of the check).
-6. `make org-check`. Pass: `CHECK3 raw=` shows Maya's record and `CHECK3 parsed found=true`.
-7. If the lookup string had to change, put the same string into `DataGraphContextSource.cls`, then redeploy with `make org-deploy`. To run the action on Data 360 instead of the boundary, set `Context_Source__c` on `Trust_Gate_Setting.Default` to `DataGraph`.
+5. `scripts/org/check_datagraph.apex` and `DataGraphContextSource.cls` look Maya up in two hops: a Data 360 SQL query turns her email into the unified individual ID, then the graph is read by that ID (`[UnifiedssotIndividualTgem__dlm.ssot__Id__c=<id>]`). The unified DMO names carry the ruleset ID (`TGEM` here); change them if yours differs. A direct email lookup needs Email Address set as a secondary lookup on the graph, which Salesforce says cannot be deleted and affects billing, so the demo org does without it.
+6. `make org-check`. Pass: `CHECK3 raw=` shows Maya's record and `CHECK3 parsed found=true`. Verified 2026-12-12 in the demo org.
+7. To run the action on Data 360 instead of the boundary, set `Context_Source__c` on `Trust_Gate_Setting.Default` to `DataGraph`. The gate still answers GENERIC until the graph carries `identity_match_confidence__c` (HIGH) and `profile_refreshed_at__c`; the graph built in step 4 has neither yet.
 
 ## Record the results
 
