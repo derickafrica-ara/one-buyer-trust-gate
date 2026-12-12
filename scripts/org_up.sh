@@ -241,7 +241,15 @@ EOF
        && sf agent publish authoring-bundle --api-name Platts_SDR_Agent --target-org "$ORG"; then
       AGENT_OK="published"; ok "agent validated and published"
     else
-      AGENT_OK="FAILED"; warn "agent step failed; the error above names the line. Rerun just this with: make org-agent"
+      # Some orgs aren't entitled to the Agent API gateway that publish uses (404 AgentApiNotFound),
+      # though validate passes. Deploy the bundle as metadata so it can be published in Agentforce Builder.
+      if sf project deploy start --target-org "$ORG" --wait 20 \
+           --source-dir force-app/main/default/aiAuthoringBundles >/dev/null 2>&1; then
+        AGENT_OK="deployed, publish it in Agentforce Builder"
+        warn "CLI publish failed; the bundle is deployed instead. Open Setup > Agentforce Agents, open Platts SDR Agent, Publish, then Activate"
+      else
+        AGENT_OK="FAILED"; warn "agent step failed; the error above names the line. Rerun just this with: make org-agent"
+      fi
     fi
     cp "$STATE/agent.bak" "$AGENT_FILE"
   fi
