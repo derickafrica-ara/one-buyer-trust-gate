@@ -14,7 +14,8 @@
 #   6. deploys Apex, CMDT policy, credentials (Named Credential URL = tunnel), permset
 #   7. assigns the Trust_Gate_Agent permission set to you
 #   8. stores the token as ApiToken on the AgentCallouts principal (Connect REST API)
-#   9. finds or creates the Einstein Agent user, gives it the permset, then validates and
+#   9. finds or creates the Einstein Agent user, gives it the permsets (Trust_Gate_Agent and
+#      AgentforceServiceAgentUser), then validates and
 #      publishes the agent with it (non-fatal; needs Einstein + Agentforce turned on)
 #  10. runs the Apex tests and the live checks, prints a summary
 #
@@ -229,6 +230,12 @@ fi
 AGENT_OK="skipped"
 if [ -n "$AGENT" ]; then
   assign "$AGENT"
+  # Without this standard permission set, CLI publish 404s (AgentApiNotFound), a Builder
+  # commit fails with no errors, and Preview says "Something went wrong" (found 2026-12-12).
+  out="$(sf org assign permset --name AgentforceServiceAgentUser --target-org "$ORG" --on-behalf-of "$AGENT" 2>&1)" || true
+  if printf '%s' "$out" | grep -qiE 'duplicate|already'; then ok "AgentforceServiceAgentUser already on $AGENT"
+  elif printf '%s' "$out" | grep -qi 'error'; then warn "AgentforceServiceAgentUser -> $AGENT failed: $(printf '%s' "$out" | tail -2)"
+  else ok "AgentforceServiceAgentUser -> $AGENT"; fi
   if [ "${SKIP_AGENT:-0}" != "1" ]; then
     "$PY" - "$AGENT_FILE" "$AGENT" <<'EOF'
 import sys, re

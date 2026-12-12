@@ -158,7 +158,9 @@ make org-up
 * it finds or creates the agent user and publishes the agent
 * it runs the tests and the live checks
 
-You can safely run it again. `make org-down` stops the local services. For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
+You can safely run it again. `make org-down` stops the local services.
+
+**Tested in a live org (2026-12-12).** In Agentforce Preview, the agent called the Apex action, the callout reached the boundary through the tunnel, the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. It named the buyer's Platts subscription and nothing from Ratings. With a permission missing, the same question failed closed to GENERIC. The data graph read is still open: it needs Data 360 provisioned. The fixes from that first deploy are in [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md#results-so-far-developer-edition-2026-12-11-and-12). For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
 
 | Also | Command |
 | --- | --- |

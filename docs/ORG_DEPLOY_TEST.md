@@ -8,14 +8,15 @@ Goal: turn the three "verify on first deploy" items into proven facts.
 | 2 | Agent Script bundle and its variable bindings to the Apex action | `make org-agent` validates and publishes with no errors, and Agentforce Builder preview shows **Get Buyer Context** running |
 | 3 | `ConnectApi.CdpQuery.getDataGraphDataWithLookupKeys` lookup-key syntax and response envelope | `make org-check` prints `CHECK3 raw=...` with data, and `CHECK3 parsed found=true` |
 
-## Results so far (Developer Edition, 2026-12-11)
+## Results so far (Developer Edition, 2026-12-11 and 12)
 
 | Item | Status | What the first deploy taught us |
 |------|--------|---------------------------------|
 | Apex compiles in a real org | **Proven** | `blob` is a reserved Apex identifier; the CI parser accepted it, the org did not. Fixed, and CI now checks reserved words. |
 | 1. Named Credential header + token | **Proven** | The External Credential must use the **Custom** protocol (No Authentication has no principal parameters). The header formula must wrap the whole expression: `{!'Bearer ' & $Credential.Trust_Gate_Boundary.ApiToken}`; `'Bearer ' & {!...}` sends the quote and ampersand literally. Result: `CHECK1 mode=PERSONALIZED`, with deal values, pricing and contract terms absent from the projected context. |
 | 3. `CdpQuery` data graph read | **Partly proven** | The call compiles and reaches the Data 360 query service (`/query/v1/dataGraph/...`); it returns a clean 404 until the graph exists. Lookup-key syntax still to verify in step 5. |
-| 2. Agent Script bundle | Open | Step 4. |
+| 2. Agent Script bundle | **Proven** | Agentforce Preview ran **Get Buyer Context**, the callout reached the boundary (`POST /context/v1/buyer` 200), the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. It named the buyer's Platts subscription and nothing from Ratings. Four lessons: the agent user needs the standard **AgentforceServiceAgentUser** permission set (without it, CLI publish 404s with `AgentApiNotFound`, a Builder commit fails with no errors, and Preview says "Something went wrong"); in the new Builder, **Commit Version** is publish, then **Activate**; `mutable` variables are not filled from Preview's Context Variables panel, so the bundle gives them safe defaults; and any user making the callout needs Read on **UserExternalCredential** (now in `Trust_Gate_Agent`). Without that last one the gate fails closed: GENERIC, "context unavailable". |
+| Token for Connect REST | **Fixed** | `sf org display --json` now redacts the access token; `org_up.sh` uses `sf org auth show-access-token`. |
 
 ## Fast path: one command (about 10 minutes)
 
@@ -137,7 +138,7 @@ If you see `401`, the header formula or token is wrong. Fix it in Setup, then co
 make org-agent                   # validate, then publish
 ```
 
-3. In Setup > Agentforce Agents, open **Platts SDR Agent (Trust Gate)**, activate it, and use **Preview**. Ask about oil price benchmarks. The trace should show **Get Buyer Context** running once. In preview there is no verified session, so the correct answer is **GENERIC**. That is the gate working.
+3. The agent user needs the standard **AgentforceServiceAgentUser** permission set (`make org-up` assigns it). Then in Agentforce Builder, open **Platts SDR Agent (Trust Gate)**, click **Commit Version**, then **Activate**, and use **Preview**. Ask about oil price benchmarks. The trace should show **Get Buyer Context** running once. In preview there is no verified session, so the correct answer is **GENERIC**. That is the gate working.
 4. Optional: `make org-test` also runs the 49-case Agentforce test spec.
 
 If validation fails, the error names the line. Fix the `.agent` file, rerun `make org-agent`, and note what changed: that is your "here's what I learned on first deploy" story for the deep dive.
