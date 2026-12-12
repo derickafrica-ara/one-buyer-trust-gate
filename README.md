@@ -184,7 +184,7 @@ You can safely run it again. `make org-down` stops the local services.
 
 ## Why Salesforce, why now
 
-The agent and the model are the easy part. The same gate in this repo works for Agentforce and for Claude, so changing models changes nothing it protects. The hard part is **context** (knowing who the buyer is) and **activation** (acting on it safely). Seven of the nine parts in this architecture come from one company, inside one trust boundary; Snowflake and the model are partners.
+The agent and the model are the easy part. The same gate in this repo works for Agentforce and for Claude, so changing models changes nothing it protects. The hard part is **context** (knowing who the buyer is) and **activation** (acting on it safely). The design is built on one platform, inside one trust boundary, and stays open to your lake and your model: Snowflake and the model plug in as partners.
 
 | | Proof point | Source |
 | --- | --- | --- |
