@@ -55,10 +55,13 @@ def test_guard_stops_every_false_merge_for_tuned_v2_even_with_a_collision():
     assert rep["true_profiles_blocked_by_guard"] == 0    # ... at no cost to real profiles
 
 
-def test_guard_is_not_enough_to_save_tuned():
-    """Ruleset choice and the guard are both needed. Neither alone is safe."""
+def test_guard_catches_every_false_merge_for_tuned_but_the_ruleset_still_matters():
+    """With both signals the guard stops all 9 false-merged profiles under `tuned`. Each one becomes a
+    generic conversation, so a loose ruleset still costs recognition: the ruleset and the guard are both needed."""
     rep = identity.cluster_report(synth.contacts(), "tuned")
-    assert rep["false_merged_reaching_agent"] > 0
+    assert rep["false_merged_profiles"] == 9
+    assert rep["false_merged_reaching_agent"] == 0
+    assert rep["true_profiles_blocked_by_guard"] == 0
 
 
 def test_maya_resolves_across_corporate_and_personal_email():

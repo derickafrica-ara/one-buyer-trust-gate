@@ -7,14 +7,15 @@
 # Principle: enforce in DATA, not in the PROMPT. A field that is not on this allowlist is
 # never put in front of a model, so no prompt injection can make the model say it.
 
-version: 3
+version: 4
 
 gate:
   # Personalize only if ALL are true; otherwise fall back to generic qualification.
   require_verified_session: true
   require_match_confidence: HIGH
   max_profile_age_minutes: 180      # batch identity resolution runs about hourly; allow 3 runs of slack
-  ambiguity_guard: true             # 2+ source records from one division in a profile => confidence LOW
+  ambiguity_guard: true             # LOW confidence if a profile holds 2+ records from one division,
+                                    # or 2 different work emails, or 2 different personal emails (ADR 0003)
 
 # The Agentforce data graph (Buyer_Context_Enterprise). Dotted paths into the buyer record.
 agentforce_data_graph:
@@ -35,6 +36,16 @@ agentforce_data_graph:
     - open_opportunities[].stage
   only_when:
     entitlements[]: "status == ACTIVE"   # expired subscriptions are never mentioned
+  fixed_values:
+    # A text field that comes from a chat is a side door: it can carry instructions or something
+    # typed in confidence on another site. Only these labels pass; anything else becomes OTHER.
+    recent_engagement[].intent:
+      - Ratings research access for a credit portfolio
+      - Ratings research access (RatingsDirect) for a credit portfolio
+      - Market data platform evaluation
+      - Capital IQ Pro renewal for the treasury team
+      - Commodity price benchmarks for risk models
+      - Benchmark licensing for a new fund
   never:  # belt and braces: these must never appear even if someone widens the allowlist
     - open_opportunities[].amount
     - open_opportunities[].pricing

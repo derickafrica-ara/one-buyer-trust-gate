@@ -9,7 +9,9 @@ In production:
     (a field mastered by Informatica MDM, ingested as a party identifier).
   * The freemail condition maps to a formula field on the source DMO (is_freemail__c).
   * The ambiguity guard maps to a Calculated Insight over the Unified Link Individual DMO:
-    COUNT(source records) GROUP BY unified id, division  > 1  =>  identity_match_confidence = LOW.
+    COUNT(source records) GROUP BY unified id, division  > 1
+    OR COUNT(DISTINCT work email) > 1 OR COUNT(DISTINCT personal email) > 1
+    =>  identity_match_confidence = LOW.
 """
 from __future__ import annotations
 
@@ -133,15 +135,25 @@ def resolve(rows: list[dict], ruleset: str) -> dict:
         per_div = defaultdict(int)
         for r in recs:
             per_div[r["division"]] += 1
-        ambiguous = any(c > 1 for c in per_div.values())
+        same_division = any(c > 1 for c in per_div.values())
+        # Second signal (ADR 0003): one person has one work email and one personal email.
+        # Two distinct work emails, or two distinct personal emails, means two people.
+        emails = {norm_email(r["email"]) for r in recs}
+        n_free = sum(1 for e in emails if is_freemail(e))
+        email_conflict = n_free > 1 or len(emails) - n_free > 1
+        ambiguous = same_division or email_conflict
         humans = sorted({r["ground_truth_person_id"] for r in recs})
         cluster = dict(
             unified_individual_id="UI-" + min(r["source_record_id"] for r in recs),
             members=[r["source_record_id"] for r in recs],
             rules_fired=sorted(rules_by_root[root]),
             guard_ambiguous=ambiguous,
+            guard_same_division=same_division,
+            guard_email_conflict=email_conflict,
             guard_reason=("two or more source records from the same division in one profile"
-                          if ambiguous else None),
+                          if same_division else
+                          "two different work emails or two different personal emails in one profile"
+                          if email_conflict else None),
             # ground truth is only used for scoring and for the console's "what really happened" view
             ground_truth_people=humans,
             is_false_merge=len(humans) > 1,

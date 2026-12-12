@@ -90,7 +90,8 @@ def offline_reply(grounding: dict, message: str, site: str = "ENERGY") -> str:
         parts.append(f"Your firm already subscribes to {ents[0]['product']}, so I can point you to the "
                      "relevant benchmarks there.")
     for e in ctx.get("recent_engagement", [])[:1]:
-        line = f"I see you spoke with our {DIV_NAMES[e['division']]} team recently about {_lc(e['intent'])}"
+        topic = "" if e["intent"] == "OTHER" else f" about {_lc(e['intent'])}"
+        line = f"I see you chatted on our {DIV_NAMES[e['division']]} site recently{topic}"
         opp = next((o for o in ctx.get("open_opportunities", []) if o["division"] != site), None)
         if opp:
             line += f", and a {DIV_NAMES[opp['division']]} conversation on {opp['product']} is in progress"
