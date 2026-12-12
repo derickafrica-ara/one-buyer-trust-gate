@@ -173,6 +173,23 @@ You can safely run it again. `make org-down` stops the local services.
 
 ---
 
+## Why Salesforce, why now
+
+The agent and the model are the easy part. The same gate in this repo works for Agentforce and for Claude, so changing models changes nothing it protects. The hard part is **context** (knowing who the buyer is) and **activation** (acting on it safely). Seven of the nine parts in this architecture come from one company, inside one trust boundary; Snowflake and the model are partners.
+
+| | Proof point | Source |
+| --- | --- | --- |
+| Context | Data 360 ingested 177T records in Q3, up 461% year over year | [Salesforce Q3 FY27 release, Dec 2, 2026](https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/) |
+| Context | 146T of those via Zero Copy, up 873%: data stays where it lives, as Snowflake does here | same release |
+| Activation | Weekly Salesforce MCP calls up more than 6x quarter over quarter | same release |
+| Activation | Piper: 1,000+ customers live, $4.4B+ pipeline generated this year | [Q3 FY27 earnings call](https://s205.q4cdn.com/626266368/files/content_files/Transcript-Salesforce-Inc-Q3-FY27-Earnings-Conference-Call.pdf) (spoken) |
+| Activation | Salesforce's own SDR agent: $1.7M pipeline from dormant leads in year one; on track for $60M (1,500 opportunities so far) | [Salesforce news](https://www.salesforce.com/news/?p=89618), [customer story](https://salesforce.com/customer-stories/agentforce-for-sales) (projection) |
+| Platform | 2026 Gartner Magic Quadrant Leader: Customer Data Platforms, Master Data Management, Conversational AI, iPaaS, Analytics and BI | [Salesforce recognition page](https://www.salesforce.com/eu/company/recognition/) (vendor-reported) |
+
+All figures are Salesforce-reported public facts, checked against a second source on 2026-12-12. No S&P data is used.
+
+---
+
 ## What's real and what's simulated
 
 | Real and runnable | Simulated, and labeled that way | Not measured yet |
