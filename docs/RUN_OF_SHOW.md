@@ -27,7 +27,7 @@
 
 ## If they push
 
-* **"Is this real Data 360?"** No, and the README says so in a table. The identity rules, the policy, the gate and both boundaries are real code; Data 360 identity resolution is simulated so it can be scored against ground truth, which a live org can't give you. The Apex action is the production path; `Context_Source__c` flips it to the data graph.
+* **"Is this real Data 360?"** Both. The console runs a local model so every rule can be scored against ground truth, which a live org can't give you. The same 1,097 records were then loaded into a real Data 360 org, and it matched the model on every number: 679 profiles for exact email, 591 profiles and 17 false merges for the tuned ruleset. The agent, the Apex action and the Named Credential callout are live too. What is not live: `tuned_v2` (it needs the MDM parent ID and a personal-email flag as match inputs) and the guard as a Calculated Insight. Those are the first two items in Phase 0.
 * **"Show me the code for the gate."** `policy/trust_policy.yaml`, then `TrustGate.cls`. Same rules, and CI fails if they drift.
 * **"What would make you change the recommendation?"** The exit-criteria table in `HANDOFF.md`: each gate names its fallback.
 * **"Where did you use AI?"** `docs/AI_USAGE.md`, and the three things it got wrong that you caught.
