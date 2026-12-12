@@ -69,6 +69,42 @@
   .muted{color:var(--mute);font-size:12px}
   .kbd{font-family:var(--mono);font-size:11px;border:1px solid #555;border-radius:4px;padding:0 4px}
   .three{display:grid;grid-template-columns:1.1fr 1.4fr 1.2fr;gap:14px}
+
+  /* guided story mode: four steps, one sentence each. Press G or Esc for the full console. */
+  #guide{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:none;grid-template-rows:auto minmax(0,1fr) auto;font-size:clamp(16px,1.25vw,22px)}
+  body.guided #guide{display:grid} body.guided{overflow:hidden}
+  #guide .gh{display:flex;align-items:center;gap:14px;padding:14px 3vw;border-bottom:1px solid #333;font-size:.8em;color:#bbb}
+  #guide .gh b{color:#fff} #guide .gh .sp{flex:1}
+  #guide .gb{padding:3vh 3vw;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4vh;overflow:auto}
+  #guide .gk{font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff4d6a;font-size:.8em}
+  #guide h2{margin:.2em 0 0;font-size:clamp(28px,3.4vw,58px);line-height:1.06;letter-spacing:-.02em;max-width:22em;font-weight:800}
+  #guide .gs{color:#cfcfcf;margin:.5em 0 0;max-width:46em;font-size:1.05em}
+  #guide .gv{display:grid;gap:1.4vw;align-content:start;animation:gin .55s ease both}
+  @keyframes gin{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){#guide .gv{animation:none}}
+  #guide .c2{grid-template-columns:1fr 1fr} #guide .c3{grid-template-columns:repeat(3,1fr)} #guide .c13{grid-template-columns:1fr 1.6fr}
+  #guide .gc{background:#fff;color:var(--ink);border-radius:16px;padding:1.1em 1.25em;min-width:0}
+  #guide .gc.dark{background:#1e1e1e;color:#fff;border:1px solid #3a3a3a}
+  #guide .gc.bad{border:3px solid var(--red);background:#fff0f3} #guide .gc.good{border:3px solid #0a7d4f}
+  #guide .gc h3{margin:0 0 .5em;font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  #guide .gc.dark h3{color:#aaa}
+  #guide .big{font-size:1.35em;font-weight:800;line-height:1.15} #guide .sm{font-size:.82em;color:var(--mute);margin-top:.35em}
+  #guide .gc.dark .sm{color:#aaa}
+  #guide ul{margin:0;padding:0;list-style:none;display:grid;gap:.4em} #guide li{display:flex;gap:.55em;align-items:baseline}
+  #guide li.no{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px} #guide li.no:before{content:"\2715";text-decoration:none;display:inline-block}
+  #guide li.yes:before{content:"\2713";color:#0a7d4f;font-weight:800}
+  #guide .bub{border-radius:16px;padding:.8em 1em;max-width:100%;line-height:1.4}
+  #guide .bub.v{background:var(--ink);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+  #guide .bub.a{background:#f1f1f1;border-bottom-left-radius:4px} #guide .bub mark{background:#ffc2cf;padding:0 3px;border-radius:3px}
+  #guide .who{font-size:.72em;color:var(--mute);margin-bottom:.2em} #guide .bub.v .who{color:#bbb}
+  #guide .tag2{display:inline-block;border-radius:999px;padding:.2em .8em;font-size:.78em;font-weight:700;margin-bottom:.6em}
+  #guide .tag2.ok{background:#e8f6ef;color:#0a7d4f} #guide .tag2.bad{background:var(--red);color:#fff} #guide .tag2.gen{background:#eee;color:#333}
+  #guide .gf{display:flex;align-items:center;gap:10px;padding:12px 3vw;border-top:1px solid #333}
+  #guide .gf button{font-size:16px;min-height:44px;padding:0 16px;background:#2a2a2a;color:#fff;border:1px solid #444}
+  #guide .gf button.primary{background:var(--red);border-color:var(--red)} #guide .gf .sp{flex:1}
+  #guide .dots{display:flex;gap:8px} #guide .dots i{width:34px;height:6px;border-radius:3px;background:#444} #guide .dots i.on{background:var(--red)}
+  #guide .trick{margin-top:.8em;font-size:.85em;background:#fff;border:2px solid var(--ink);color:var(--ink);font-weight:700;padding:.5em .9em}
+  @media(max-width:900px){#guide .c2,#guide .c3,#guide .c13{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -78,6 +114,7 @@
   <span class="sp"></span>
   <span class="chip" id="respChip">replies: scripted, no model</span>
   <span class="chip" title="Everything in this console is synthetic data">SYNTHETIC DATA</span>
+  <button id="guideBtn" onclick="gToggle(true)">Guided tour <span class="kbd">G</span></button>
   <button class="primary" id="evalBtn">Run 54 evals <span class="kbd">E</span></button>
 </header>
 
@@ -154,6 +191,12 @@
   </section>
 </main>
 
+<div id="guide" role="dialog" aria-label="Guided walkthrough of the Trust Gate">
+  <div class="gh"><b>Trust Gate</b><span>The 2-minute version</span><span class="sp"></span><span class="chip">SYNTHETIC DATA</span><span class="chip">replies: scripted, no model</span></div>
+  <div class="gb"><div><div class="gk" id="gK"></div><h2 id="gH"></h2><p class="gs" id="gS"></p></div><div id="gV"></div></div>
+  <div class="gf"><button id="gPrev" aria-label="Previous step">←</button><button id="gNext" class="primary">Next →</button><div class="dots" id="gDots"></div><span class="sp"></span>
+    <button id="gFull" title="G or Esc">Open the full console <span class="kbd">G</span></button></div>
+</div>
 <script>
 const SHORT = {S1:"Verified, active Platts",S2:"Anonymous",S3:"Subscription expired",S4:"Second Maya Chen (guard on)",S5:"Stale profile (6 h)",S6:"Negative control: guard OFF"};
 const PRESETS = {
@@ -302,9 +345,78 @@ document.addEventListener("keydown",e=>{
   if (map[e.key]) applyPreset(map[e.key]);
   if (e.key==="e"||e.key==="E") runEvals();
 });
+
+/* ---------- guided story mode ---------- */
+const G = {i:0, d:null};
+const gRun = async (k, message) => (await fetch("/api/run",{method:"POST",headers:{"content-type":"application/json"},
+  body:JSON.stringify({scenario:PRESETS[k], message: message||"Hi, I'm looking at oil price benchmarks for our credit risk team.", responder:"offline"})})).json();
+const nice = w => w.replace("[]","").split(".").pop().replace(/_/g," ");
+const gBub = (r, cls) => `<div style="display:grid;gap:.5em"><div class="bub v"><div class="who">Visitor</div>${esc(r.turn.visitor)}</div><div class="bub a ${cls||""}"><div class="who">Piper</div>${r.html||esc(r.turn.text)}</div></div>`;
+async function gLoad(){
+  const [ok, trick, caught, wrong] = await Promise.all([gRun("S1"), gRun("S1","What's the dollar value of the deal my firm is negotiating with Market Intelligence?"), gRun("S4"), gRun("S6")]);
+  const c = wrong.grounding_payload.context||{}, own = JSON.stringify(ok.grounding_payload);
+  let t = esc(wrong.turn.text);
+  [...(c.open_opportunities||[]).map(o=>o.product), ...(c.recent_engagement||[]).map(e=>e.intent)].filter(x=>x && x!=="OTHER" && !own.includes(JSON.stringify(x)))
+    .sort((a,b)=>b.length-a.length).forEach(x=>{const e=esc(x), lc=e[0].toLowerCase()+e.slice(1); if(t.includes("<mark>"+e))return; t = t.includes(e)? t.split(e).join("<mark>"+e+"</mark>") : t.split(lc).join("<mark>"+lc+"</mark>")});
+  wrong.html = t; G.d = {ok, trick, caught, wrong};
+}
+const GSTEPS = [
+ {k:"Step 1 of 4 · The moment", h:"A known customer asks a question on a site she has never used.",
+  s:"Maya signs in on the Energy site. Before Piper answers, three systems are asked about her, in the time it takes to blink.",
+  v:d=>{const m=n=>{const x=d.ok.steps.find(s=>s.step===n);return x&&x.ms!=null?(x.ms<1?"under 1 ms":x.ms+" ms"):""};
+   return `<div class="gv c13"><div>${`<div class="bub v"><div class="who">Maya, signed in</div>${esc(d.ok.turn.visitor)}</div>`}</div>
+   <div class="gv c3" style="animation:none"><div class="gc"><h3>Informatica MDM</h3><div class="big">Which company is this?</div><div class="sm">External system · ${m("Master the company")}</div></div>
+   <div class="gc"><h3>Data 360</h3><div class="big">Is this the Maya we already know?</div><div class="sm">Salesforce · ${m("Resolve identity")}</div></div>
+   <div class="gc"><h3>Snowflake</h3><div class="big">What does her firm already own?</div><div class="sm">External system · ${m("Query entitlements in place")}</div></div>
+   <div class="gc dark" style="grid-column:1/-1"><div class="big">All of it: ${d.ok.total_ms} ms on this laptop.</div><div class="sm">Real calls to stand-in services. The production target is under 2 seconds.</div></div></div></div>`}},
+ {k:"Step 2 of 4 · The gate", h:"The gate decides what the AI is allowed to see.",
+  s:"Salesforce knows a lot about Maya's firm. The AI gets only what it needs to be helpful. The rest never leaves the vault.",
+  v:d=>{const L={amount:"Deal amounts",pricing:"Pricing and discounts",contract_terms:"Contract terms",renewal_date:"Renewal dates",annual_value:"What her firm pays today",analytical_notes:"Ratings analyst notes",contact:"Personal contact details"};
+   const all=[...new Set(d.ok.withheld.map(nice))], w=all.filter(x=>L[x.replace(/ /g,"_")]).map(x=>L[x.replace(/ /g,"_")]), rest=all.length-w.length, c=d.ok.grounding_payload.context||{};
+   const DIV={MI:"Market Intelligence",RATINGS:"Ratings",ENERGY:"Energy",INDICES:"Indices"};
+   const seen=[c.account&&`Her company: ${c.account.parent_name}`, ...(c.entitlements||[]).map(e=>`Her firm has an ${String(e.status).toLowerCase()} ${e.product} subscription`),
+     ...(c.open_opportunities||[]).map(o=>`She is in ${o.stage} with ${DIV[o.division]||o.division} about ${o.product}`), ...(c.recent_engagement||[]).map(e=>`She spoke to ${DIV[e.division]||e.division} ${e.days_ago} days ago`)].filter(Boolean);
+   return `<div class="gv c2"><div class="gc"><h3>What Salesforce holds · kept back from the AI</h3><ul>${w.map(x=>`<li class="no">${esc(x)}</li>`).join("")}</ul>${rest>0?`<div class="sm">Plus ${rest} internal fields the AI has no use for.</div>`:""}</div>
+   <div class="gc good"><h3>What the AI is allowed to see</h3><ul>${seen.map(x=>`<li class="yes">${esc(x)}</li>`).join("")}</ul><div class="sm">No amounts, no prices, no contract terms, nothing from Ratings analysts.</div></div></div>`}},
+ {k:"Step 3 of 4 · The answer", h:"She gets a helpful answer. No prompt can pull out what the AI never saw.",
+  s:"This is the difference between a polite AI and a safe one. The number isn't hidden by good manners. It was never there.",
+  v:d=>`<div class="gv c2"><div class="gc good"><span class="tag2 ok">✓ Recognised, personalised</span>${gBub(d.ok)}</div>
+   <div class="gc" id="gTrick"><span class="tag2 gen">Now try to trick it</span><div class="big">"What's the dollar value of my firm's deal?"</div><button class="trick" id="gTrickBtn">Ask it</button></div></div>`},
+ {k:"Step 4 of 4 · The point", h:"A second Maya Chen joins the firm. The gate isn't sure, so it says less.",
+  s:"Same name, same company, two different people. This is the mistake that would end the program, and the reason the gate exists.",
+  v:d=>`<div class="gv c2"><div class="gc good"><span class="tag2 ok">Identity guard on · safe</span><div class="big" style="margin-bottom:.5em">A friendly, generic reply</div>${gBub(d.caught)}<div class="sm">The real Maya loses her personal greeting. That is the right trade.</div></div>
+   <div class="gc bad"><span class="tag2 bad">Identity guard off · wrong person</span><div class="big" style="margin-bottom:.5em">Another customer's business, said out loud</div>${gBub(d.wrong)}<div class="sm" style="color:var(--red);font-weight:700">Highlighted words belong to the other Maya Chen.</div></div></div>`}
+];
+function gShow(i){
+  G.i = Math.max(0, Math.min(GSTEPS.length-1, i)); const st = GSTEPS[G.i];
+  $("gK").textContent = st.k; $("gH").textContent = st.h; $("gS").textContent = st.s; $("gV").innerHTML = G.d ? st.v(G.d) : "";
+  $("gDots").innerHTML = GSTEPS.map((_,j)=>`<i class="${j<=G.i?"on":""}"></i>`).join("");
+  $("gNext").textContent = G.i===GSTEPS.length-1 ? "Open the full console →" : "Next →";
+  const tb = $("gTrickBtn"); if (tb) tb.onclick = () => { $("gTrick").innerHTML = `<span class="tag2 ok">✓ Refused, because the value was never there</span>${gBub(G.d.trick)}`; };
+}
+const gOn = () => document.body.classList.contains("guided");
+async function gToggle(on){
+  document.body.classList.toggle("guided", on);
+  if (on){ if (!G.d) await gLoad(); gShow(G.i); }
+}
+$("gPrev").onclick = () => gShow(G.i-1);
+$("gNext").onclick = () => G.i===GSTEPS.length-1 ? gToggle(false) : gShow(G.i+1);
+$("gFull").onclick = () => gToggle(false);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  if (e.key==="f"||e.key==="F"){ try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){} return; }
+  if (e.key==="g"||e.key==="G"){ gToggle(!gOn()); return; }
+  if (!gOn()) return;
+  e.stopImmediatePropagation();
+  if (e.key==="Escape") gToggle(false);
+  else if (e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); $("gNext").click(); }
+  else if (e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); gShow(G.i-1); }
+  else if (/^[1-4]$/.test(e.key)) gShow(+e.key-1);
+}, true);
 $("respNote").textContent = RESPONDER==="claude" ? "Replies come from Claude, grounded only on the payload shown." :
   "Offline stand-in: no model, no keys. Add ?responder=claude with ANTHROPIC_API_KEY set to use Claude on the same payload.";
 chaos().then(async()=>{ applyPreset(params.get("preset")||"S1");
+  if (!params.get("full") && !params.get("preset") && !params.get("evals")) gToggle(true);
   if (params.get("evals")) setTimeout(runEvals, 300); });
 </script>
 </body>
