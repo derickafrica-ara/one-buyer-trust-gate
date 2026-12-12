@@ -19,6 +19,7 @@ The console opens in a **guided tour**: four full-screen steps, one sentence eac
 
 **What the console is for, in one line:** "The slides say we won't greet the wrong person. This is the proof, running."
 
+0. **Intro card (15 s).** "Let's watch one boundary work, live." The brief asks for at least one boundary shown live; this is it. Name the two outside systems, then press the right arrow.
 1. **The moment (30 s).** A known customer asks a question on a site she has never used. Three systems are asked about her (MDM, Data 360, Snowflake) in milliseconds. MDM and Snowflake are the two external boundaries, called live.
 2. **The gate (30 s).** What Salesforce holds versus what the AI is allowed to see. "The rest never leaves the vault."
 3. **The answer (45 s).** She gets a helpful answer. Click *Ask it* to try to pull out the deal value: refused, because the value was never there.
