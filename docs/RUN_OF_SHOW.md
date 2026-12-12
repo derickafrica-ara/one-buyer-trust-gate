@@ -2,7 +2,7 @@
 
 **The spine:** four sections, in the order the panel brief asks for: the customer problem, the recommendation, the complete architecture, then focused validation and handoff. Each section opens with its own title screen. A doctor's visit runs the same way: symptoms and cost, treatment, how it works, test results and care plan.
 
-**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, `make demo` running with the console at `localhost:8000`, the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
+**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, `make demo` running with the console at `localhost:8000` (it opens in the guided tour), the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
 | Panel clock | Section | What you show | The one line to land |
 | --- | --- | --- | --- |
@@ -10,14 +10,20 @@
 | 7:30 to 11:30 | **2 of 4: The recommendation** | Opener keys `3`, `5`, `8`, `9`, `0`: recommendation, what good looks like, outcomes, why now, the ask | "Give every S&P website the same view of the same customer, and let each division keep its org." Ask: Phase 0 + Phase 1 only, gated. |
 | 11:30 to 17:00 | **3 of 4: The complete architecture** | Walkthrough overview, steps 1, 4 to 8 | "Salesforce owns identity and what agents may see. Everything else stays where it lives." Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
 | 17:00 to 19:00 | **4 of 4: Focused validation and handoff** | Walkthrough step 14 | "Freshness and latency fail gracefully. Identity doesn't. So that is what I tested until it broke." |
-| 19:00 to 21:30 | One live proof | Console keys `1`, `5`, `6` | Beats below. "That is the mistake the gate exists to stop." |
+| 19:00 to 21:30 | One live proof | Console guided tour, 4 steps (arrow keys) | Beats below. "That is the mistake the gate exists to stop." |
 | 21:30 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
 
 ## The live proof in section 4 (2:30)
 
-1. **Key `1`: the happy path (60 s).** Point at the two dashed red hops: MDM is boundary 1, Snowflake is boundary 2, both real HTTP calls with scoped OAuth. Point at the two panes: what Data 360 holds (deal amount, pricing, terms, struck through in red) and what the model is allowed to see. "The model never sees the number, so no prompt can extract it."
-2. **Key `5`: a second Maya Chen joins Northbridge (45 s).** The ruleset that passed at 100% now merges two women. The guard catches it: generic. "The real Maya loses her personalized greeting. That is the right trade."
-3. **Key `6`: the guard off (45 s).** Red banner, and the highlighted words in the reply are **the other Maya's** Capital IQ Pro renewal. "Every field shown was on the allowlist. Field policy held. Identity didn't. This is why identity was the riskiest assumption."
+The console opens in a **guided tour**: four full-screen steps, one sentence each, built from live calls to the same gate. Arrow keys move through it. `G` or `Esc` opens the full console behind it; `F` is full screen.
+
+**What the console is for, in one line:** "The slides say we won't greet the wrong person. This is the proof, running."
+
+0. **Intro card (15 s).** "Let's watch one boundary work, live." The brief asks for at least one boundary shown live; this is it. Name the two outside systems, then press the right arrow.
+1. **The moment (30 s).** A known customer asks a question on a site she has never used. Three systems are asked about her (MDM, Data 360, Snowflake) in milliseconds. MDM and Snowflake are the two external boundaries, called live.
+2. **The gate (30 s).** What Salesforce holds versus what the AI is allowed to see. "The rest never leaves the vault."
+3. **The answer (45 s).** She gets a helpful answer. Click *Ask it* to try to pull out the deal value: refused, because the value was never there.
+4. **The point (45 s).** A second Maya Chen joins the firm. Guard on: a generic reply. Guard off: another customer's renewal, said out loud. "This is why identity was the riskiest assumption."
 
 ## The deep dive (minutes 25 to 45): seven boxes
 
