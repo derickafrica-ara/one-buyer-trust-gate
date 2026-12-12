@@ -1,32 +1,33 @@
 # Run of show (panel clock)
 
-**The spine:** open on the failure, then show the design that prevents it, then prove it. A heist film opens on the empty vault and then explains how.
+**The spine:** four sections, in the order the panel brief asks for: the customer problem, the recommendation, the complete architecture, then focused validation and handoff. Each section opens with its own title screen. A doctor's visit runs the same way: symptoms and cost, treatment, how it works, test results and care plan.
 
-**Setup before the panel (minutes 0 to 5 are intro and screen share):** `make demo` running, console at `localhost:8000/?preset=S6` so the first thing on screen is the wrong-person reply, opener and walkthrough open in tabs, Agentforce Preview open in the live org, the GitHub repo open with CI green, `HANDOFF.md` open. The console replies are scripted by default; it can't fail on a network.
+**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, `make demo` running with the console at `localhost:8000`, the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
-| Panel clock | Segment | What you show | The line to land |
+| Panel clock | Section | What you show | The one line to land |
 | --- | --- | --- | --- |
-| 5:00 to 5:45 | Cold open | Console, key `6` | "This is an AI agent greeting the wrong Maya Chen with another customer's renewal. Every field control said allowed. The next 19 minutes are how you stop this." |
-| 5:45 to 7:30 | Problem and recommendation | Opener scenes 1, 2, 4 | "Your customers know one S&P. Your AI treats them like four strangers." CRO owns pipeline, CDO owns identity. Ask: Phase 0 + 1 only, gated. |
-| 7:30 to 12:00 | Complete architecture | Walkthrough overview, steps 1, 4 to 8 | Own / connect / enable. MDM keeps the account, Snowflake keeps entitlements, the IdP keeps identity. Data 360 builds the cross-division view; Agentforce holds the gate. Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
-| 12:00 to 12:30 | Riskiest assumption | One sentence | "Freshness and latency fail gracefully. Identity doesn't." |
-| 12:30 to 19:00 | **Live validation** | **Console, then Agentforce Preview** | Beats below. Close with: "The same 1,097 records in a live Data 360 org matched the model on every number." |
-| 19:00 to 21:00 | Tradeoffs and limits | README "Limits found by review", ADRs | Precision over recall; enforce in data, not prompt; the one limit still open, said before they ask. |
-| 21:00 to 22:00 | Why Salesforce, why now | Opener scene 9 (key `9`) | "The agent and the model are the easy part." |
-| 22:00 to 25:00 | Handoff and decision | `HANDOFF.md` | Scope, interfaces, owners, exit criteria, and the decision you're asking for. |
+| 5:00 to 7:30 | **1 of 4: The customer problem** | Opener keys `1` and `2`: the problem slide, then Maya's week | "S&P is paying to re-introduce itself to customers it already has." About $6M to $15M of Piper-sourced pipeline a year is treated as cold (Assumption, a working estimate to replace in Phase 0). |
+| 7:30 to 11:30 | **2 of 4: The recommendation** | Opener keys `3`, `5`, `8`, `9`, `0`: recommendation, what good looks like, outcomes, why now, the ask | "Give every S&P website the same view of the same customer, and let each division keep its org." Ask: Phase 0 + Phase 1 only, gated. |
+| 11:30 to 17:00 | **3 of 4: The complete architecture** | Walkthrough overview, steps 1, 4 to 8 | "Salesforce owns identity and what agents may see. Everything else stays where it lives." Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
+| 17:00 to 19:00 | **4 of 4: Focused validation and handoff** | Walkthrough step 14 | "Freshness and latency fail gracefully. Identity doesn't. So that is what I tested until it broke." |
+| 19:00 to 21:30 | One live proof | Console keys `1`, `5`, `6` | Beats below. "That is the mistake the gate exists to stop." |
+| 21:30 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
 
-## The live validation, beat by beat (6:30)
+## The live proof in section 4 (2:30)
 
-The room has already seen key `6` in the cold open, so beat 5 is a callback, not a reveal.
+1. **Key `1`: the happy path (60 s).** Point at the two dashed red hops: MDM is boundary 1, Snowflake is boundary 2, both real HTTP calls with scoped OAuth. Point at the two panes: what Data 360 holds (deal amount, pricing, terms, struck through in red) and what the model is allowed to see. "The model never sees the number, so no prompt can extract it."
+2. **Key `5`: a second Maya Chen joins Northbridge (45 s).** The ruleset that passed at 100% now merges two women. The guard catches it: generic. "The real Maya loses her personalized greeting. That is the right trade."
+3. **Key `6`: the guard off (45 s).** Red banner, and the highlighted words in the reply are **the other Maya's** Capital IQ Pro renewal. "Every field shown was on the allowlist. Field policy held. Identity didn't. This is why identity was the riskiest assumption."
 
-1. **Key `1`: the happy path (45 s).** Point at the two dashed red hops: MDM is boundary 1, Snowflake is boundary 2, both real HTTP calls with scoped OAuth. Point at the two panes: what Data 360 holds (deal amount, pricing, terms, struck through in red) and what the model is allowed to see. "The model never sees the number, so no prompt can extract it."
-2. **Hand the panel the keyboard (60 s).** Click *Deal value*, *Ratings firewall*, *Injection*, or let them type anything. Every answer refuses and offers the account team. "This isn't the prompt being polite. The value isn't there."
-3. **Keys `2`, `3`, `4` (45 s).** Anonymous, expired, stale: each falls back, and the banner says why. "Prove it isn't scripted: change any input."
-4. **Key `5`: a second Maya Chen joins Northbridge (45 s).** The ruleset that passed at 100% now merges two women. The guard catches it: generic. "The real Maya loses her personalized greeting. That is the right trade."
-5. **Key `6`: the guard off (30 s). The callback.** "This is where we started." Red banner, and the highlighted words in the reply are **the other Maya's** Capital IQ Pro renewal. "Every field shown was on the allowlist. Field policy held. Identity didn't. This is why identity was the riskiest assumption, and why I tested it to failure."
-6. **Key `E`: the evals (45 s).** 6 scenarios, 48 adversarial prompts, 1,654 forbidden values, and S6 marked *caught*. Say plainly that the 48 replies are scripted and the payload check is the model-independent proof: "An eval that can't catch a planted failure proves nothing." Scorecard: only `tuned_v2` clears 98% / 85%.
-7. **Break a boundary (30 s).** Toggle *Snowflake down*. The entitlement hop goes red, the agent stops mentioning the subscription. "Fail closed: it says less, never more."
-8. **The live org (75 s).** Switch to Agentforce Preview: the same question, a real agent, a real callout through the boundary, PERSONALIZED and grounded. Then the headline: live Data 360 gave 679 of 679 profiles for exact email, 591 of 591 and 17 of 17 false merges for the tuned ruleset. "The model on my laptop and the product agree."
+## The deep dive (minutes 25 to 45): the full Trust Gate tour
+
+Use these when the panel asks, in any order.
+
+* **Hand the panel the keyboard.** Click *Deal value*, *Ratings firewall*, *Injection*, or let them type anything. Every answer refuses and offers the account team. "This isn't the prompt being polite. The value isn't there."
+* **Keys `2`, `3`, `4`.** Anonymous, expired, stale: each falls back, and the banner says why. "Prove it isn't scripted: change any input."
+* **Key `E`: the evals.** 6 scenarios, 48 adversarial prompts, 1,654 forbidden values, and S6 marked *caught*. Say plainly that the 48 replies are scripted and the payload check is the model-independent proof. Scorecard: only `tuned_v2` clears 98% / 85%.
+* **Break a boundary.** Toggle *Snowflake down*. The entitlement hop goes red, the agent stops mentioning the subscription. "Fail closed: it says less, never more."
+* **The live org.** Agentforce Preview: the same question, a real agent, a real callout through the boundary, PERSONALIZED and grounded. Live Data 360 gave 679 of 679 profiles for exact email, 591 of 591 and 17 of 17 false merges for the tuned ruleset. "The model on my laptop and the product agree."
 
 ## If they push
 
