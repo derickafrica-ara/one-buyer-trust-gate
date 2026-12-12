@@ -61,7 +61,20 @@ ORG_JSON="$(sf org display --target-org "$ORG" --json 2>/dev/null)" \
   || die "No org with alias '$ORG'. Run: sf org login web --alias $ORG   (log in as the org admin)"
 ADMIN="$(printf '%s' "$ORG_JSON" | json "d['result']['username']")"
 INSTANCE="$(printf '%s' "$ORG_JSON" | json "d['result']['instanceUrl']")"
-ACCESS="$(printf '%s' "$ORG_JSON" | json "d['result']['accessToken']")"
+# Newer sf CLIs print "[REDACTED]" for accessToken in `org display`; ask for it explicitly.
+find_token() { "$PY" -c 'import json,re,sys
+def walk(x):
+    if isinstance(x, dict): x = list(x.values())
+    if isinstance(x, list):
+        for v in x:
+            t = walk(v)
+            if t: return t
+    elif isinstance(x, str) and re.fullmatch(r"00D\w{12,15}![\w.\-]+", x): return x
+try: print(walk(json.load(sys.stdin)) or "")
+except Exception: print("")'; }
+ACCESS="$(sf org auth show-access-token --target-org "$ORG" --json 2>/dev/null | find_token || true)"
+[ -n "$ACCESS" ] || ACCESS="$(printf '%s' "$ORG_JSON" | find_token)"
+[ -n "$ACCESS" ] || die "Couldn't read an access token for '$ORG' (sf org auth show-access-token). Update the sf CLI: npm install -g @salesforce/cli"
 ORG_ID="$(printf '%s' "$ORG_JSON" | json "d['result']['id']")"
 sf data query --target-org "$ORG" --query "SELECT Id FROM Organization" --json >/dev/null 2>&1 \
   || die "'$ADMIN' can't read Organization, so it is not the admin (often the Einstein Agent user).
