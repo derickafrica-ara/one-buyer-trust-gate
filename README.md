@@ -99,7 +99,7 @@ flowchart LR
     P2["Piper on Energy site"]
   end
   subgraph SFDC["Salesforce"]
-    D360["Data 360 home org<br/>identity resolution + ambiguity guard<br/>data graph Buyer_Context_Enterprise"]
+    D360["Data 360 dedicated home org (Data Cloud One)<br/>identity resolution + ambiguity guard<br/>data graph Buyer_Context_Enterprise"]
     ACT["Agentforce action<br/>BuyerContextAction (Apex)<br/>trim + gate"]
     AGT["Agentforce agent<br/>Platts_SDR_Agent"]
   end
@@ -116,7 +116,7 @@ In plain terms:
 
 1. Maya visits the Energy site and logs in. The login, not anything she types in chat, says who she is.
 2. MDM tells Data 360 which company she works for and who its parent is.
-3. Data 360 matches her to the same person seen on the Ratings site. If two people look alike, the **ambiguity guard** flags it.
+3. Data 360, in one dedicated home org that all four division orgs connect to as companions, matches her to the same person seen on the Ratings site. If two people look alike, the **ambiguity guard** flags it.
 4. Snowflake answers "what does she subscribe to?" in place. The data isn't copied into Salesforce.
 5. The Apex action trims the context down to what the policy allows, then decides: personalize, or stay generic.
 6. The agent replies using only that trimmed context. It can't leak what it never received.
@@ -223,6 +223,6 @@ The synthetic dataset is byte-identical to the evidence pack (`sha256 9fad5380â€
 
 * [HANDOFF.md](HANDOFF.md): scope, interfaces, assumptions, risks, owners and exit criteria for the build team
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the full system and its boundaries
-* [docs/adr/](docs/adr/): the five decisions that shape it
+* [docs/adr/](docs/adr/): the six decisions that shape it
 * [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 20-minute demo, minute by minute
 * [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI helped build this, and what I accepted, rejected and checked

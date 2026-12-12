@@ -8,7 +8,7 @@
 
 | In scope (Phase 0 + 1) | Out of scope |
 | --- | --- |
-| Data 360 home org; data streams from the Ratings and MI orgs and from Piper (Conversation, ConversationEntry) | Energy and Indices sites (Phase 2) |
+| Dedicated Data 360 home org (Data Cloud One) with Ratings and MI as companion orgs; data spaces per division plus `buyer_recognition`; data streams from both orgs and from Piper (Conversation, ConversationEntry) | Energy and Indices sites (Phase 2) |
 | MDM party and parent ids into Data 360; MDM remains the system of record for accounts | Person mastering in MDM (only if recall fails, see exit criteria) |
 | Identity ruleset `tuned_v2` + the ambiguity-guard Calculated Insight | Real-time identity resolution for Piper events (documented as SDK-only) |
 | Snowflake entitlements by zero-copy federation | Copying entitlement data into Salesforce |
@@ -24,6 +24,7 @@
 | Piper reads context | Data 360 → Qualified | Individual DMO field mapping | `policy/trust_policy.yaml` `piper_individual_fields` | Qualified (to verify, see unknowns) |
 | Account mastering (**boundary 1**) | Informatica MDM → Data 360 | Batch data stream; party + parent ids | `boundary/services.py` `/mdm/v1/match/organization` | MDM team |
 | Entitlements (**boundary 2**) | Snowflake → Data 360 | Zero-copy federation, read-only role | `boundary/services.py` `/snowflake/api/v2/statements` | Data platform team |
+| Companion connection | Home org ↔ division orgs | Data Cloud One companion connection; data space sharing | ADR 0006 | Salesforce team |
 | Verified identity | Customer IdP → Web SDK → action | Login assertion; never from chat text | `BuyerContextAction.Request.verifiedSession` | Digital identity team |
 | Buyer context | Data 360 → Agentforce | `ConnectApi.CdpQuery` data graph read | `DataGraphContextSource.cls` | Salesforce team |
 | Agent | Agentforce → visitor | Messaging for Web | `Platts_SDR_Agent.agent`, `specs/` | Salesforce team |
@@ -33,7 +34,7 @@
 1. MDM's parent party id is trustworthy enough to gate person-level fuzzy matching. The whole precision result depends on it.
 2. Entitlements can be queried in place within the latency budget (p95 under 2 seconds end to end).
 3. The verified session is asserted by the channel, not inferred from what the visitor types.
-4. One Piper per division org stays the operating model; Data 360 connects them rather than replacing them.
+4. One Piper per division org stays the operating model; one Data 360 home org (Data Cloud One) connects them as companions rather than replacing them (ADR 0006).
 5. Trust is enforced in data (projection before the model) and backed by topic guardrails, never by prompt wording alone.
 
 ## Known risks
@@ -51,6 +52,8 @@
 
 * Whether Piper reads the **identity-resolved Unified Individual** or only the source Individual. Qualified documents Individual DMO reads; unified reads are not documented. **Owner:** Qualified partner team.
 * Real identity accuracy on S&P volumes and name distributions. **Owner:** CDO data governance.
+* Whether Piper's Data 360 integration works from a Data Cloud One companion org, or must connect to the home org. **Owner:** Qualified partner team.
+* Companion connections included in the contract (four needed) and the home org region versus Snowflake's region. **Owner:** Salesforce account team + Data platform team.
 * Batch identity-resolution freshness and data graph read latency in the home org. **Owner:** Salesforce team.
 * Federation query cost per enriched conversation. **Owner:** Data platform team + Finance.
 * Confirmed in a live Developer Edition org on 2026-12-12: the Named Credential header formula, the Agent Script variable bindings, and the data graph lookup (email to unified ID, then the graph by ID). Details in `docs/ORG_DEPLOY_TEST.md`.
