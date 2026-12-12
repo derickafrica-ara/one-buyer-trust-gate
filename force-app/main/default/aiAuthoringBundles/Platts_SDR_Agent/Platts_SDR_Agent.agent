@@ -11,11 +11,11 @@ config:
     description: "Website SDR for the Energy (Platts) site. Recognizes verified returning buyers across S&P Global divisions through a policy-gated Data 360 context action."
 
 variables:
-    VerifiedEmail: mutable string
+    VerifiedEmail: mutable string = ""
         description: "Email asserted by the customer identity provider through the Web SDK. Set by the channel, never from chat text."
-    VerifiedSession: mutable boolean
+    VerifiedSession: mutable boolean = False
         description: "True only when the channel asserts a verified login."
-    Site: mutable string
+    Site: mutable string = "ENERGY"
         description: "Division site for this deployment."
 
 language:
