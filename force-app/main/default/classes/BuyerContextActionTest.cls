@@ -82,4 +82,30 @@ private class BuyerContextActionTest {
         System.assert(r.found);
         System.assertEquals('HIGH', r.matchConfidence);
     }
+
+    @isTest static void dataGraphBlobExtractedFromRowString() {
+        // String form of CdpQueryOutput.data as seen in the org (row maps cannot be serialized)
+        String raw = '({json_blob__c={"ssot__Id__c":"UI-1","ssot__FirstName__c":"Maya",' +
+            '"note":"has } and { inside","UnifiedssotContactPointEmailTgem__dlm":' +
+            '[{"ssot__EmailAddress__c":"maya.chen57@gmail.example"}]}, version__c=0})';
+        String js = DataGraphContextSource.extractBlob(raw);
+        Map<String, Object> rec = (Map<String, Object>) JSON.deserializeUntyped(js);
+        System.assertEquals('UI-1', rec.get('ssot__Id__c'));
+        System.assertEquals(null, DataGraphContextSource.extractBlob('()'));
+    }
+
+    @isTest static void dataGraphSourceFailsClosedWithoutData360() {
+        TrustGate.settingsOverride = TrustPolicyTestData.settings('DataGraph');
+        DataGraphContextSource src = new DataGraphContextSource();
+        System.assert(!src.fetch('', 'ENERGY').found);
+        // No Data 360 in a test context: the query throws or returns nothing; either way, not found.
+        System.assert(!src.fetch('maya.chen57@gmail.example', 'ENERGY').found);
+    }
+
+    @isTest static void dataGraphNeedsExactlyOneUnifiedProfile() {
+        System.assertEquals(null, DataGraphContextSource.pickUnifiedId(new List<String>()));
+        System.assertEquals(null, DataGraphContextSource.pickUnifiedId(new List<String>{ 'UI-1', 'UI-2' }));
+        System.assertEquals('UI-1', DataGraphContextSource.pickUnifiedId(new List<String>{ 'UI-1' }));
+        System.assertEquals('o\'\'brien@x.example', DataGraphContextSource.sqlLiteral('o\'brien@x.example'));
+    }
 }

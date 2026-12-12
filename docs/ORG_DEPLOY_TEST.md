@@ -151,9 +151,9 @@ Only once Data 360 shows as provisioned.
 2. Data Cloud app > **Data Streams** > New > **Salesforce CRM** > Contact (the standard bundle maps Contact to Individual and Contact Point Email). Deploy and wait for the first refresh.
 3. **Identity Resolutions** > New ruleset on Individual, match rule **Exact email**. Run it.
 4. **Data Graphs** > New: name `Buyer_Context_Enterprise`, primary object the unified Individual, with its contact point email related. Save and wait until it is ready.
-5. Open `scripts/org/check_datagraph.apex`. Put the email field's API name exactly as the data graph shows it into `lookup` (on a unified graph it may not be `ssot__ContactPointEmail__dlm`; finding the right one is the point of the check).
-6. `make org-check`. Pass: `CHECK3 raw=` shows Maya's record and `CHECK3 parsed found=true`.
-7. If the lookup string had to change, put the same string into `DataGraphContextSource.cls`, then redeploy with `make org-deploy`. To run the action on Data 360 instead of the boundary, set `Context_Source__c` on `Trust_Gate_Setting.Default` to `DataGraph`.
+5. `scripts/org/check_datagraph.apex` and `DataGraphContextSource.cls` look Maya up in two hops: a Data 360 SQL query turns her email into the unified individual ID, then the graph is read by that ID (`[UnifiedssotIndividualTgem__dlm.ssot__Id__c=<id>]`). The unified DMO names carry the ruleset ID (`TGEM` here); change them if yours differs. A direct email lookup needs Email Address set as a secondary lookup on the graph, which Salesforce says cannot be deleted and affects billing, so the demo org does without it.
+6. `make org-check`. Pass: `CHECK3 raw=` shows Maya's record and `CHECK3 parsed found=true`. Verified 2026-12-12 in the demo org.
+7. To run the action on Data 360 instead of the boundary, set `Context_Source__c` on `Trust_Gate_Setting.Default` to `DataGraph`. The gate still answers GENERIC until the graph carries `identity_match_confidence__c` (HIGH) and `profile_refreshed_at__c`; the graph built in step 4 has neither yet.
 
 ## Record the results
 
