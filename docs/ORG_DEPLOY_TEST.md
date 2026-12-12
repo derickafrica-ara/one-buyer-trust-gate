@@ -56,7 +56,7 @@ How the firm reaches Data 360: Data 360 rejected name + Individual Primary Accou
 
 Sample false merges (all synthetic): two different people named James Rossi at MDM-1029 (`jrossi066@…` RATINGS-00133 / MI-00135 and `jrossi491@…` MI-00911 / ENERGY-00910), and two Linda Patels at MDM-1022 (INDICES-01005 and RATINGS-00587). Same name, same firm, different email: the name + firm rule cannot tell them apart.
 
-What it shows: the tuned rule closes the email gap (Maya becomes one buyer, recall 0.820 to 1.000) at the cost of 17 namesake merges (precision 1.000 to 0.973). The 17 pairs sit in 9 profiles, live and in the local `cluster_report`: the guard in `identity.confidence` marks 6 of them LOW, including James Rossi (two MI records in one profile), and 3 would still reach the agent. Data 360's fuzzy first name scored the same as the local nickname table on this set: no pair depended on a nickname.
+What it shows: the tuned rule closes the email gap (Maya becomes one buyer, recall 0.820 to 1.000) at the cost of 17 namesake merges (precision 1.000 to 0.973). The 17 pairs sit in 9 profiles, live and in the local `cluster_report`: the guard in `identity.confidence` marks all 9 LOW: 6 on the same-division signal, including James Rossi (two MI records in one profile), and the other 3 on the email-conflict signal added on 2026-12-12 (two different work emails in one profile). Before that second signal, 3 would have reached the agent. Data 360's fuzzy first name scored the same as the local nickname table on this set: no pair depended on a nickname.
 
 ## Fast path: one command (about 10 minutes)
 

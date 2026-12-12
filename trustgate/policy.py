@@ -63,6 +63,15 @@ def project(record: dict, consumer: str = "agentforce_data_graph") -> tuple[dict
             withheld.append("entitlements[] where status != ACTIVE")
         rec["entitlements"] = kept
     projected = _project(rec, tree, withheld, "")
+    # fixed-value fields: free text never passes, only a label from the policy's list
+    for path, allowed in pol.get("fixed_values", {}).items():
+        lst, fld = path.split("[].")
+        for item in projected.get(lst, []) if isinstance(projected.get(lst), list) else []:
+            if isinstance(item, dict) and fld in item and item[fld] not in allowed:
+                item[fld] = "OTHER"
+                note = f"{path} (free text, not on the fixed list)"
+                if note not in withheld:
+                    withheld.append(note)
     for never in pol.get("never", []):
         assert not _path_present(projected, never), f"policy violation: {never} survived projection"
     return projected, withheld

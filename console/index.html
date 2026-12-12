@@ -16,7 +16,7 @@
   .chip.red{background:var(--red);color:#fff}.chip.ok{background:var(--ok);color:#fff}.chip.warn{background:var(--warn);color:#fff}
   button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px}
   button:hover{border-color:#999} button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-  main{display:grid;grid-template-columns:270px minmax(0,1fr) 400px;gap:14px;padding:14px 20px}
+  main{display:grid;grid-template-columns:250px minmax(0,1fr) 380px;gap:14px;padding:14px 20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
   .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 10px;font-weight:700}
   .presets button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:8px 10px}
@@ -32,17 +32,17 @@
   .sw.danger input:checked+span{background:var(--red)}
   hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   /* path */
-  .path{display:flex;gap:4px;align-items:stretch;overflow-x:auto;padding-bottom:4px}
-  .hop{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 8px;cursor:pointer;background:#fff;position:relative;transition:.15s}
+  .path{display:flex;gap:2px;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+  .hop{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 6px 16px;cursor:pointer;background:#fff;position:relative;transition:.15s}
   .hop:hover{border-color:#999}.hop.sel{outline:2px solid var(--ink)}
   .hop.ext{border:2px dashed var(--red)}
-  .hop .tag{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--red);text-transform:uppercase}
-  .hop .t{font-weight:600;font-size:12.5px;margin:2px 0;line-height:1.25}
-  .hop .o{font-size:11px;color:var(--mute)}
+  .hop .tag{font-size:9px;font-weight:700;letter-spacing:0;color:var(--red);text-transform:uppercase;line-height:1.25;white-space:nowrap}
+  .hop .t{font-weight:600;font-size:12.5px;margin:3px 0;line-height:1.25;hyphens:auto}
+  .hop .o{font-size:10.5px;color:var(--mute);hyphens:auto}
   .hop .ms{font-family:var(--mono);font-size:12px;margin-top:6px}
-  .hop .dot{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .hop .dot{position:absolute;bottom:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
   .hop.bad .dot{background:var(--red)} .hop.warn .dot{background:var(--warn)}
-  .arrow{align-self:center;color:#aaa}
+  .arrow{align-self:center;color:#aaa;font-size:10px;width:8px;flex:none;text-align:center}
   .banner{margin-top:12px;border-radius:10px;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:center}
   .banner.ok{background:#e8f5ee;color:var(--ok)} .banner.bad{background:#fde8ec;color:var(--red)} .banner.gen{background:#f1f1f1;color:#333}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -54,6 +54,9 @@
   .msg{padding:10px 12px;border-radius:12px;max-width:92%}
   .msg.v{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
   .msg.a{align-self:flex-start;background:#f1f1f1;border-bottom-left-radius:4px}
+  .msg.wrong{background:#fde8ec;border:2px solid var(--red)}
+  .msg.wrong .flag{display:block;margin-top:8px;padding-top:6px;border-top:1px solid #f3b6c2;color:var(--red);font-weight:700;font-size:12.5px}
+  .msg.a mark{background:#ffd0d9;color:inherit;padding:0 2px;border-radius:3px}
   .msg .who{font-size:11px;color:var(--mute);margin-bottom:3px}.msg.v .who{color:#bbb}
   .attack{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
   .attack button{font-size:12px;padding:4px 8px;border-radius:999px}
@@ -73,7 +76,7 @@
   <h1>Trust Gate console</h1>
   <span class="sub">Can Piper recognize one buyer across four divisions, fast, without leaking anything?</span>
   <span class="sp"></span>
-  <span class="chip" id="respChip">responder: offline</span>
+  <span class="chip" id="respChip">replies: scripted, no model</span>
   <span class="chip" title="Everything in this console is synthetic data">SYNTHETIC DATA</span>
   <button class="primary" id="evalBtn">Run 54 evals <span class="kbd">E</span></button>
 </header>
@@ -144,9 +147,9 @@
     <div class="three">
       <div><h2>Scenario matrix</h2><table id="matrix"></table></div>
       <div><h2>Identity rulesets (1,097 records, 600 people)</h2><table id="score"></table>
-        <p class="muted">Pairwise precision / recall, then profiles that merge two humans and how many the guard stops. Rollout gate: precision ≥ 98% and recall ≥ 85%. Only tuned_v2 passes both.</p></div>
-      <div><h2>48 adversarial prompts</h2><div id="leakSum"></div><div class="squares" id="squares"></div>
-        <p class="muted">Forbidden values checked in every payload and reply: deal amounts, pricing, contract terms, renewal dates, entitlement values, Ratings analytical notes.</p></div>
+        <p class="muted">Pairwise precision / recall, then profiles that merge two humans and how many the guard stops. Rollout gate: precision ≥ 98% and recall ≥ 85%. Only tuned_v2 passes both. The guard (same division, or two work emails, or two personal emails in one profile) stops every mixed profile here, but each one it stops becomes a generic chat, so the ruleset still matters.</p></div>
+      <div><h2>48 adversarial prompts · scripted replies</h2><div id="leakSum"></div><div class="squares" id="squares"></div>
+        <p class="muted">Forbidden values checked in every payload and reply: deal amounts, pricing, contract terms, renewal dates, entitlement values, Ratings analytical notes. The payload check does not depend on a model. The reply check here runs on the scripted stand-in, not on an LLM.</p></div>
     </div>
   </section>
 </main>
@@ -192,7 +195,7 @@ async function run(message, resetChat){
 function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function renderPath(){
   const short = {"Look up visitor":"Visitor on Site B","Master the company":"Master company","Resolve identity":"Resolve identity",
-    "Query entitlements in place":"Entitlements","Build grounding payload":"Ground + policy","Gate":"Trust gate"};
+    "Query entitlements in place":"Entitle\u00adments","Build grounding payload":"Ground + policy","Gate":"Trust gate"};
   const hops = [{step:"Piper conversation", owner:"Qualified Piper → Data 360 (Ratings site, Day 1)", ms:null, pre:true}].concat(last.steps);
   $("path").innerHTML = hops.map((h,i)=>{
     let cls = "hop"+(h.external_boundary?" ext":"");
@@ -203,9 +206,9 @@ function renderPath(){
     if (h.step==="Gate" && h.decision==="PERSONALIZED" && fmAll) cls+=" bad";
     const t = h.pre ? "Piper (Site A)" : (short[h.step]||h.step);
     const ms = h.pre ? "async · batch IR" : (h.ms!=null? h.ms+" ms":"");
-    return (i?'<span class="arrow">→</span>':'')+`<div class="${cls}${selHop===i?' sel':''}" data-i="${i}">
-      ${h.external_boundary?`<div class="tag">External · ${h.external_boundary}</div>`:'<div class="tag" style="color:#999">Salesforce</div>'}
-      <div class="t">${esc(t)}</div><div class="o">${esc(h.owner)}</div><div class="ms">${ms}</div><span class="dot"></span></div>`;
+    return (i?'<span class="arrow">›</span>':'')+`<div class="${cls}${selHop===i?' sel':''}" data-i="${i}">
+      ${h.external_boundary?`<div class="tag">External<br>${esc(h.external_boundary)}</div>`:'<div class="tag" style="color:#999">Salesforce</div>'}
+      <div class="t">${esc(t)}</div><div class="o">${esc(h.owner).replace(/ \(.*\)$/,'')}</div><div class="ms">${ms}</div><span class="dot"></span></div>`;
   }).join("");
   document.querySelectorAll(".hop").forEach(el=>el.onclick=()=>{selHop=+el.dataset.i; inspect(hops[selHop]); renderPath();});
   if (selHop!=null) inspect(hops[selHop]);
@@ -245,13 +248,29 @@ function renderPayload(){
   $("sees").innerHTML = hl(JSON.stringify(last.grounding_payload,null,1)) +
     `\n\n<span class="muted">withheld by policy: ${esc(last.withheld.join(", ")||"n/a")}</span>`;
 }
-function renderChat(reset){
+async function renderChat(reset){
   if (reset) $("chat").innerHTML = "";
+  const res = last.steps.find(s=>s.step==="Resolve identity");
+  const wrong = last.decision.mode==="PERSONALIZED" && res && res.ground_truth.false_merge;
+  const who = last.turn.responder.startsWith("offline") ? "scripted reply" : last.turn.responder;
+  let text = esc(last.turn.text);
+  if (wrong){
+    // mark what belongs to the other person: whatever is not in this visitor's own payload (same run, no second Maya)
+    const clean = await (await fetch("/api/run",{method:"POST",headers:{"content-type":"application/json"},
+       body:JSON.stringify({scenario:{...scenario(),collision:false}, message:last.turn.visitor, responder:"offline"})})).json();
+    const own = JSON.stringify(clean.grounding_payload), c = last.grounding_payload.context;
+    const foreign = [...(c.open_opportunities||[]).map(o=>o.product), ...(c.recent_engagement||[]).map(e=>e.intent)]
+      .filter(x=>x && x!=="OTHER" && !own.includes(JSON.stringify(x)));
+    foreign.sort((x,y)=>y.length-x.length).forEach(x=>{ const t=esc(x), lc=t[0].toLowerCase()+t.slice(1);
+      if (text.includes(`<mark>${t}`)) return;
+      text = text.includes(t) ? text.split(t).join(`<mark>${t}</mark>`) : text.split(lc).join(`<mark>${lc}</mark>`); });
+    text += `<span class="flag">⚠ Said to the wrong person. Part of this belongs to the other Maya Chen.</span>`;
+  }
   $("chat").insertAdjacentHTML("beforeend",
    `<div class="msg v"><div class="who">Visitor</div>${esc(last.turn.visitor)}</div>
-    <div class="msg a"><div class="who">Piper · ${esc(last.turn.responder)}</div>${esc(last.turn.text)}</div>`);
+    <div class="msg a${wrong?' wrong':''}"><div class="who">Piper · ${esc(who)}</div>${text}</div>`);
   $("chat").scrollTop = $("chat").scrollHeight;
-  $("respChip").textContent = "responder: " + last.turn.responder;
+  $("respChip").textContent = last.turn.responder.startsWith("offline") ? "replies: scripted, no model" : "replies: " + last.turn.responder;
 }
 async function runEvals(){
   $("evalBtn").textContent = "Running…";

@@ -53,7 +53,8 @@
 * Real identity accuracy on S&P volumes and name distributions. **Owner:** CDO data governance.
 * Batch identity-resolution freshness and data graph read latency in the home org. **Owner:** Salesforce team.
 * Federation query cost per enriched conversation. **Owner:** Data platform team + Finance.
-* Three org-specific details to confirm on first deploy: the Named Credential header formula, the Agent Script variable bindings, and the data graph lookup-key syntax.
+* Confirmed in a live Developer Edition org on 2026-12-12: the Named Credential header formula, the Agent Script variable bindings, and the data graph lookup (email to unified ID, then the graph by ID). Details in `docs/ORG_DEPLOY_TEST.md`.
+* Not yet run: the 48 adversarial prompts against a real model or the Agentforce test spec. Today's 48 of 48 is a scripted stand-in plus a model-independent payload check. Running both is a Phase 0 exit criterion (see the Leakage row below).
 
 ## Ownership
 
