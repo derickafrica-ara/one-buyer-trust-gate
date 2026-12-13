@@ -24,7 +24,8 @@ The story: in discovery, S&P sales leaders asked, "Before my rep picks up the ph
 | --- | --- | --- |
 | 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
 | 0:20 | Pipeline row (7 boxes) | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
-| 1:00 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
+| 0:45 | Journeys card: *Before*, then *After*, then *Buying group* | "Before: four orgs, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
+| 1:10 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
 | 1:40 | Trust Gate card, then *Oil benchmarks for credit risk* | "The rep sees the whole relationship. The agent sees only the green list." The reply comes from the agent in the org. |
 | 2:20 | *What is our deal worth?* | Refused. Point at the leak-check chip: "Checked against every held-back value." |
 | 2:45 | Footer | "Same identity, same policy, two read paths: Piper reads mapped Individual fields; Agentforce reads the gated payload." |
