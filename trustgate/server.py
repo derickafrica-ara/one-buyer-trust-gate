@@ -85,10 +85,15 @@ if os.environ.get("ROLE", "all") == "all":
         """
         tr = context.build(context.Scenario(subject_email=req.subject_email, site=req.site))
         res = next((s for s in tr["steps"] if s["step"] == "Resolve identity"), None)
+        # hops: the two external calls behind this record (MDM, Snowflake), for the rep's view in
+        # Salesforce. Timing and match metadata only; the Apex gate ignores this key.
+        keep = ("step", "owner", "external_boundary", "ms", "response", "rows", "statement", "error", "fallback")
+        hops = [{k: s[k] for k in keep if k in s} for s in tr["steps"] if s.get("external_boundary")]
         return dict(found=res is not None,
                     record=tr.get("full_record_held_by_data360"),
                     match_confidence=res["match_confidence"] if res else None,
-                    profile_age_minutes=45 if res else None)
+                    profile_age_minutes=45 if res else None,
+                    hops=hops)
 
     @app.get("/api/claude-available")
     def claude_available():
