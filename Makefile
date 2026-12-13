@@ -61,11 +61,11 @@ org-test:         ## Apex tests + Agentforce test spec in the org
 	sf agent test create --target-org $(ORG) --spec specs/Platts_SDR_Agent-testSpec.yaml --api-name Platts_SDR_Trust_Gate_Tests
 	sf agent test run --target-org $(ORG) --api-name Platts_SDR_Trust_Gate_Tests --wait 10 --result-format human
 
-org-buyer360:     ## deploy ONLY the Buyer 360 tab (no credentials, no agent), assign it, run its live checks
+org-buyer360:     ## deploy ONLY the Buyer 360 app + tab (no credentials, no agent), assign it, run its live checks
 	sf project deploy start --target-org $(ORG) \
 	  --metadata ApexClass:OneBuyerViewController --metadata ApexClass:OneBuyerViewControllerTest \
 	  --metadata LightningComponentBundle:buyer360 --metadata StaticResource:Buyer360Maya \
-	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
+	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata CustomApplication:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
 	sf org assign permset --name Buyer_360_Rep_View --target-org $(ORG) || true
 	sf apex run test --target-org $(ORG) --class-names OneBuyerViewControllerTest --result-format human --wait 10
 	sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360|Error|error" || true
