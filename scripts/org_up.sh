@@ -142,6 +142,7 @@ CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$PORT/c
   -d '{"subject_email":"maya.chen57@gmail.example","site":"ENERGY"}')"
 [ "$CODE" = "200" ] || die "The local boundary rejected the token ($CODE). It was probably started with another key: make org-down && make org-up"
 ok "boundary accepts it (200)"
+"$PY" -c 'import sys,time; print(int(time.time()) + int(sys.argv[1]) * 86400)' "$TOKEN_DAYS" > "$STATE/token.expires"
 
 # ---------------------------------------------------------------------------
 step 6/10 "Deploy Apex, policy, credentials, permset"

@@ -182,6 +182,7 @@ You can safely run it again. `make org-down` stops the local services.
 | Deploy the services to Heroku | `heroku create && git push heroku main` |
 | Deploy only the Salesforce metadata | `make org-deploy`, then `make org-test` |
 | Deploy only the Buyer 360 tab | `make org-buyer360` (restart the boundary first: `make boundary-restart`) |
+| Panel-day go/no-go (boundary, tunnel, token, org, both agents, Jack) | `make panel-check` (`QUICK=1` skips the org calls) |
 | Publish the Buyer 360 sales agent (first time) | `make org-sales-agent` |
 
 ---

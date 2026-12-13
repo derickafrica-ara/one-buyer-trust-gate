@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 org-sales-agent boundary-restart boundary-diag
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 org-sales-agent boundary-restart boundary-diag panel-check
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -29,7 +29,7 @@ sync-policy:      ## regenerate Salesforce CMDT from policy/trust_policy.yaml
 check: test eval  ## everything CI runs
 	$(BIN)/python scripts/sync_policy.py --check
 	$(BIN)/python scripts/check_apex_reserved.py
-	bash -n scripts/org_up.sh && bash -n scripts/org_down.sh && bash -n scripts/boundary_restart.sh && bash -n scripts/org_sales_agent.sh
+	bash -n scripts/org_up.sh && bash -n scripts/org_down.sh && bash -n scripts/boundary_restart.sh && bash -n scripts/org_sales_agent.sh && bash -n scripts/panel_check.sh
 
 docker:           ## two containers: boundary + console
 	docker compose up --build
@@ -85,3 +85,6 @@ boundary-diag:    ## why the org can't reach the boundary: local health, tunnel 
 	@echo "cloudflared running: $$(pgrep -q cloudflared && echo yes || echo NO)"
 	@sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360 gate|B360 hops" || true
 	@echo "If tunnel is not 200 or cloudflared is NO: SKIP_AGENT=1 make org-up (new tunnel + Named Credential URL)"
+
+panel-check:      ## panel-day go/no-go: boundary, tunnel, token, org login, live org checks, Jack (QUICK=1 skips the org)
+	@ORG=$(ORG) bash scripts/panel_check.sh
