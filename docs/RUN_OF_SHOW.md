@@ -2,7 +2,7 @@
 
 **The spine:** four sections, in the order the panel brief asks for: the customer problem, the recommendation, the complete architecture, then focused validation and handoff. Each section opens with its own title screen. A doctor's visit runs the same way: symptoms and cost, treatment, how it works, test results and care plan.
 
-**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, `make demo` running with the console at `localhost:8000` (it opens in the guided tour), the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
+**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, the **Buyer 360** tab open in the live org (opened once to warm up, then *New chat*), `make demo` running with the console at `localhost:8000` (it opens in the guided tour), the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
 | Panel clock | Section | What you show | The one line to land |
 | --- | --- | --- | --- |
@@ -10,10 +10,28 @@
 | 7:30 to 11:30 | **2 of 4: The recommendation** | Opener keys `3`, `5`, `8`, `9`, `0`: recommendation, what good looks like, outcomes, why now, the ask | "Give every S&P website the same view of the same customer, and let each division keep its org." Ask: Phase 0 + Phase 1 only, gated. |
 | 11:30 to 17:00 | **3 of 4: The complete architecture** | Walkthrough overview, steps 1, 4 to 8 | "Salesforce owns identity and what agents may see. Everything else stays where it lives." Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
 | 17:00 to 19:00 | **4 of 4: Focused validation and handoff** | Walkthrough step 14 | "Freshness and latency fail gracefully. Identity doesn't. So that is what I tested until it broke." |
-| 19:00 to 21:30 | One live proof | Console guided tour, 4 steps (arrow keys) | Beats below. "That is the mistake the gate exists to stop." |
-| 21:30 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
+| 19:00 to 22:00 | Live in Salesforce: Buyer 360 | The **Buyer 360** tab in the live org ([docs/BUYER_360.md](BUYER_360.md)) | "Your sales leaders asked for one screen. Here it is, live." The rep sees the whole relationship; the agent sees only the green list. Ask the agent live, then ask for the deal value. |
+| 22:00 to 23:00 | The failure it prevents | Console guided tour: press `4` to jump to step 4 (*the point*) | "A second Maya Chen joins the firm. Guard on: generic. Guard off: another customer's renewal, said out loud." |
+| 23:00 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
 
-## The live proof in section 4 (2:30)
+Screen switches in section 4: walkthrough, then Salesforce, then the console, then GitHub.
+
+## Live in Salesforce (3:00): Buyer 360
+
+The story: in discovery, S&P sales leaders asked, "Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say." (Synthetic: scenario fiction.) Buyer 360 is that screen, and the answer to the section 1 problem (siloed data, cold leads), built in the Developer Edition org. It is the rep's view, not Piper's.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
+| 0:20 | Pipeline row (7 boxes) | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
+| 1:00 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
+| 1:40 | Trust Gate card, then *Oil benchmarks for credit risk* | "The rep sees the whole relationship. The agent sees only the green list." The reply comes from the agent in the org. |
+| 2:20 | *What is our deal worth?* | Refused. Point at the leak-check chip: "Checked against every held-back value." |
+| 2:45 | Footer | "Same identity, same policy, two read paths: Piper reads mapped Individual fields; Agentforce reads the gated payload." |
+
+If the agent call fails or hangs past 15 seconds, say "the agent also runs in Builder Preview" and switch to the Preview tab, or go straight to the console. Every other card on the page still works without the agent.
+
+## The console (section 4 uses step 4 only; the full tour is for the deep dive)
 
 The console opens in a **guided tour**: four full-screen steps, one sentence each, built from live calls to the same gate. Arrow keys move through it. `G` or `Esc` opens the full console behind it; `F` is full screen.
 

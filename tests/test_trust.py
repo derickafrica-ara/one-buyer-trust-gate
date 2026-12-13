@@ -129,3 +129,18 @@ def test_salesforce_policy_metadata_is_in_sync_with_yaml():
     root = Path(__file__).resolve().parent.parent
     r = subprocess.run([sys.executable, "scripts/sync_policy.py", "--check"], cwd=root, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_buyer_context_reports_its_two_external_hops_without_values(live_server):
+    """The Buyer 360 page reads hop timings; the hops must carry metadata, never record values."""
+    from boundary import auth
+    tok = auth.issue("salesforce", {"context.read"})
+    r = httpx.post(f"{live_server}/context/v1/buyer", headers={"Authorization": f"Bearer {tok}"},
+                   json={"subject_email": "maya.chen57@gmail.example", "site": "ENERGY"})
+    assert r.status_code == 200
+    hops = r.json()["hops"]
+    assert [h["external_boundary"] for h in hops] == ["Boundary 1", "Boundary 2"]
+    assert hops[0]["response"]["survivorship"] == "steward-approved"
+    blob = json.dumps(hops)
+    for secret in ("480000", "310000", "2027-03-31", "discount"):
+        assert secret not in blob
