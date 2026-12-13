@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Least privilege for the Platts SDR agent user: run the Buyer Context action and call the boundary. No object access, no Data 360 admin.</description>
+    <description>Least privilege for the agent user (Platts SDR agent and Buyer 360 sales agent): run the Buyer Context and Buyer Brief actions and call the boundary. No object access, no Data 360 admin.</description>
+    <classAccesses><apexClass>BuyerBriefAction</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>OneBuyerViewController</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>BuyerContextAction</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>TrustGate</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>BoundaryContextSource</apexClass><enabled>true</enabled></classAccesses>

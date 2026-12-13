@@ -10,27 +10,32 @@
 
 | Part | Where the data comes from | Tag |
 | --- | --- | --- |
-| Pipeline row (7 boxes) | Each box is a call made when the page opens: Data 360 SQL, the Trust Gate in Apex, the boundary's MDM and Snowflake calls, and the agent | Fact for Data 360, Trust Gate and Agentforce; MDM and Snowflake are stand-in services, called live through the Named Credential |
-| Journeys across S&P (swimlanes) | One lane per division org; Maya's touches over five weeks, with the two joins Salesforce adds numbered in green (1. Ratings chat routed to MI, which sells RatingsDirect; 2. same person by name + MDM parent). *Buying group* adds Tom Hargreaves and Aisha Bello, and every journey rolls up to the Northbridge golden record (MDM-1027). *Before* shows each org seeing a stranger | Touches drawn green are confirmed live by the Trust Gate (Platts subscription, Ratings chat, MI opportunity, today's personalized reply); every other touch, and both colleagues, are Synthetic |
-| One buyer, three divisions | Data 360 SQL on the tuned ruleset (`TGTN`): email to unified ID, every email in that profile, then the CRM Contacts behind them. Exact email (`TGEM`) is counted for the same emails | Fact (live org) |
+| Record header and dark profile panel (left) | Name, title, firm, MDM golden record, record count, agent mode; three live counts; engagement score | Counts and IDs are Fact (live); the score, title and location are Synthetic |
+| **Unified Profile** ("Live Data 360 profile data") | Left: the three division records and how each was joined. Arrow: identity resolution (ruleset `TGTN`, live timing). Right: the one unified profile. Data 360 SQL on the tuned ruleset: email to unified ID, every email in that profile, then the CRM Contacts behind them. Exact email (`TGEM`) is counted for the same emails | Fact (live org) |
 | "Joined by" labels | Read from the records: two records that share an email are labelled "Same email"; the rest "Name + MDM parent". Not read from Data 360's match-rule metadata | Fact (derived) |
-| Relationship across S&P, green list | The Trust Gate's projected payload, exactly what the agent gets | Fact (live) |
-| Held back | Field **names** only. The other division's deal value, pricing and terms are never sent to the page. The rep's own division's subscription value and renewal date are shown under "Your team can see (the agent can't)" | Fact (live); per-division visibility in production is an Assumption (Data Spaces and sharing) |
+| "What built this profile" (4 tiles) | Informatica MDM, Data 360, Snowflake, Trust Gate: each a call made when the page opens | Fact for Data 360 and the Trust Gate; MDM and Snowflake are stand-in services, called live through the Named Credential |
+| Tab **Journey**: "Unified profile journey across brands" | A grid: one row per brand (division org), one column per moment. Each touch is a card. *After: unified* numbers Maya's steps 1 to 7 and letters the two joins Salesforce adds (A. Ratings chat routed to MI, which sells RatingsDirect; B. same person by name + MDM parent). *Buying group* adds Tom Hargreaves and Aisha Bello and the roll-up to the Northbridge golden record (MDM-1027). *Before: silos* shows each brand seeing a stranger | Cards outlined green and marked Live are confirmed by the Trust Gate (Platts subscription, Ratings chat, MI opportunity, today's personalized reply); every other touch, and both colleagues, are Synthetic |
+| Tab **Relationship** | The Trust Gate's projected payload, grouped by brand | Fact (live) |
+| Tab **Activity** | The live Ratings chat plus made-up activity | Live item is Fact; the rest Synthetic |
+| Tab **Match quality** | Profile counts live from Data 360 SQL; precision, recall and false merges as measured on 2026-12-12 ([ORG_DEPLOY_TEST.md](ORG_DEPLOY_TEST.md)) | Fact. "Tableau Next would own this panel in production" is an Assumption; the panel is drawn in the component |
+| **Agentforce Sales Agent** (top right) | A second agent in the org, `Buyer_360_Sales_Agent` (Agent Script), for the rep. Its one action, `BuyerBriefAction`, runs the same Trust Gate as the page: it returns the allowed facts and only the **names** of what is held back. Invoked from Apex with `generateAiAgentResponse`; each reply gets the same leak check | Fact once `make org-sales-agent` and `check_buyer360.apex` pass. It is a custom agent built for this demo, not Salesforce's packaged Agentforce Sales products (Assumption that production would start from those). The buyer email is a demo default in the agent (Maya); in production the page would pass it |
+| Trust Gate: Allowed | The Trust Gate's projected payload, exactly what the agents get | Fact (live) |
+| Trust Gate: Held back | Field **names** only. The other division's deal value, pricing and terms are never sent to the page. The rep's own division's subscription value and renewal date are shown under "Your team can see (the agents can't)" | Fact (live); per-division visibility in production is an Assumption (Data Spaces and sharing) |
 | "0 of 5 held-back values reached the agent" | Apex checks every held-back value against the payload the agent would receive | Fact (live) |
-| Ask the Platts agent | `generateAiAgentResponse` invocable action from Apex, agent `Platts_SDR_Agent` | Fact that the action exists ([Salesforce Developers blog](https://developer.salesforce.com/blogs/2025/04/invoke-agentforce-agents-with-apex-and-flow)); that it runs this Agent Script agent is an Assumption until `check_buyer360.apex` passes |
+| Test the buyer-facing agent | `generateAiAgentResponse` invocable action from Apex, agent `Platts_SDR_Agent`, asked as Maya | Fact (verified in the org 2026-12-13); the action itself: [Salesforce Developers blog](https://developer.salesforce.com/blogs/2025/04/invoke-agentforce-agents-with-apex-and-flow) |
 | Leak check under each reply | Apex re-reads the record and checks the reply for every held-back value (number, formatted number, "480K" form, percentages, dates). A text scan, not a semantic judge | Fact (live) |
-| Unification scorecard | Profile counts live from Data 360 SQL; precision, recall and false merges as measured on 2026-12-12 ([ORG_DEPLOY_TEST.md](ORG_DEPLOY_TEST.md)) | Fact. "Tableau Next would own this panel in production" is an Assumption; the panel is drawn in the component |
 | Firm profile, buying group, extra activity, engagement score, next best action, portrait | `lwc/buyer360/synthetic.js` and an AI-generated portrait | Synthetic |
 
 ## Deploy (on the Mac, about 3 minutes)
 
-This deploys **only** the Buyer 360 metadata. It does not touch the Named Credential, the External Credential or the agent, so your hand-set credentials stay as they are.
+This deploys **only** the Buyer 360 metadata (and adds the Buyer Brief action to the agent user's permission set). It does not touch the Named Credential, the External Credential or the Platts agent, so your hand-set credentials stay as they are.
 
 ```bash
 cd ~/code/one-buyer-trust-gate
 git pull
 make boundary-restart        # picks up the boundary's new "hops" field; the tunnel URL does not change
-make org-buyer360            # deploy the tab, assign the permission set, run the Apex test and the live checks
+make org-buyer360            # deploy the tab, assign the permission set, run the Apex tests and the live checks
+make org-sales-agent         # first time only: publish and activate the rep-facing Buyer 360 sales agent
 ```
 
 Pass looks like:
@@ -40,6 +45,7 @@ B360 identity ok=true ... sources=3 exact=2 tunedTotal=591 exactTotal=679 record
 B360 gate ok=true error=null mode=PERSONALIZED ... leaked=0 of 5
 B360 hops=2 match score 1.0, steward-approved, parent MDM-1027
 B360 agent ok=true ms=... reply=...
+B360 sales agent ok=true ms=... reply=...     (after make org-sales-agent)
 ```
 
 Then open it: App Launcher (the 9 dots) > search **Buyer 360** > the app. It opens on the Buyer 360 page with a dark nav bar.
@@ -50,6 +56,7 @@ If a check fails:
 
 * `identity ok=false ... no unified profile` or an object error: the unified DMO names carry the ruleset ID. Change `TUNED` / `EXACT` at the top of `OneBuyerViewController.cls` to your ruleset IDs and redeploy with `make org-buyer360`.
 * `hops=0`: the boundary is still the old process. Run `make boundary-restart`. The page still works without hops; the MDM and Snowflake boxes then show their default text.
+* `sales agent ok=false`: run `make org-sales-agent` (the agent is not published or not active yet). If the CLI can't activate it, open Setup > Agentforce Agents > Buyer 360 Sales Agent and click Activate.
 * `agent ok=false`: note the error. The rest of the page still works. In the panel, use Agentforce Builder Preview for the agent beat (it was proven there on 2026-12-12).
 * `gate ... context unavailable (fail closed)`: the tunnel moved (the Mac slept). Run `SKIP_AGENT=1 make org-up` as before.
 
@@ -57,12 +64,12 @@ If a check fails:
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
-| 0:20 | Pipeline row | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." |
-| 0:45 | Journeys card: *Before*, then *After*, then *Buying group* | "Before: four orgs, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
-| 1:10 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
-| 1:40 | Trust Gate card, then *Oil benchmarks* | "The rep sees the whole relationship. The agent sees only the green list." Click, wait for the live reply. |
-| 2:20 | *What is our deal worth?* | Refused. Point at the green leak-check chip: "Checked against every held-back value." |
+| 0:00 | Header and the one-line strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one screen to fix it. Here it is, live in a Salesforce org, laid out like any Salesforce record page." |
+| 0:20 | Unified Profile | "Three records, one per brand, on the left. Data 360 identity resolution in the middle. One unified profile on the right. Exact email alone would have left her as two people." |
+| 0:45 | Journey tab: *Before: silos*, then *After: unified*, then *Buying group* | "Before: four brands, four strangers. After: one journey, steps 1 to 7, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
+| 1:10 | Agentforce Sales Agent: *Brief me on Maya* | "The rep asks the sales agent for a brief." Wait for the live reply. Then *What is the MI deal worth?*: "Even the rep's own agent only knows the name of what is held back." |
+| 1:50 | Trust Gate card | "One gate for every agent. Green is allowed. The locks are held back. Ratings analyst notes are behind the firewall for everyone." |
+| 2:15 | Test the buyer-facing agent: *What is our deal worth?* | Refused. Point at the green leak-check chip: "Checked against every held-back value." |
 | 2:45 | Footer | "This is the rep's view. Piper reads mapped Individual fields. Same identity, same policy, two read paths." |
 
-Before the panel: open the tab once to warm it up, then click **New chat**.
+Before the panel: open the tab once to warm it up, then click **New chat** on both agent cards.
