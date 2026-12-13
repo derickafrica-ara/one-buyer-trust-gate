@@ -227,6 +227,7 @@ The synthetic dataset is byte-identical to the evidence pack (`sha256 9fad5380â€
 
 * [HANDOFF.md](HANDOFF.md): scope, interfaces, assumptions, risks, owners and exit criteria for the build team
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the full system and its boundaries
+* [docs/OPERATE.md](docs/OPERATE.md): how it would be run: signals, owners, the off switch and the incident path (designed, not built)
 * [docs/adr/](docs/adr/): the six decisions that shape it
 * [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 20-minute demo, minute by minute
 * [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI helped build this, and what I accepted, rejected and checked

@@ -52,7 +52,7 @@ Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.
 | --- | --- | --- | --- |
 | 25:00 | Cover | "Seven things the brief names. You can check them off as we go." | Deck key `0` |
 | 25:30 | **1. Ownership** | "Every system keeps what it owns. Salesforce adds who the buyer is and what an agent may see. People own decisions." | `HANDOFF.md` Ownership table |
-| 28:00 | **2. Behavior** | "Personal only when signed in, confident and fresh. Otherwise generic, with the reason logged." | Console keys `2`, `3`, `4`, then Agentforce Preview in the live org |
+| 28:00 | **2. Behavior** | "Personal only when signed in, confident and fresh. Otherwise generic, with the reason returned on every decision." | Console keys `2`, `3`, `4`, then Agentforce Preview in the live org |
 | 30:30 | **3. Tradeoffs** | "Safe over clever. A missed greeting costs a little revenue; a wrong-buyer disclosure costs trust." | `docs/adr/` 0001 to 0005, console key `E` scorecard |
 | 33:00 | **4. Integration** | "Only signals, golden IDs and federated queries cross. Two live boundaries, both fail closed." | Console key `1`, toggle *Snowflake down*, Named Credential in the dev org |
 | 35:30 | **5. Trust** | "A missing field is a guarantee. A prompt is only a request." | `policy/trust_policy.yaml` then `TrustGate.cls`; console key `6`; hand them the keyboard (*Deal value*, *Ratings firewall*, *Injection*) |

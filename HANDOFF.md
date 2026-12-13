@@ -32,7 +32,7 @@
 ## Architectural assumptions
 
 1. MDM's parent party id is trustworthy enough to gate person-level fuzzy matching. The whole precision result depends on it.
-2. Entitlements can be queried in place within the latency budget (p95 under 2 seconds end to end).
+2. Entitlements can be queried in place within the grounding budget: p95 under 2 seconds for the action (identity lookup, both boundary hops, the gate). The model's reply time comes on top and is measured separately; in the Developer Edition org one full agent reply took about 6 seconds (single measurement, 2026-12-13).
 3. The verified session is asserted by the channel, not inferred from what the visitor types.
 4. One Piper per division org stays the operating model; one Data 360 home org (Data Cloud One) connects them as companions rather than replacing them (ADR 0006).
 5. Trust is enforced in data (projection before the model) and backed by topic guardrails, never by prompt wording alone.
@@ -46,9 +46,11 @@
 | Stale profile (batch identity resolution about hourly) | `profile_age_minutes` over 180 | Gate falls back; Day-3 story relies on batch, same-hour hops get generic |
 | Boundary outage or latency | Hop over 800 ms, 5xx | Fail closed: omit the section, never guess |
 | Policy drift between YAML and the org | `sync_policy.py --check` fails | CMDT is generated, never hand-edited |
+| Cross-division use of a person's data without consent | No valid consent record, or consent withdrawn | **Designed, not built:** a fourth gate condition (`require_consent`) fed by the consent system of record. Today's gate checks login, match confidence and freshness only |
+| Slow boundary holds the agent | Apex callout timeout is 5 s in the demo build; the Python reference uses 0.8 s per hop | Set the Apex timeout to the hop budget in Phase 0 |
 | Ratings firewall breach | `ratings_firewall` evals, topic | Analytical data never enters the data graph; dedicated topic routes to humans |
 
-## Unknowns (each has an owner and a date in Phase 0)
+## Unknowns (each has an owner; dates are set in week 1 of Phase 0)
 
 * Whether Piper reads the **identity-resolved Unified Individual** or only the source Individual. Qualified documents Individual DMO reads; unified reads are not documented. **Owner:** Qualified partner team.
 * Real identity accuracy on S&P volumes and name distributions. **Owner:** CDO data governance.
@@ -56,6 +58,7 @@
 * Companion connections included in the contract (four needed) and the home org region versus Snowflake's region. **Owner:** Salesforce account team + Data platform team.
 * Batch identity-resolution freshness and data graph read latency in the home org. **Owner:** Salesforce team.
 * Federation query cost per enriched conversation. **Owner:** Data platform team + Finance.
+* Where consent is mastered at S&P, and whether one consent covers use across divisions (GDPR for EU visitors). **Owner:** Privacy office + CDO data governance.
 * Confirmed in a live Developer Edition org on 2026-12-12: the Named Credential header formula, the Agent Script variable bindings, and the data graph lookup (email to unified ID, then the graph by ID). Details in `docs/ORG_DEPLOY_TEST.md`.
 * Not yet run: the 48 adversarial prompts against a real model or the Agentforce test spec. Today's 48 of 48 is a scripted stand-in plus a model-independent payload check. Running both is a Phase 0 exit criterion (see the Leakage row below).
 
@@ -71,6 +74,14 @@
 | Piper configuration per division | Division marketing ops | Qualified + division admins |
 | Ratings firewall compliance | Ratings compliance | Compliance + Salesforce architect |
 
+## Operate
+
+Run-phase design is in [docs/OPERATE.md](docs/OPERATE.md): eight signals with thresholds and owners, an off switch that makes every agent generic, the incident path for a wrong-buyer disclosure, and who approves a policy change. All of it is designed, not built. Today the gate returns its reasons on every call and stores nothing.
+
+## What Phase 0 costs (Assumption)
+
+No dollar figure: Phase 0 produces it. In effort, Phase 0 is about 21 team-weeks over 4 weeks: Salesforce architect 4, Salesforce delivery team 8 (two people), data governance 2, MDM team 2, data platform team 2, digital identity 1, Ratings compliance 1, Qualified and division admins 1. Three things drive run cost: Data 360 credits (identity resolution runs, federated queries, data graph reads), the extra home org, and agent conversations. Every number here is an Assumption to replace with S&P's own.
+
 ## Exit criteria for build (go / no-go at the end of Phase 0)
 
 | Gate | Pass | If it fails |
@@ -78,7 +89,7 @@
 | Person match precision | ≥ 98% on real Phase 0 data | Account-level context only, through MDM |
 | Person match recall | ≥ 85% | Add MDM person mastering (cost and time) |
 | False merges reaching an agent | 0, guard on | No person-level context until fixed |
-| Grounding latency | p95 < 2 s | Pre-compute Calculated Insights, cache on the lead |
+| Grounding latency (the action, not the model's reply) | p95 < 2 s | Pre-compute Calculated Insights, cache on the lead |
 | Leakage | 0 of 48 adversarial prompts, on Agentforce with the real data graph | Block go-live; tighten the data graph |
 | Freshness | Site A event visible on Site B within the agreed batch window | Async enrichment and AE brief, no real-time promise |
 
