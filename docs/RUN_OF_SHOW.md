@@ -48,13 +48,13 @@ The console opens in a **guided tour**: four full-screen steps, one sentence eac
 
 ## The deep dive (minutes 25 to 45): seven boxes
 
-Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.ai/artifact/ARbbuUWHZ7iS4pRhdnkvwZ)). The cover lays out the seven requirements from the brief as boxes. Take them in order, about 2:30 each, and a strip ticks each box green. Keys `1` to `7` jump if the panel asks out of order; `8` is the recap; `N` shows notes, sources and an analogy.
+Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.ai/artifact/ARbbuUWHZ7iS4pRhdnkvwZ)). The cover lays out the seven requirements from the brief as boxes. Take them in order, about 2:30 each, and a strip ticks each box green. Keys `1` to `7` jump if the panel asks out of order; `8` is the recap; `9` is the trust and operations slide (the rubric's eight checks, each marked Proven, Partly, Designed or Phase 0; show `docs/OPERATE.md`); `N` shows notes, sources and an analogy.
 
 | Clock | Box | The one line | Show live |
 | --- | --- | --- | --- |
 | 25:00 | Cover | "Seven things the brief names. You can check them off as we go." | Deck key `0` |
 | 25:30 | **1. Ownership** | "Every system keeps what it owns. Salesforce adds who the buyer is and what an agent may see. People own decisions." | `HANDOFF.md` Ownership table |
-| 28:00 | **2. Behavior** | "Personal only when signed in, confident and fresh. Otherwise generic, with the reason logged." | Console keys `2`, `3`, `4`, then Agentforce Preview in the live org |
+| 28:00 | **2. Behavior** | "Personal only when signed in, confident and fresh. Otherwise generic, with the reason returned on every decision." | Console keys `2`, `3`, `4`, then Agentforce Preview in the live org |
 | 30:30 | **3. Tradeoffs** | "Safe over clever. A missed greeting costs a little revenue; a wrong-buyer disclosure costs trust." | `docs/adr/` 0001 to 0005, console key `E` scorecard |
 | 33:00 | **4. Integration** | "Only signals, golden IDs and federated queries cross. Two live boundaries, both fail closed." | Console key `1`, toggle *Snowflake down*, Named Credential in the dev org |
 | 35:30 | **5. Trust** | "A missing field is a guarantee. A prompt is only a request." | `policy/trust_policy.yaml` then `TrustGate.cls`; console key `6`; hand them the keyboard (*Deal value*, *Ratings firewall*, *Injection*) |
