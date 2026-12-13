@@ -39,6 +39,9 @@ else
     && echo "Open Setup > Agentforce Agents > Buyer 360 Sales Agent, Commit Version, then Activate." 
   exit 1
 fi
-sf agent activate --api-name "$NAME" --target-org "$ORG" \
+# With several versions the CLI asks which one to activate; a script can't answer a menu.
+# VERSION=<n> picks one; otherwise --json runs without the menu (reported to pick the latest).
+if [ -n "${VERSION:-}" ]; then ACT=(--version "$VERSION"); else ACT=(--json); fi
+sf agent activate --api-name "$NAME" --target-org "$ORG" "${ACT[@]}" \
   && echo "activated $NAME" \
-  || echo "Could not activate from the CLI. Open Setup > Agentforce Agents > Buyer 360 Sales Agent and click Activate."
+  || echo "Could not activate from the CLI. Open Setup > Agentforce Agents > Buyer 360 Sales Agent and click Activate, or rerun with VERSION=<n>."
