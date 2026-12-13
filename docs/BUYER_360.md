@@ -1,6 +1,6 @@
 # Buyer 360: the rep's view, live in Salesforce
 
-**What it is.** A Lightning app tab, **Buyer 360**, in the Developer Edition org. It opens on the synthetic buyer Maya Chen (Head of Credit Research, Northbridge Financial Group) and shows a sales rep everything S&P knows about her, plus what the AI agent is and isn't allowed to say.
+**What it is.** A Lightning app, **Buyer 360** (its first tab is the Buyer 360 page, then Contacts and Accounts), in the Developer Edition org. It opens on the synthetic buyer Maya Chen (Head of Credit Research, Northbridge Financial Group) and shows a sales rep everything S&P knows about her, plus what the AI agent is and isn't allowed to say.
 
 **Why it exists (the story).** In discovery, S&P sales leaders asked: *"Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say."* (Synthetic: scenario fiction, not a real customer quote.) It is the answer to the customer problem in section 1: today each division sees only its own org, so a buyer S&P already serves starts cold (siloed data, cold leads). Buyer 360 ends the cold start. The page answers their three asks: one view across all four divisions, proof the AI never overshares, and a next step for the rep.
 
@@ -42,7 +42,9 @@ B360 hops=2 match score 1.0, steward-approved, parent MDM-1027
 B360 agent ok=true ms=... reply=...
 ```
 
-Then open it: App Launcher > **Buyer 360**. To add it to the nav bar: the pencil icon on the nav bar > Add More Items > Buyer 360.
+Then open it: App Launcher (the 9 dots) > search **Buyer 360** > the app. It opens on the Buyer 360 page with a dark nav bar.
+
+If App Launcher finds nothing, the deploy did not reach the org. Run `sf org list metadata -m CustomApplication -o trustgate | grep Buyer` and `sf org list metadata -m CustomTab -o trustgate | grep Buyer`. Empty output means the deploy failed: run `make org-buyer360` again from the repo folder and read the first error.
 
 If a check fails:
 

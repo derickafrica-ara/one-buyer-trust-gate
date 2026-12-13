@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 boundary-restart
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 boundary-restart boundary-diag
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -61,14 +61,21 @@ org-test:         ## Apex tests + Agentforce test spec in the org
 	sf agent test create --target-org $(ORG) --spec specs/Platts_SDR_Agent-testSpec.yaml --api-name Platts_SDR_Trust_Gate_Tests
 	sf agent test run --target-org $(ORG) --api-name Platts_SDR_Trust_Gate_Tests --wait 10 --result-format human
 
-org-buyer360:     ## deploy ONLY the Buyer 360 tab (no credentials, no agent), assign it, run its live checks
+org-buyer360:     ## deploy ONLY the Buyer 360 app + tab (no credentials, no agent), assign it, run its live checks
 	sf project deploy start --target-org $(ORG) \
 	  --metadata ApexClass:OneBuyerViewController --metadata ApexClass:OneBuyerViewControllerTest \
 	  --metadata LightningComponentBundle:buyer360 --metadata StaticResource:Buyer360Maya \
-	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
+	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata CustomApplication:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
 	sf org assign permset --name Buyer_360_Rep_View --target-org $(ORG) || true
 	sf apex run test --target-org $(ORG) --class-names OneBuyerViewControllerTest --result-format human --wait 10
 	sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360|Error|error" || true
 
 boundary-restart: ## restart only the local boundary after a git pull; the tunnel and Named Credential stay as they are
 	bash scripts/boundary_restart.sh
+
+boundary-diag:    ## why the org can't reach the boundary: local health, tunnel health, org callout
+	@echo "local:  $$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:$${PORT:-8000}/healthz) (want 200)"
+	@echo "tunnel: $$(cat .trustgate/tunnel.url 2>/dev/null || echo none) -> $$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$$(cat .trustgate/tunnel.url 2>/dev/null)/healthz") (want 200)"
+	@echo "cloudflared running: $$(pgrep -q cloudflared && echo yes || echo NO)"
+	@sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360 gate|B360 hops" || true
+	@echo "If tunnel is not 200 or cloudflared is NO: SKIP_AGENT=1 make org-up (new tunnel + Named Credential URL)"
