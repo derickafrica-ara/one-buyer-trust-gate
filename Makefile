@@ -9,8 +9,10 @@ BIN := $(VENV)/bin
 setup:            ## create a virtualenv and install everything
 	$(PY) -m venv $(VENV) && $(BIN)/pip install -q -r requirements-dev.txt -r requirements-optional.txt
 
-demo: setup       ## run the console at http://localhost:8000
-	$(BIN)/uvicorn trustgate.server:app --port 8000
+demo: setup       ## run the console at http://localhost:8000 (loads the boundary key if org-up made one)
+	@if curl -s -o /dev/null http://127.0.0.1:8000/healthz; then \
+	  echo "Something already serves http://localhost:8000 (the boundary serves the console). Nothing to start."; \
+	else set -a; [ -f .trustgate/local.env ] && . ./.trustgate/local.env; set +a; $(BIN)/uvicorn trustgate.server:app --port 8000; fi
 
 test: setup       ## unit + boundary + property tests
 	$(BIN)/pytest

@@ -2,7 +2,7 @@
 
 **The spine:** four sections, in the order the panel brief asks for: the customer problem, the recommendation, the complete architecture, then focused validation and handoff. Each section opens with its own title screen. A doctor's visit runs the same way: symptoms and cost, treatment, how it works, test results and care plan.
 
-**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, the **Buyer 360** tab open in the live org (opened once to warm up, then *New chat*), `make demo` running with the console at `localhost:8000` (it opens in the guided tour), the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
+**Setup before the panel (minutes 0 to 5 are intro and screen share):** opener on scene 1 with the Panel cut on (key `P`), walkthrough in the next tab, the **Buyer 360** tab open in the live org (opened once to warm up, then *New chat*), the boundary running (`make boundary-restart`, which also serves the console at `localhost:8000`; `make boundary-diag` should show local and tunnel 200) (it opens in the guided tour), the GitHub repo open with CI green, `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
 | Panel clock | Section | What you show | The one line to land |
 | --- | --- | --- | --- |
