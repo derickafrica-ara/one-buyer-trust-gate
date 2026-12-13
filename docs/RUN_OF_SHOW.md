@@ -46,7 +46,7 @@ The console opens in a **guided tour**: four full-screen steps, one sentence eac
 
 ## The deep dive (minutes 25 to 45): seven boxes
 
-Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.ai/artifact/ARbbuUWHZ7iS4pRhdnkvwZ)). The cover lays out the seven requirements from the brief as boxes. Take them in order, about 2:30 each, and a strip ticks each box green. Keys `1` to `7` jump if the panel asks out of order; `8` is the recap; `N` shows notes, sources and an analogy.
+Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.ai/artifact/ARbbuUWHZ7iS4pRhdnkvwZ)). The cover lays out the seven requirements from the brief as boxes. Take them in order, about 2:30 each, and a strip ticks each box green. Keys `1` to `7` jump if the panel asks out of order; `8` is the recap; `9` is the trust and operations slide (the rubric's eight checks, each marked Proven, Partly, Designed or Phase 0; show `docs/OPERATE.md`); `N` shows notes, sources and an analogy.
 
 | Clock | Box | The one line | Show live |
 | --- | --- | --- | --- |
