@@ -70,6 +70,72 @@
             </ol>
         </section>
 
+        <!-- ============================================================ JOURNEYS -->
+        <section class="card journey-card">
+            <div class="card-h">
+                <h2>Journeys across S&amp;P</h2>
+                <div class="segs">
+                    <div class="segset">
+                        <template for:each={viewBtns} for:item="b">
+                            <button key={b.v} class={b.cls} data-v={b.v} onclick={handleJourneyView}>{b.label}</button>
+                        </template>
+                    </div>
+                    <div class="segset">
+                        <template for:each={modeBtns} for:item="b">
+                            <button key={b.v} class={b.cls} data-v={b.v} onclick={handleJourneyMode}>{b.label}</button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+            <svg class="jsvg" viewBox="0 0 1200 300" role="img" aria-label="Buyer journeys across the four division orgs">
+                <template for:each={journey.lanes} for:item="l">
+                    <g key={l.key}>
+                        <rect class={l.band} x="0" y={l.by} width="1200" height="64"></rect>
+                        <text class="jlane" x="12" y={l.ty}>{l.name}</text>
+                        <text class="jnote" x="1188" y={l.ty} text-anchor="end">{l.note}</text>
+                    </g>
+                </template>
+                <template for:each={journey.ticks} for:item="t">
+                    <g key={t.key}>
+                        <line class="jtick" x1={t.x} x2={t.x} y1="16" y2="272"></line>
+                        <text class="jtl" x={t.x} y="292" text-anchor="middle">{t.label}</text>
+                    </g>
+                </template>
+                <template lwc:if={journey.converge}>
+                    <rect class="jconv" x="1146" y="20" width="44" height="248" rx="8"></rect>
+                    <text class="jconvt" x="1168" y="144" text-anchor="middle" transform="rotate(-90 1168 144)">Northbridge · MDM-1027</text>
+                </template>
+                <template for:each={journey.paths} for:item="p">
+                    <path key={p.key} class={p.cls} d={p.d}></path>
+                </template>
+                <template for:each={journey.links} for:item="l">
+                    <g key={l.key} class="jbadge">
+                        <circle cx={l.cx} cy={l.cy} r="10"></circle>
+                        <text x={l.cx} y={l.ty} text-anchor="middle">{l.n}</text>
+                    </g>
+                </template>
+                <template for:each={journey.nodes} for:item="n">
+                    <g key={n.key} class={n.cls}>
+                        <circle cx={n.cx} cy={n.cy} r={n.r}></circle>
+                        <text class="jt1" x={n.tx} y={n.ty1} text-anchor="middle">{n.title}</text>
+                        <text class="jt2" x={n.tx} y={n.ty2} text-anchor="middle">{n.sub}</text>
+                    </g>
+                </template>
+            </svg>
+            <div class="jfoot">
+                <div>
+                    <p>{journeyCaption}</p>
+                    <div class="joins">
+                        <template for:each={journeyJoins} for:item="l">
+                            <span key={l.key} class="joinlbl">{l.label}</span>
+                        </template>
+                    </div>
+                </div>
+                <span class="jkey"><i class="dotk dotk-live"></i>confirmed live by the Trust Gate <i class="dotk"></i>Synthetic <i class="dotk dotk-ahead"></i>booked ahead</span>
+            </div>
+            <p class="foot">Piper writes each conversation into Data 360 and reads mapped Individual fields; it does not read this map.</p>
+        </section>
+
         <!-- ============================================================ GRID -->
         <div class="grid">
 

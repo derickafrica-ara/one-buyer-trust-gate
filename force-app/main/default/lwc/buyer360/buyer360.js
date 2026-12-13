@@ -5,7 +5,7 @@ import boundaryHops from '@salesforce/apex/OneBuyerViewController.boundaryHops';
 import askAgent from '@salesforce/apex/OneBuyerViewController.askAgent';
 import scanReply from '@salesforce/apex/OneBuyerViewController.scanReply';
 import PORTRAIT from '@salesforce/resourceUrl/Buyer360Maya';
-import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY } from './synthetic';
+import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY, JOURNEY_LANES, JOURNEYS, JOURNEY_LINKS } from './synthetic';
 
 const PRESETS = [
     { key: 'p1', label: 'Oil benchmarks for credit risk', kind: 'ok',
@@ -36,6 +36,8 @@ export default class Buyer360 extends LightningElement {
     idLoading = true;
     tgLoading = true;
     asking = false;
+    journeyMode = 'maya';     // maya | group
+    journeyView = 'after';    // before | after
     draft = '';
     sessionId = null;
 
@@ -145,6 +147,102 @@ export default class Buyer360 extends LightningElement {
 
     shortId(v) {
         return v && v.length > 14 ? v.substring(0, 6) + '…' + v.substring(v.length - 6) : v;
+    }
+
+    // ------------------------------------------------------------------ journeys across orgs (swimlanes)
+    handleJourneyMode(e) { this.journeyMode = e.currentTarget.dataset.v; }
+    handleJourneyView(e) { this.journeyView = e.currentTarget.dataset.v; }
+    get modeBtns() {
+        return [
+            { v: 'maya', label: 'Maya', cls: 'seg' + (this.journeyMode === 'maya' ? ' seg-on' : '') },
+            { v: 'group', label: 'Buying group', cls: 'seg' + (this.journeyMode === 'group' ? ' seg-on' : '') }
+        ];
+    }
+    get viewBtns() {
+        return [
+            { v: 'before', label: 'Before: four strangers', cls: 'seg' + (this.journeyView === 'before' ? ' seg-on' : '') },
+            { v: 'after', label: 'After: one journey', cls: 'seg' + (this.journeyView === 'after' ? ' seg-on' : '') }
+        ];
+    }
+    get isGroup() { return this.journeyMode === 'group'; }
+    get isAfter() { return this.journeyView === 'after'; }
+
+    jx(days, shift) {
+        // Piecewise time axis: recent days get more room, where the cross-org hand-offs happen.
+        const stops = [[35, 200], [21, 380], [14, 470], [9, 560], [5, 650], [2, 740], [0, 960], [-3, 1080]];
+        let x = stops[stops.length - 1][1];
+        for (let i = 0; i < stops.length - 1; i++) {
+            const [d0, x0] = stops[i], [d1, x1] = stops[i + 1];
+            if (days <= d0 && days >= d1) { x = x0 + ((d0 - days) / (d0 - d1)) * (x1 - x0); break; }
+        }
+        if (days > 35) { x = 200; }
+        return Math.round(x + (shift || 0));
+    }
+    get journey() {
+        const laneY = {};
+        const lanes = JOURNEY_LANES.map((l, i) => {
+            laneY[l.code] = 48 + i * 64;
+            return {
+                key: l.code, name: l.name, y: laneY[l.code], ty: laneY[l.code] + 4,
+                note: this.isAfter ? '' : 'sees 1 stranger, no history',
+                band: 'band' + (i % 2 ? ' band-alt' : ''), by: laneY[l.code] - 32
+            };
+        });
+        const after = this.isAfter;
+        const shown = JOURNEYS.filter((j) => !j.group || this.isGroup);
+        const pos = {};
+        const nodes = [];
+        const paths = [];
+        const joins = [];
+        shown.forEach((j) => {
+            j.touches.filter((t) => after || !t.ahead).forEach((t) => {
+                const x = this.jx(t.days, t.shift);
+                const y = laneY[t.lane] + (j.group ? 14 : 0);
+                pos[t.key] = { x, y };
+                const confirmed = t.live && (this.tg && (this.tg.mode === t.needs || this.allowedOf(t.needs).length > 0));
+                let sub = t.sub;
+                if (!after && t.key === 'm6') { sub = 'agent treats her as new'; }
+                nodes.push({
+                    key: t.key, cx: x, cy: y, tx: x, ty1: y - 13, ty2: y + 22,
+                    title: t.title, sub,
+                    cls: 'jn jn-' + j.person + (confirmed && after ? ' jn-live' : '') + (t.ahead ? ' jn-ahead' : '') + (after ? '' : ' jn-off'),
+                    r: confirmed ? 7 : 6
+                });
+            });
+            if (after) {
+                const ordered = j.touches.filter((t) => pos[t.key]).map((t) => ({ key: t.key, ...pos[t.key] })).sort((a, b) => a.x - b.x);
+                ordered.forEach((p, i) => {
+                    const q = ordered[i + 1];
+                    if (!q) { return; }
+                    const link = JOURNEY_LINKS.find((l) => (l.from === p.key && l.to === q.key) || (l.from === q.key && l.to === p.key));
+                    paths.push({ key: 's' + p.key, d: 'M' + p.x + ' ' + p.y + ' L' + q.x + ' ' + q.y,
+                        cls: link ? 'jlink' : 'jp jp-' + j.person });
+                    if (link) {
+                        const n = JOURNEY_LINKS.indexOf(link) + 1;
+                        joins.push({ key: link.key, n: String(n), label: n + '. ' + link.label,
+                            cx: Math.round((p.x + q.x) / 2), cy: Math.round((p.y + q.y) / 2),
+                            ty: Math.round((p.y + q.y) / 2) + 4 });
+                    }
+                });
+                if (this.isGroup) {
+                    const last = ordered[ordered.length - 1];
+                    paths.push({ key: 'c' + j.person, d: 'M' + last.x + ' ' + last.y + ' L1146 ' + last.y, cls: 'jp jp-' + j.person + ' jp-conv' });
+                }
+            }
+        });
+        const links = joins;
+        const ticks = [[35, '5 wk ago'], [21, '3 wk'], [14, '2 wk'], [7, '1 wk'], [2, '2 days'], [0, 'Today'], [-3, 'Thu']]
+            .map(([d, t]) => ({ key: 't' + d, x: this.jx(d), label: t }));
+        return { lanes, nodes, paths, links, ticks, converge: after && this.isGroup };
+    }
+    get journeyJoins() { return this.isAfter ? this.journey.links : []; }
+    get journeyCaption() {
+        if (!this.isAfter) {
+            return 'Today: each org holds its own record. The Energy agent sees a stranger, MI never hears about the Platts webinar, and two reps may call the same person.';
+        }
+        return this.isGroup
+            ? 'Three people, four orgs, one account: every journey rolls up to the Northbridge golden record (MDM-1027), so each division sees the whole buying group.'
+            : 'One person across four orgs. The green joins are what Salesforce adds: a routed opportunity, and identity resolution matching her personal and work emails.';
     }
 
     // ------------------------------------------------------------------ identity card

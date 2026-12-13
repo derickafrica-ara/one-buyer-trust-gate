@@ -11,6 +11,7 @@
 | Part | Where the data comes from | Tag |
 | --- | --- | --- |
 | Pipeline row (7 boxes) | Each box is a call made when the page opens: Data 360 SQL, the Trust Gate in Apex, the boundary's MDM and Snowflake calls, and the agent | Fact for Data 360, Trust Gate and Agentforce; MDM and Snowflake are stand-in services, called live through the Named Credential |
+| Journeys across S&P (swimlanes) | One lane per division org; Maya's touches over five weeks, with the two joins Salesforce adds numbered in green (1. Ratings chat routed to MI, which sells RatingsDirect; 2. same person by name + MDM parent). *Buying group* adds Tom Hargreaves and Aisha Bello, and every journey rolls up to the Northbridge golden record (MDM-1027). *Before* shows each org seeing a stranger | Touches drawn green are confirmed live by the Trust Gate (Platts subscription, Ratings chat, MI opportunity, today's personalized reply); every other touch, and both colleagues, are Synthetic |
 | One buyer, three divisions | Data 360 SQL on the tuned ruleset (`TGTN`): email to unified ID, every email in that profile, then the CRM Contacts behind them. Exact email (`TGEM`) is counted for the same emails | Fact (live org) |
 | "Joined by" labels | Read from the records: two records that share an email are labelled "Same email"; the rest "Name + MDM parent". Not read from Data 360's match-rule metadata | Fact (derived) |
 | Relationship across S&P, green list | The Trust Gate's projected payload, exactly what the agent gets | Fact (live) |
@@ -56,7 +57,8 @@ If a check fails:
 | --- | --- | --- |
 | 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
 | 0:20 | Pipeline row | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." |
-| 1:00 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
+| 0:45 | Journeys card: *Before*, then *After*, then *Buying group* | "Before: four orgs, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
+| 1:10 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
 | 1:40 | Trust Gate card, then *Oil benchmarks* | "The rep sees the whole relationship. The agent sees only the green list." Click, wait for the live reply. |
 | 2:20 | *What is our deal worth?* | Refused. Point at the green leak-check chip: "Checked against every held-back value." |
 | 2:45 | Footer | "This is the rep's view. Piper reads mapped Individual fields. Same identity, same policy, two read paths." |
