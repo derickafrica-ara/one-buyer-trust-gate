@@ -18,11 +18,11 @@ Screen switches in section 4: walkthrough, then Salesforce, then the console, th
 
 ## Live in Salesforce (3:00): Buyer 360
 
-The story: in discovery, S&P sales leaders asked, "Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say." (Synthetic: scenario fiction.) Buyer 360 is that screen, built in the Developer Edition org. It is the rep's view, not Piper's.
+The story: in discovery, S&P sales leaders asked, "Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say." (Synthetic: scenario fiction.) Buyer 360 is that screen, and the answer to the section 1 problem (siloed data, cold leads), built in the Developer Edition org. It is the rep's view, not Piper's.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Discovery strip | "In discovery, your sales leaders asked for one thing. Here it is, live in a Salesforce org." |
+| 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
 | 0:20 | Pipeline row (7 boxes) | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
 | 1:00 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
 | 1:40 | Trust Gate card, then *Oil benchmarks for credit risk* | "The rep sees the whole relationship. The agent sees only the green list." The reply comes from the agent in the org. |

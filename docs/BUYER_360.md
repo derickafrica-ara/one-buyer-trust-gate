@@ -2,7 +2,7 @@
 
 **What it is.** A Lightning app tab, **Buyer 360**, in the Developer Edition org. It opens on the synthetic buyer Maya Chen (Head of Credit Research, Northbridge Financial Group) and shows a sales rep everything S&P knows about her, plus what the AI agent is and isn't allowed to say.
 
-**Why it exists (the story).** In discovery, S&P sales leaders asked: *"Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say."* (Synthetic: scenario fiction, not a real customer quote.) The page answers their three asks: one view across all four divisions, proof the AI never overshares, and a next step for the rep.
+**Why it exists (the story).** In discovery, S&P sales leaders asked: *"Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say."* (Synthetic: scenario fiction, not a real customer quote.) It is the answer to the customer problem in section 1: today each division sees only its own org, so a buyer S&P already serves starts cold (siloed data, cold leads). Buyer 360 ends the cold start. The page answers their three asks: one view across all four divisions, proof the AI never overshares, and a next step for the rep.
 
 **What it is not.** This is the rep's view. Piper (Qualified) reads mapped Individual DMO fields; it does not read this page or the data graph.
 
@@ -54,7 +54,7 @@ If a check fails:
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Discovery strip | "In discovery, your sales leaders asked for one thing. Here it is, live in a Salesforce org." |
+| 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
 | 0:20 | Pipeline row | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." |
 | 1:00 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
 | 1:40 | Trust Gate card, then *Oil benchmarks* | "The rep sees the whole relationship. The agent sees only the green list." Click, wait for the live reply. |

@@ -71,6 +71,8 @@ export const NEXT_BEST_ACTION = {
 export const DISCOVERY = {
     quote: 'Before my rep picks up the phone, show me everything S&P knows about this buyer on one screen. And show me what the AI is not allowed to say.',
     who: 'S&P sales leaders, discovery workshop 2 of 3',
+    problem: 'Siloed data, cold leads',
+    solves: 'Today each division sees only its own org, so a buyer S&P already serves starts cold. Buyer 360 ends the cold start: one buyer, one view, every division.',
     asks: [
         { key: 'd1', ask: 'One view of the buyer across all four divisions', where: 'Unification and relationship map' },
         { key: 'd2', ask: 'Proof the AI never overshares', where: 'Trust Gate and leak check' },
