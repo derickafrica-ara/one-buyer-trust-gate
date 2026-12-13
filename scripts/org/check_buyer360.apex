@@ -9,6 +9,7 @@ for (OneBuyerViewController.SourceRecord s : i.sources) {
     System.debug(LoggingLevel.ERROR, 'B360 source ' + s.division + ' ' + s.sourceKey + ' ' + s.joinedBy + ' ' + s.mdmParent);
 }
 OneBuyerViewController.Gate g = OneBuyerViewController.gate(email, 'ENERGY');
+System.debug(LoggingLevel.ERROR, 'B360 gate reasons=' + g.reasons);
 System.debug(LoggingLevel.ERROR, 'B360 gate ok=' + g.ok + ' error=' + g.error + ' mode=' + g.mode + ' allowed=' + g.allowed.size() +
     ' heldBack=' + g.heldBack.size() + ' leaked=' + g.leakedValues + ' of ' + g.heldBackValues);
 List<OneBuyerViewController.Hop> hops = OneBuyerViewController.boundaryHops(email, 'ENERGY');

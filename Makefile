@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 boundary-restart
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 boundary-restart boundary-diag
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -72,3 +72,10 @@ org-buyer360:     ## deploy ONLY the Buyer 360 app + tab (no credentials, no age
 
 boundary-restart: ## restart only the local boundary after a git pull; the tunnel and Named Credential stay as they are
 	bash scripts/boundary_restart.sh
+
+boundary-diag:    ## why the org can't reach the boundary: local health, tunnel health, org callout
+	@echo "local:  $$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:$${PORT:-8000}/healthz) (want 200)"
+	@echo "tunnel: $$(cat .trustgate/tunnel.url 2>/dev/null || echo none) -> $$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$$(cat .trustgate/tunnel.url 2>/dev/null)/healthz") (want 200)"
+	@echo "cloudflared running: $$(pgrep -q cloudflared && echo yes || echo NO)"
+	@sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360 gate|B360 hops" || true
+	@echo "If tunnel is not 200 or cloudflared is NO: SKIP_AGENT=1 make org-up (new tunnel + Named Credential URL)"
