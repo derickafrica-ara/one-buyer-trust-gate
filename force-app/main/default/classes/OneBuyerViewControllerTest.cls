@@ -109,4 +109,11 @@ private class OneBuyerViewControllerTest {
         System.assertNotEquals(null, i.error);
         System.assertEquals('\'it\'\'s\'', OneBuyerViewController.lit('it\'s'));
     }
+
+    @IsTest
+    static void sourceKeyIgnoresTextThatIsNotAKey() {
+        System.assertEquals('MI-00114', OneBuyerViewController.sourceKeyOf('Synthetic MI MI-00114'));
+        System.assertEquals(null, OneBuyerViewController.sourceKeyOf('Synthetic buyer for the demo (one-buyer-trust-gate).'));
+        System.assertEquals(null, OneBuyerViewController.sourceKeyOf(null));
+    }
 }

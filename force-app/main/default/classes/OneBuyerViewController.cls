@@ -170,7 +170,7 @@ public with sharing class OneBuyerViewController {
             SourceRecord s = new SourceRecord();
             s.contactId = c.Id;
             s.division = c.Department;
-            s.sourceKey = c.Description == null ? null : c.Description.substringAfterLast(' ');
+            s.sourceKey = sourceKeyOf(c.Description);
             s.email = c.Email;
             s.accountName = c.Account == null ? null : c.Account.Name;
             s.mdmParent = c.MailingStreet == null ? null : c.MailingStreet.substringBefore(' ');
@@ -468,4 +468,15 @@ public with sharing class OneBuyerViewController {
     static Map<String, Object> asMap(Object o) { return o instanceof Map<String, Object> ? (Map<String, Object>) o : null; }
     static List<Object> asList(Object o) { return o instanceof List<Object> ? (List<Object>) o : new List<Object>(); }
     static String str(Object o) { return o == null ? null : String.valueOf(o); }
+
+    // Loaded records end with a key such as MI-00114. The hand-made Maya has none,
+    // so return null and let the page say "ENERGY contact".
+    @TestVisible
+    static String sourceKeyOf(String description) {
+        if (description == null) { return null; }
+        Matcher m = Pattern.compile('[A-Z]+-[0-9]+').matcher(description);
+        String key = null;
+        while (m.find()) { key = m.group(); }
+        return key;
+    }
 }
