@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 boundary-restart boundary-diag
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 org-sales-agent boundary-restart boundary-diag
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -29,7 +29,7 @@ sync-policy:      ## regenerate Salesforce CMDT from policy/trust_policy.yaml
 check: test eval  ## everything CI runs
 	$(BIN)/python scripts/sync_policy.py --check
 	$(BIN)/python scripts/check_apex_reserved.py
-	bash -n scripts/org_up.sh && bash -n scripts/org_down.sh && bash -n scripts/boundary_restart.sh
+	bash -n scripts/org_up.sh && bash -n scripts/org_down.sh && bash -n scripts/boundary_restart.sh && bash -n scripts/org_sales_agent.sh
 
 docker:           ## two containers: boundary + console
 	docker compose up --build
@@ -66,11 +66,15 @@ org-test:         ## Apex tests + Agentforce test spec in the org
 org-buyer360:     ## deploy ONLY the Buyer 360 app + tab (no credentials, no agent), assign it, run its live checks
 	sf project deploy start --target-org $(ORG) \
 	  --metadata ApexClass:OneBuyerViewController --metadata ApexClass:OneBuyerViewControllerTest \
+	  --metadata ApexClass:BuyerBriefAction --metadata ApexClass:BuyerBriefActionTest --metadata PermissionSet:Trust_Gate_Agent \
 	  --metadata LightningComponentBundle:buyer360 --metadata StaticResource:Buyer360Maya \
 	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata CustomApplication:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
 	sf org assign permset --name Buyer_360_Rep_View --target-org $(ORG) || true
-	sf apex run test --target-org $(ORG) --class-names OneBuyerViewControllerTest --result-format human --wait 10
+	sf apex run test --target-org $(ORG) --class-names OneBuyerViewControllerTest --class-names BuyerBriefActionTest --result-format human --wait 10
 	sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360|Error|error" || true
+
+org-sales-agent:  ## publish + activate the rep-facing Buyer 360 sales agent (run org-buyer360 first; no credentials touched)
+	ORG=$(ORG) bash scripts/org_sales_agent.sh
 
 boundary-restart: ## restart only the local boundary after a git pull; the tunnel and Named Credential stay as they are
 	bash scripts/boundary_restart.sh

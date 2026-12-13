@@ -171,7 +171,7 @@ You can safely run it again. `make org-down` stops the local services.
 
 **Tested in a live org (2026-12-12).** In Agentforce Preview, the agent called the Apex action, the callout reached the boundary through the tunnel, the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. With a permission missing, the same question failed closed to GENERIC. The data graph lookup works too. The gate still personalizes from the boundary service, not the graph, because the graph does not yet carry match confidence or a refresh time. The fixes from that first deploy are in [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md#results-so-far-developer-edition-2026-12-11-and-12). For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
 
-**Buyer 360: the rep's view (new).** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. See [docs/BUYER_360.md](docs/BUYER_360.md).
+**Buyer 360: the rep's view (new).** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. The page is laid out like a Salesforce record page, and a rep-facing Agentforce sales agent (`Buyer_360_Sales_Agent`, top right) briefs the rep through the same Trust Gate: allowed facts, and only the names of what is held back. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. See [docs/BUYER_360.md](docs/BUYER_360.md).
 
 | Also | Command |
 | --- | --- |
@@ -182,6 +182,7 @@ You can safely run it again. `make org-down` stops the local services.
 | Deploy the services to Heroku | `heroku create && git push heroku main` |
 | Deploy only the Salesforce metadata | `make org-deploy`, then `make org-test` |
 | Deploy only the Buyer 360 tab | `make org-buyer360` (restart the boundary first: `make boundary-restart`) |
+| Publish the Buyer 360 sales agent (first time) | `make org-sales-agent` |
 
 ---
 

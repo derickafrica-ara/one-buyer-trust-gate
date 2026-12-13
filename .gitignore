@@ -8,3 +8,7 @@ evals/results/
 .sfdx/
 node_modules/
 .trustgate/
+
+# Pulled back by sf agent publish; the .agent bundle is the source
+force-app/main/default/aiAgents/
+force-app/main/default/aiAgentDefinitionVersions/

@@ -11,7 +11,8 @@
  *               same project(). The rep sees what the agent may use, plus the names (never values) of what was
  *               held back. Values the agent never gets are never sent to this page either,
  *               except the rep's OWN division's subscription terms, which the rep may already see.
- *   askAgent()  The Platts SDR agent itself, invoked from Apex (generateAiAgentResponse).
+ *   askAgent()  An agent in this org, invoked from Apex (generateAiAgentResponse): the buyer-facing
+ *               Platts SDR agent, or the rep-facing Buyer 360 sales agent (BuyerBriefAction).
  *   scanReply() Checks the agent's words against every held-back value. Separate call, so the
  *               callout never follows the agent's own work in one transaction.
  *
@@ -21,7 +22,8 @@ public with sharing class OneBuyerViewController {
 
     @TestVisible static String TUNED = 'Tgtn';
     @TestVisible static String EXACT = 'Tgem';
-    static final String AGENT_API_NAME = 'Platts_SDR_Agent';
+    static final String BUYER_AGENT = 'Platts_SDR_Agent';          // buyer-facing website agent
+    static final String SALES_AGENT = 'Buyer_360_Sales_Agent';     // rep-facing agent on this page
 
     // ------------------------------------------------------------------ DTOs
     public class SourceRecord {
@@ -324,11 +326,11 @@ public with sharing class OneBuyerViewController {
 
     // ------------------------------------------------------------------ agent
     @AuraEnabled
-    public static AgentTurn askAgent(String message, String sessionId) {
+    public static AgentTurn askAgent(String message, String sessionId, String agent) {
         AgentTurn t = new AgentTurn();
         Long t0 = System.currentTimeMillis();
         try {
-            Invocable.Action action = Invocable.Action.createCustomAction('generateAiAgentResponse', AGENT_API_NAME);
+            Invocable.Action action = Invocable.Action.createCustomAction('generateAiAgentResponse', agent == 'sales' ? SALES_AGENT : BUYER_AGENT);
             action.setInvocationParameter('userMessage', message);
             if (String.isNotBlank(sessionId)) { action.setInvocationParameter('sessionId', sessionId); }
             List<Invocable.Action.Result> results = action.invoke();

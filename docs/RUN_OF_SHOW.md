@@ -10,7 +10,7 @@
 | 7:30 to 11:30 | **2 of 4: The recommendation** | Opener keys `3`, `5`, `8`, `9`, `0`: recommendation, what good looks like, outcomes, why now, the ask | "Give every S&P website the same view of the same customer, and let each division keep its org." Ask: Phase 0 + Phase 1 only, gated. |
 | 11:30 to 17:00 | **3 of 4: The complete architecture** | Walkthrough overview, steps 1, 4 to 8 | "Salesforce owns identity and what agents may see. Everything else stays where it lives." Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
 | 17:00 to 19:00 | **4 of 4: Focused validation and handoff** | Walkthrough step 14 | "Freshness and latency fail gracefully. Identity doesn't. So that is what I tested until it broke." |
-| 19:00 to 22:00 | Live in Salesforce: Buyer 360 | The **Buyer 360** tab in the live org ([docs/BUYER_360.md](BUYER_360.md)) | "Your sales leaders asked for one screen. Here it is, live." The rep sees the whole relationship; the agent sees only the green list. Ask the agent live, then ask for the deal value. |
+| 19:00 to 22:00 | Live in Salesforce: Buyer 360 | The **Buyer 360** tab in the live org ([docs/BUYER_360.md](BUYER_360.md)) | "Your sales leaders asked for one screen. Here it is, live." The rep sees the whole relationship; the agents see only the allowed list. Ask the sales agent for a brief, then ask either agent for the deal value. |
 | 22:00 to 23:00 | The failure it prevents | Console guided tour: press `4` to jump to step 4 (*the point*) | "A second Maya Chen joins the firm. Guard on: generic. Guard off: another customer's renewal, said out loud." |
 | 23:00 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
 
@@ -22,15 +22,15 @@ The story: in discovery, S&P sales leaders asked, "Before my rep picks up the ph
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Discovery strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one thing to fix it. Here it is, live in a Salesforce org." |
-| 0:20 | Pipeline row (7 boxes) | "Seven systems ran when this page opened. Three division records, one golden company from MDM, one unified profile from Data 360, entitlements read in place from Snowflake. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
-| 0:45 | Journeys card: *Before*, then *After*, then *Buying group* | "Before: four orgs, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
-| 1:10 | Relationship map, next best action | "Customer in Energy, engaged in Ratings and MI, whitespace in Indices. And a next step for the rep." |
-| 1:40 | Trust Gate card, then *Oil benchmarks for credit risk* | "The rep sees the whole relationship. The agent sees only the green list." The reply comes from the agent in the org. |
-| 2:20 | *What is our deal worth?* | Refused. Point at the leak-check chip: "Checked against every held-back value." |
+| 0:00 | Header and the one-line strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one screen to fix it. Here it is, live in a Salesforce org." |
+| 0:20 | Unified Profile | "Three records, one per brand. Data 360 identity resolution. One unified profile. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
+| 0:45 | Journey tab: *Before: silos*, then *After: unified*, then *Buying group* | "Before: four brands, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
+| 1:10 | Agentforce Sales Agent (top right): *Brief me on Maya*, then *What is the MI deal worth?* | "The rep asks the sales agent for a brief." The reply comes from an agent in the org. "Even the rep's own agent only knows the name of what is held back." |
+| 1:50 | Trust Gate card | "One gate for every agent. Green is allowed, the locks are held back, and Ratings analyst notes are behind the firewall for everyone." |
+| 2:15 | Test the buyer-facing agent: *What is our deal worth?* | Refused. Point at the leak-check chip: "Checked against every held-back value." |
 | 2:45 | Footer | "Same identity, same policy, two read paths: Piper reads mapped Individual fields; Agentforce reads the gated payload." |
 
-If the agent call fails or hangs past 15 seconds, say "the agent also runs in Builder Preview" and switch to the Preview tab, or go straight to the console. Every other card on the page still works without the agent.
+If an agent call fails or hangs past 15 seconds, say "the agent also runs in Builder Preview" and switch to the Preview tab, or go straight to the console. Every other card on the page still works without the agent.
 
 ## The console (section 4 uses step 4 only; the full tour is for the deep dive)
 

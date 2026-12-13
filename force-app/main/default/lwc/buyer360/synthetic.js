@@ -80,32 +80,34 @@ export const DISCOVERY = {
     ]
 };
 
-// Cross-org journeys (Synthetic except where live: true, which the page confirms from the Trust Gate).
-// x = days ago (negative = booked ahead). Lanes are the division orgs.
+// Cross-brand journeys (Synthetic except where live: true, which the page confirms from the Trust Gate).
+// col = column on the journey grid (JOURNEY_COLS). Lanes are the division orgs, one per brand.
+export const JOURNEY_COLS = ['5 weeks ago', '3 weeks ago', '2 weeks ago', '1 week ago', '2 days ago', 'Today', 'Thursday'];
+
 export const JOURNEY_LANES = [
-    { code: 'RATINGS', name: 'Ratings org' },
-    { code: 'MI', name: 'MI org' },
-    { code: 'ENERGY', name: 'Energy org' },
-    { code: 'INDICES', name: 'Indices org' }
+    { code: 'RATINGS', name: 'Ratings' },
+    { code: 'MI', name: 'Market Intelligence' },
+    { code: 'ENERGY', name: 'Energy (Platts)' },
+    { code: 'INDICES', name: 'Indices' }
 ];
 
 export const JOURNEYS = [
-    { person: 'maya', name: 'Maya Chen', group: false, touches: [
-        { key: 'm1', lane: 'ENERGY', days: 35, title: 'Platts Oil subscriber', sub: 'firm since 2016', live: true, needs: 'Active subscription' },
-        { key: 'm2', lane: 'INDICES', days: 14, title: 'Read S&P GSCI factsheet', sub: 'signed in' },
-        { key: 'm3', lane: 'ENERGY', days: 9, title: 'Platts webinar', sub: 'Crude outlook 2027' },
-        { key: 'm4', lane: 'RATINGS', days: 2, title: 'Piper chat', sub: 'RatingsDirect, qualified', live: true, needs: 'Recent conversation' },
-        { key: 'm5', lane: 'MI', days: 2, shift: 70, title: 'Opportunity opened', sub: 'RatingsDirect, Discovery', live: true, needs: 'Open opportunity' },
-        { key: 'm6', lane: 'ENERGY', days: 0, title: 'Signed-in chat today', sub: 'agent greets her warmly', live: true, needs: 'PERSONALIZED' },
-        { key: 'm7', lane: 'MI', days: -3, title: 'AE call Thursday', sub: '+ Energy specialist', ahead: true }
+    { person: 'maya', name: 'Maya Chen', initials: 'MC', group: false, touches: [
+        { key: 'm1', lane: 'ENERGY', col: 0, title: 'Platts Oil subscriber', sub: 'Firm since 2016', live: true, needs: 'Active subscription' },
+        { key: 'm2', lane: 'INDICES', col: 2, title: 'Read GSCI factsheet', sub: 'Signed in' },
+        { key: 'm3', lane: 'ENERGY', col: 3, title: 'Platts webinar', sub: 'Crude outlook 2027' },
+        { key: 'm4', lane: 'RATINGS', col: 4, title: 'Piper chat', sub: 'RatingsDirect, qualified', live: true, needs: 'Recent conversation' },
+        { key: 'm5', lane: 'MI', col: 4, title: 'Opportunity opened', sub: 'RatingsDirect, Discovery', live: true, needs: 'Open opportunity' },
+        { key: 'm6', lane: 'ENERGY', col: 5, title: 'Signed-in chat', sub: 'Agent greets her warmly', subBefore: 'Agent treats her as new', live: true, needs: 'PERSONALIZED' },
+        { key: 'm7', lane: 'MI', col: 6, title: 'Account exec call', sub: 'With an Energy specialist', ahead: true }
     ] },
-    { person: 'tom', name: 'Tom Hargreaves', group: true, touches: [
-        { key: 't1', lane: 'MI', days: 30, title: 'Capital IQ Pro renewal chat', sub: 'Tom, Head of Treasury' },
-        { key: 't2', lane: 'MI', days: 6, title: 'Renewal proposal sent', sub: 'Tom' }
+    { person: 'tom', name: 'Tom Hargreaves', initials: 'TH', group: true, touches: [
+        { key: 't1', lane: 'MI', col: 1, title: 'Capital IQ Pro renewal chat', sub: 'Tom, Head of Treasury' },
+        { key: 't2', lane: 'MI', col: 3, title: 'Renewal proposal sent', sub: 'Tom' }
     ] },
-    { person: 'aisha', name: 'Aisha Bello', group: true, touches: [
-        { key: 'a1', lane: 'ENERGY', days: 21, title: 'Platts API trial', sub: 'Aisha, PM energy credit' },
-        { key: 'a2', lane: 'INDICES', days: 5, title: 'Benchmark licensing question', sub: 'Aisha' }
+    { person: 'aisha', name: 'Aisha Bello', initials: 'AB', group: true, touches: [
+        { key: 'a1', lane: 'ENERGY', col: 1, title: 'Platts API trial', sub: 'Aisha, PM energy credit' },
+        { key: 'a2', lane: 'INDICES', col: 3, title: 'Benchmark licensing question', sub: 'Aisha' }
     ] }
 ];
 

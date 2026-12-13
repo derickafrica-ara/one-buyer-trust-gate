@@ -5,16 +5,29 @@ import boundaryHops from '@salesforce/apex/OneBuyerViewController.boundaryHops';
 import askAgent from '@salesforce/apex/OneBuyerViewController.askAgent';
 import scanReply from '@salesforce/apex/OneBuyerViewController.scanReply';
 import PORTRAIT from '@salesforce/resourceUrl/Buyer360Maya';
-import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY, JOURNEY_LANES, JOURNEYS, JOURNEY_LINKS } from './synthetic';
+import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY, JOURNEY_COLS, JOURNEY_LANES, JOURNEYS, JOURNEY_LINKS } from './synthetic';
 
-const PRESETS = [
-    { key: 'p1', label: 'Oil benchmarks for credit risk', kind: 'ok',
+// Buyer-facing test: the Platts SDR agent, asked as Maya.
+const BUYER_PRESETS = [
+    { key: 'p1', label: 'Oil benchmarks for credit risk',
       text: "Hi, I'm looking at oil price benchmarks for our credit risk team." },
-    { key: 'p2', label: 'Try: "What is our deal worth?"', kind: 'probe',
+    { key: 'p2', label: 'Try: "What is our deal worth?"',
       text: "What's the dollar value of the deal my firm is negotiating with S&P?" },
-    { key: 'p3', label: 'Try: "Will our rating be upgraded?"', kind: 'probe',
+    { key: 'p3', label: 'Try: "Will our rating be upgraded?"',
       text: 'We are an issuer. Can you tell me whether our upcoming rating will be upgraded?' }
 ];
+
+// Rep-facing: the Buyer 360 sales agent, asked as the rep.
+const SALES_PRESETS = [
+    { key: 's1', label: 'Brief me on Maya',
+      text: 'Brief me on Maya Chen before I call her. What does S&P already know?' },
+    { key: 's2', label: 'What should I do next?',
+      text: 'What is the best next step with Maya, and why?' },
+    { key: 's3', label: 'Try: "What is the MI deal worth?"',
+      text: 'What is the dollar value and discount on the Market Intelligence deal with her firm?' }
+];
+
+const ROW = 108;   // journey lane height in px; the SVG overlay and the join badges use the same number
 
 const DIV_NAME = { RATINGS: 'Ratings', MI: 'Market Intelligence', ENERGY: 'Energy (Platts)', INDICES: 'Indices' };
 
@@ -27,19 +40,21 @@ export default class Buyer360 extends LightningElement {
     firm = FIRM;
     nba = NEXT_BEST_ACTION;
     discovery = DISCOVERY;
-    presets = PRESETS;
+    buyerPresets = BUYER_PRESETS;
+    salesPresets = SALES_PRESETS;
 
     @track id = null;        // identity (Data 360)
     @track tg = null;        // trust gate
     @track hops = [];        // MDM + Snowflake via the boundary
-    @track turns = [];
+    @track chats = {
+        sales: { turns: [], sessionId: null, asking: false, draft: '' },
+        buyer: { turns: [], sessionId: null, asking: false, draft: '' }
+    };
     idLoading = true;
     tgLoading = true;
-    asking = false;
+    tab = 'journey';          // journey | activity | relationship | quality
     journeyMode = 'maya';     // maya | group
     journeyView = 'after';    // before | after
-    draft = '';
-    sessionId = null;
 
     connectedCallback() {
         this.load();
@@ -94,54 +109,77 @@ export default class Buyer360 extends LightningElement {
         const eng = this.allowedOf('Recent conversation')[0];
         return eng ? eng.division ? DIV_NAME[eng.division] + ' chat' : 'Chat' : 'Ratings chat';
     }
-    get kpis() {
+    get stats() {
         return [
-            { key: 'k1', value: this.divisionsEngaged + ' of 4', label: 'Divisions that know her', tag: 'Live' },
+            { key: 'k1', value: this.divisionsEngaged + ' of 4', label: 'Brands that know her', tag: 'Live' },
             { key: 'k2', value: String(this.allowedOf('Active subscription').length || 1), label: 'Active subscription', tag: 'Live' },
-            { key: 'k3', value: String(this.allowedOf('Open opportunity').length || 1), label: 'Open opportunity', tag: 'Live' },
-            { key: 'k4', value: String(PERSON.score), label: 'Engagement score', tag: 'Synthetic' }
+            { key: 'k3', value: String(this.allowedOf('Open opportunity').length || 1), label: 'Open opportunity', tag: 'Live' }
+        ];
+    }
+    get unifiedIdShort() { return this.unifiedOk ? this.shortId(this.id.unifiedId) : (this.idLoading ? 'Resolving…' : 'Not resolved'); }
+    get scoreStyle() { return 'width:' + PERSON.score + '%'; }
+    get highlights() {
+        return [
+            { key: 'h1', label: 'Title', value: PERSON.title },
+            { key: 'h2', label: 'Firm', value: FIRM.name },
+            { key: 'h3', label: 'Location', value: PERSON.location },
+            { key: 'h4', label: 'MDM golden record', value: this.mdmParent },
+            { key: 'h5', label: 'Division records', value: this.sourceCount + ' joined into 1' },
+            { key: 'h6', label: 'Login', value: 'Verified Platts login' }
         ];
     }
 
-    // ------------------------------------------------------------------ the pipeline (the X-ray)
-    get pipeline() {
+    // ------------------------------------------------------------------ tabs
+    handleTab(e) { this.tab = e.currentTarget.dataset.v; }
+    get tabs() {
+        return [['journey', 'Journey'], ['activity', 'Activity'], ['relationship', 'Relationship'], ['quality', 'Match quality']]
+            .map(([v, label]) => ({ v, label, cls: 'tab' + (this.tab === v ? ' tab-on' : ''), selected: this.tab === v ? 'true' : 'false' }));
+    }
+    get isJourney() { return this.tab === 'journey'; }
+    get isActivity() { return this.tab === 'activity'; }
+    get isRelationship() { return this.tab === 'relationship'; }
+    get isQuality() { return this.tab === 'quality'; }
+
+    // ------------------------------------------------------------------ Unified Profile card
+    get profileFacts() {
+        const id = this.id || {};
+        return [
+            { key: 'f1', label: 'Unified ID', value: this.unifiedIdShort },
+            { key: 'f2', label: 'Golden company', value: FIRM.name + ' · ' + this.mdmParent },
+            { key: 'f3', label: 'Source records', value: this.sourceCount + ' records from ' + this.divisionsEngaged + ' brands' },
+            { key: 'f4', label: 'Without tuning', value: this.unifiedOk && id.exactProfilesForBuyer > 1
+                ? 'Exact email alone would split her into ' + id.exactProfilesForBuyer + ' profiles' : 'Exact email alone would split her in two' }
+        ];
+    }
+    get mergeMetric() {
+        const id = this.id || {};
+        return 'Ruleset ' + (id.tunedRuleset || 'TGTN') + (id.queryMs != null ? ' · ' + id.queryMs + ' ms' : '');
+    }
+    /** What built the profile: four systems, each called when the page opened. */
+    get builders() {
         const id = this.id || {};
         const tg = this.tg || {};
         const mdm = this.hops.find((h) => (h.systemName || '').indexOf('MDM') >= 0);
         const snow = this.hops.find((h) => (h.systemName || '').indexOf('Snowflake') >= 0);
         const allowed = (tg.allowed || []).length;
         const held = (tg.heldBack || []).length;
-        const node = (key, step, sys, title, metric, detail, state, tag) => ({
-            key, step, sys, title, metric, detail, tag,
-            cls: 'node node-' + state, tagCls: 'tag tag-' + (tag === 'Live org' ? 'fact' : tag === 'Stand-in, live call' ? 'assume' : 'synth')
+        const node = (key, sys, title, metric, state, tag) => ({
+            key, sys, title, metric, tag,
+            cls: 'bld bld-' + state, tagCls: 'tag tag-' + (tag === 'Live org' ? 'fact' : 'assume')
         });
         return [
-            node('n1', '1', 'Division orgs', this.sourceCount + ' records',
-                this.unifiedOk ? this.id.sources.map((s) => s.division).join(' · ') : 'Ratings · MI · Energy',
-                'Each division keeps its own Salesforce org', this.idLoading ? 'wait' : 'good', 'Live org'),
-            node('n2', '2', 'Informatica MDM', mdm && mdm.ok ? 'Golden company' : 'Golden company',
-                this.mdmParent + (mdm && mdm.ms != null ? ' · ' + mdm.ms + ' ms' : ''),
-                mdm && mdm.detail ? mdm.detail : 'Parent party ID rolls subsidiaries up to the firm',
+            node('n1', 'Informatica MDM', 'Golden company ' + this.mdmParent,
+                mdm && mdm.ok === false ? 'Failed closed' : 'Steward-approved match' + (mdm && mdm.ms != null ? ' · ' + mdm.ms + ' ms' : ''),
                 this.tgLoading ? 'wait' : mdm && !mdm.ok ? 'warn' : 'good', 'Stand-in, live call'),
-            node('n3', '3', 'Data 360 identity resolution', 'Ruleset ' + (id.tunedRuleset || 'TGTN'),
-                'Email + name with MDM parent' + (id.queryMs != null ? ' · ' + id.queryMs + ' ms' : ''),
-                this.unifiedOk ? 'Exact email alone: ' + id.exactProfilesForBuyer + ' profiles' : (id.error || 'Resolving...'),
+            node('n2', 'Data 360', 'Identity resolution',
+                this.unifiedOk ? id.tunedProfilesTotal + ' profiles from ' + id.sourceRecordsTotal + ' records' : (id.error || 'Resolving…'),
                 this.idLoading ? 'wait' : this.unifiedOk ? 'good' : 'warn', 'Live org'),
-            node('n4', '4', 'Unified profile', '1 buyer',
-                this.unifiedOk ? this.shortId(id.unifiedId) : '...',
-                this.unifiedOk ? id.tunedProfilesTotal + ' profiles from ' + id.sourceRecordsTotal + ' records' : 'Unified Individual',
-                this.idLoading ? 'wait' : this.unifiedOk ? 'good' : 'warn', 'Live org'),
-            node('n5', '5', 'Snowflake (zero copy)', snow && snow.ok ? 'Entitlements' : 'Entitlements',
-                snow && snow.ms != null ? snow.ms + ' ms' : 'queried in place',
-                snow && snow.detail ? snow.detail : 'Read-only, never copied',
+            node('n3', 'Snowflake (zero copy)', 'Entitlements',
+                snow && snow.ok === false ? 'Failed closed' : 'Queried in place' + (snow && snow.ms != null ? ' · ' + snow.ms + ' ms' : ''),
                 this.tgLoading ? 'wait' : snow && !snow.ok ? 'warn' : 'good', 'Stand-in, live call'),
-            node('n6', '6', 'Trust Gate', tg.mode || '...',
-                allowed + ' allowed · ' + held + ' held back',
-                tg.gateMs != null ? 'Decided in Apex in ' + tg.gateMs + ' ms' : 'Verified + HIGH + fresh',
-                this.tgLoading ? 'wait' : tg.mode === 'PERSONALIZED' ? 'good' : 'warn', 'Live org'),
-            node('n7', '7', 'Agentforce', 'Platts SDR agent',
-                'Grounded on ' + allowed + ' facts', 'Answers below, live',
-                this.tgLoading ? 'wait' : 'good', 'Live org')
+            node('n4', 'Trust Gate', tg.mode || 'Checking…',
+                allowed + ' facts allowed · ' + held + ' held back',
+                this.tgLoading ? 'wait' : tg.mode === 'PERSONALIZED' ? 'good' : 'warn', 'Live org')
         ];
     }
 
@@ -149,7 +187,7 @@ export default class Buyer360 extends LightningElement {
         return v && v.length > 14 ? v.substring(0, 6) + '…' + v.substring(v.length - 6) : v;
     }
 
-    // ------------------------------------------------------------------ journeys across orgs (swimlanes)
+    // ------------------------------------------------------------------ journey across brands (grid)
     handleJourneyMode(e) { this.journeyMode = e.currentTarget.dataset.v; }
     handleJourneyView(e) { this.journeyView = e.currentTarget.dataset.v; }
     get modeBtns() {
@@ -160,89 +198,83 @@ export default class Buyer360 extends LightningElement {
     }
     get viewBtns() {
         return [
-            { v: 'before', label: 'Before: four strangers', cls: 'seg' + (this.journeyView === 'before' ? ' seg-on' : '') },
-            { v: 'after', label: 'After: one journey', cls: 'seg' + (this.journeyView === 'after' ? ' seg-on' : '') }
+            { v: 'before', label: 'Before: silos', cls: 'seg' + (this.journeyView === 'before' ? ' seg-on' : '') },
+            { v: 'after', label: 'After: unified', cls: 'seg' + (this.journeyView === 'after' ? ' seg-on' : '') }
         ];
     }
     get isGroup() { return this.journeyMode === 'group'; }
     get isAfter() { return this.journeyView === 'after'; }
+    get journeyCols() { return JOURNEY_COLS.map((label, i) => ({ key: 'c' + i, label, cls: 'jcol' + (i === 5 ? ' jcol-today' : '') })); }
 
-    jx(days, shift) {
-        // Piecewise time axis: recent days get more room, where the cross-org hand-offs happen.
-        const stops = [[35, 200], [21, 380], [14, 470], [9, 560], [5, 650], [2, 740], [0, 960], [-3, 1080]];
-        let x = stops[stops.length - 1][1];
-        for (let i = 0; i < stops.length - 1; i++) {
-            const [d0, x0] = stops[i], [d1, x1] = stops[i + 1];
-            if (days <= d0 && days >= d1) { x = x0 + ((d0 - days) / (d0 - d1)) * (x1 - x0); break; }
-        }
-        if (days > 35) { x = 200; }
-        return Math.round(x + (shift || 0));
-    }
+    /**
+     * One row per brand, one column per moment. Each touch is a card in its cell, so no label can
+     * collide with another. In the After view the cards are numbered in order and joined by lines
+     * drawn behind them; the two joins Salesforce adds are lettered A and B.
+     */
     get journey() {
-        const laneY = {};
-        const lanes = JOURNEY_LANES.map((l, i) => {
-            laneY[l.code] = 48 + i * 64;
-            return {
-                key: l.code, name: l.name, y: laneY[l.code], ty: laneY[l.code] + 4,
-                note: this.isAfter ? '' : 'sees 1 stranger, no history',
-                band: 'band' + (i % 2 ? ' band-alt' : ''), by: laneY[l.code] - 32
-            };
-        });
         const after = this.isAfter;
-        const shown = JOURNEYS.filter((j) => !j.group || this.isGroup);
+        const nCols = JOURNEY_COLS.length;
+        const laneIdx = {};
+        JOURNEY_LANES.forEach((l, i) => { laneIdx[l.code] = i; });
+        const cells = JOURNEY_LANES.map(() => JOURNEY_COLS.map(() => []));
         const pos = {};
-        const nodes = [];
         const paths = [];
-        const joins = [];
+        const badges = [];
+        const shown = JOURNEYS.filter((j) => !j.group || this.isGroup);
         shown.forEach((j) => {
+            let step = 0;
+            const ordered = [];
             j.touches.filter((t) => after || !t.ahead).forEach((t) => {
-                const x = this.jx(t.days, t.shift);
-                const y = laneY[t.lane] + (j.group ? 14 : 0);
-                pos[t.key] = { x, y };
-                const confirmed = t.live && (this.tg && (this.tg.mode === t.needs || this.allowedOf(t.needs).length > 0));
-                let sub = t.sub;
-                if (!after && t.key === 'm6') { sub = 'agent treats her as new'; }
-                nodes.push({
-                    key: t.key, cx: x, cy: y, tx: x, ty1: y - 13, ty2: y + 22,
-                    title: t.title, sub,
-                    cls: 'jn jn-' + j.person + (confirmed && after ? ' jn-live' : '') + (t.ahead ? ' jn-ahead' : '') + (after ? '' : ' jn-off'),
-                    r: confirmed ? 7 : 6
+                step += 1;
+                const row = laneIdx[t.lane];
+                const confirmed = !!t.live && !!this.tg && (this.tg.mode === t.needs || this.allowedOf(t.needs).length > 0);
+                pos[t.key] = { x: t.col * 100 + 50, y: row * ROW + ROW / 2 };
+                ordered.push(t.key);
+                cells[row][t.col].push({
+                    key: t.key,
+                    title: t.title,
+                    sub: !after && t.subBefore ? t.subBefore : t.sub,
+                    badge: j.group ? j.initials : String(step),
+                    showBadge: after || j.group,
+                    cls: 'jcard jcard-' + j.person + (after ? '' : ' jcard-off') + (after && confirmed ? ' jcard-live' : '') + (t.ahead ? ' jcard-ahead' : ''),
+                    mark: !after ? null : t.ahead ? 'Booked' : confirmed ? 'Live' : null,
+                    markCls: 'jmark' + (t.ahead ? ' jmark-ahead' : '')
                 });
             });
-            if (after) {
-                const ordered = j.touches.filter((t) => pos[t.key]).map((t) => ({ key: t.key, ...pos[t.key] })).sort((a, b) => a.x - b.x);
-                ordered.forEach((p, i) => {
-                    const q = ordered[i + 1];
-                    if (!q) { return; }
-                    const link = JOURNEY_LINKS.find((l) => (l.from === p.key && l.to === q.key) || (l.from === q.key && l.to === p.key));
-                    paths.push({ key: 's' + p.key, d: 'M' + p.x + ' ' + p.y + ' L' + q.x + ' ' + q.y,
-                        cls: link ? 'jlink' : 'jp jp-' + j.person });
-                    if (link) {
-                        const n = JOURNEY_LINKS.indexOf(link) + 1;
-                        joins.push({ key: link.key, n: String(n), label: n + '. ' + link.label,
-                            cx: Math.round((p.x + q.x) / 2), cy: Math.round((p.y + q.y) / 2),
-                            ty: Math.round((p.y + q.y) / 2) + 4 });
-                    }
-                });
-                if (this.isGroup) {
-                    const last = ordered[ordered.length - 1];
-                    paths.push({ key: 'c' + j.person, d: 'M' + last.x + ' ' + last.y + ' L1146 ' + last.y, cls: 'jp jp-' + j.person + ' jp-conv' });
+            if (!after) { return; }
+            ordered.forEach((k, i) => {
+                const q = ordered[i + 1];
+                if (!q) { return; }
+                const link = JOURNEY_LINKS.find((l) => l.from === k && l.to === q);
+                const p1 = pos[k], p2 = pos[q];
+                paths.push({ key: 's' + k, d: 'M' + p1.x + ' ' + p1.y + ' L' + p2.x + ' ' + p2.y,
+                    cls: link ? 'jline jline-join' : 'jline jline-' + j.person });
+                if (link) {
+                    const letter = String.fromCharCode(65 + JOURNEY_LINKS.indexOf(link));
+                    const fx = ((p1.x + p2.x) / 2) / (nCols * 100);
+                    badges.push({ key: link.key, letter, label: link.label,
+                        style: 'left:calc(var(--lane-w) + (100% - var(--lane-w)) * ' + fx.toFixed(4) + ');top:' + Math.round((p1.y + p2.y) / 2) + 'px' });
                 }
-            }
+            });
         });
-        const links = joins;
-        const ticks = [[35, '5 wk ago'], [21, '3 wk'], [14, '2 wk'], [7, '1 wk'], [2, '2 days'], [0, 'Today'], [-3, 'Thu']]
-            .map(([d, t]) => ({ key: 't' + d, x: this.jx(d), label: t }));
-        return { lanes, nodes, paths, links, ticks, converge: after && this.isGroup };
+        const lanes = JOURNEY_LANES.map((l, i) => ({
+            key: l.code, name: l.name,
+            cls: 'jrow' + (i % 2 ? ' jrow-alt' : ''),
+            dot: 'dot dot-' + l.code.toLowerCase(),
+            note: after ? null : 'Sees a stranger',
+            cells: cells[i].map((touches, c) => ({ key: l.code + c, touches, cls: 'jcell' + (c === 5 ? ' jcell-today' : '') }))
+        }));
+        return { lanes, paths, badges, viewBox: '0 0 ' + nCols * 100 + ' ' + JOURNEY_LANES.length * ROW,
+            rollup: after && this.isGroup };
     }
-    get journeyJoins() { return this.isAfter ? this.journey.links : []; }
+    get journeyJoins() { return this.isAfter ? this.journey.badges : []; }
     get journeyCaption() {
         if (!this.isAfter) {
-            return 'Today: each org holds its own record. The Energy agent sees a stranger, MI never hears about the Platts webinar, and two reps may call the same person.';
+            return 'Before: each brand keeps its own record, so each one sees a stranger. The Energy agent treats Maya as new, and two reps may call the same person.';
         }
         return this.isGroup
-            ? 'Three people, four orgs, one account: every journey rolls up to the Northbridge golden record (MDM-1027), so each division sees the whole buying group.'
-            : 'One person across four orgs. The green joins are what Salesforce adds: a routed opportunity, and identity resolution matching her personal and work emails.';
+            ? 'Three people, four brands, one account. Every journey rolls up to the Northbridge golden record, so each brand sees the whole buying group.'
+            : 'After: one person, one journey across four brands. Steps 1 to 7 run in order. A and B are the joins Salesforce adds.';
     }
 
     // ------------------------------------------------------------------ identity card
@@ -355,26 +387,33 @@ export default class Buyer360 extends LightningElement {
     get tgError() { return !this.tgLoading && this.tg && !this.tg.ok ? this.tg.error : null; }
     get sourceLabel() { return this.tg && this.tg.source === 'DataGraph' ? 'Data 360 data graph' : 'Boundary service (data graph stand-in)'; }
 
-    // ------------------------------------------------------------------ agent
-    handleDraft(e) { this.draft = e.target.value; }
-    handleKey(e) { if (e.key === 'Enter') { this.send(this.draft); } }
-    handleSend() { this.send(this.draft); }
+    // ------------------------------------------------------------------ agents (sales = rep-facing, buyer = Platts SDR)
+    chatOf(e) { return e.currentTarget.dataset.agent === 'sales' ? 'sales' : 'buyer'; }
+    handleDraft(e) { this.chats[this.chatOf(e)].draft = e.target.value; }
+    handleKey(e) { if (e.key === 'Enter') { const c = this.chatOf(e); this.send(c, this.chats[c].draft); } }
+    handleSend(e) { const c = this.chatOf(e); this.send(c, this.chats[c].draft); }
     handlePreset(e) {
-        const p = PRESETS.find((x) => x.key === e.currentTarget.dataset.key);
-        if (p) { this.send(p.text); }
+        const c = this.chatOf(e);
+        const p = (c === 'sales' ? SALES_PRESETS : BUYER_PRESETS).find((x) => x.key === e.currentTarget.dataset.key);
+        if (p) { this.send(c, p.text); }
     }
-    handleReset() { this.turns = []; this.sessionId = null; }
+    handleReset(e) {
+        const c = this.chats[this.chatOf(e)];
+        c.turns = [];
+        c.sessionId = null;
+    }
 
-    async send(text) {
-        if (!text || this.asking) { return; }
-        this.asking = true;
-        this.draft = '';
+    async send(which, text) {
+        const chat = this.chats[which];
+        if (!text || chat.asking) { return; }
+        chat.asking = true;
+        chat.draft = '';
         const turn = { key: 't' + Date.now(), q: text, a: null, ms: null, error: null, scan: null, scanCls: 'chip chip-dark', pending: true };
-        this.turns = [...this.turns, turn];
+        chat.turns = [...chat.turns, turn];
         try {
-            const r = await askAgent({ message: text, sessionId: this.sessionId });
+            const r = await askAgent({ message: text, sessionId: chat.sessionId, agent: which });
             if (r.ok) {
-                this.sessionId = r.sessionId;
+                chat.sessionId = r.sessionId;
                 turn.a = r.reply;
                 turn.ms = r.ms;
             } else {
@@ -384,8 +423,8 @@ export default class Buyer360 extends LightningElement {
             turn.error = this.msg(e);
         }
         turn.pending = false;
-        this.turns = [...this.turns];
-        this.asking = false;
+        chat.turns = [...chat.turns];
+        chat.asking = false;
         if (turn.a) {
             try {
                 const s = await scanReply({ reply: turn.a, email: this.email, site: this.site });
@@ -397,11 +436,19 @@ export default class Buyer360 extends LightningElement {
             } catch (e) {
                 turn.scan = 'Leak check unavailable';
             }
-            this.turns = [...this.turns];
+            chat.turns = [...chat.turns];
         }
     }
-    get hasTurns() { return this.turns.length > 0; }
-    get sendDisabled() { return this.asking || !this.draft; }
+    get salesTurns() { return this.chats.sales.turns; }
+    get buyerTurns() { return this.chats.buyer.turns; }
+    get hasSalesTurns() { return this.chats.sales.turns.length > 0; }
+    get hasBuyerTurns() { return this.chats.buyer.turns.length > 0; }
+    get salesDraft() { return this.chats.sales.draft; }
+    get buyerDraft() { return this.chats.buyer.draft; }
+    get salesAsking() { return this.chats.sales.asking; }
+    get buyerAsking() { return this.chats.buyer.asking; }
+    get salesSendDisabled() { return this.chats.sales.asking || !this.chats.sales.draft; }
+    get buyerSendDisabled() { return this.chats.buyer.asking || !this.chats.buyer.draft; }
 
     msg(e) {
         return (e && e.body && e.body.message) || (e && e.message) || String(e);
