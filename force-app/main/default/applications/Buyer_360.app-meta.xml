@@ -6,9 +6,7 @@
     </brand>
     <description>Rep's Buyer 360 app: opens on the Buyer 360 tab (synthetic buyer Maya Chen).</description>
     <formFactors>Large</formFactors>
-    <isNavAutomaticallyAssigned>false</isNavAutomaticallyAssigned>
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
-    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>Buyer 360</label>
     <navType>Standard</navType>
     <tabs>Buyer_360</tabs>
