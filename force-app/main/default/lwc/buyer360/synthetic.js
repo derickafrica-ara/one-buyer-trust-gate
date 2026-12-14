@@ -39,7 +39,7 @@ export const COMMITTEE = [
 
 // Activity the live record does not carry. The live Ratings chat is added from the Trust Gate.
 export const EXTRA_ACTIVITY = [
-    { key: 'a1', division: 'MI', when: 'This Thursday', what: 'RatingsDirect discovery call with the MI account executive', tag: 'Synthetic' },
+    { key: 'a1', division: 'MI', when: 'Thursday 14:00 · approved in Slack today, 10:16 AM', what: 'Joint call: MI account executive leads RatingsDirect discovery, Energy specialist joins for Platts benchmarks', tag: 'Synthetic' },
     { key: 'a2', division: 'ENERGY', when: '9 days ago', what: 'Attended the Platts webinar "Crude outlook 2027"', tag: 'Synthetic' },
     { key: 'a3', division: 'INDICES', when: '14 days ago', what: 'Read the S&P GSCI Crude Oil factsheet', tag: 'Synthetic' },
     { key: 'a4', division: 'ENERGY', when: '5 weeks ago', what: 'Platts Oil Price Assessments: 18 of 20 seats in use', tag: 'Synthetic' }
