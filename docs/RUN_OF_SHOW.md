@@ -2,7 +2,7 @@
 
 **The spine:** four sections, in the order the panel brief asks for: the customer problem, the recommendation, the complete architecture, then focused validation and handoff. Each section opens with its own title screen. A doctor's visit runs the same way: symptoms and cost, treatment, how it works, test results and care plan.
 
-**Setup before the panel (minutes 0 to 5 are intro and screen share):** the panel-day runbook has the exact Terminal steps. In short: `caffeinate -dims` so the Mac never sleeps; the boundary running (`make boundary-restart` after a `git pull`, or `SKIP_AGENT=1 make org-up` if the Mac slept or rebooted; it also serves the console at `localhost:8000`, which opens in the guided tour); Jack running in its own window (`make run` in `jack-architecture-advisor`); then **`make panel-check`** until it says *All green*. It checks the boundary, the tunnel, the token, the org login, the Platts and Buyer 360 paths with both agents, and Jack, and prints the one fix for anything red. Never run `make demo` while the boundary is up: both use port 8000.
+**Setup before the panel (minutes 0 to 5 are intro and screen share):** the panel-day runbook has the exact Terminal steps. In short: `caffeinate -dims` so the Mac never sleeps; the boundary running (`make boundary-restart` after a `git pull`, or `SKIP_AGENT=1 make org-up` if the Mac slept or rebooted; it also serves the console at `localhost:8000`, which opens in the guided tour); Jack running in its own window (`make run` in `jack-architecture-advisor`); Blueprint Studio running in a third window (`make run` in `agentforce-360-configurator`, `localhost:8020`) with the S&P Global example already designed in its tab; then **`make panel-check`** until it says *All green*. It checks the boundary, the tunnel, the token, the org login, the Platts and Buyer 360 paths with both agents, and Jack, and prints the one fix for anything red. Never run `make demo` while the boundary is up: both use port 8000.
 
 Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; key `1` is the problem slide), Panel cut on (`P`) and full screen (`F`); walkthrough in the next tab; the **Buyer 360** app open in the live org (opened once to warm up, then *New chat* on both agent cards); the console; the GitHub repo with CI green and `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
@@ -63,6 +63,21 @@ Open with the deep-dive deck ([Technical deep dive: seven boxes](https://claude.
 | 43:00 | Recap | "Seven boxes checked. One limit, written down." | Deck key `8`, leave up for questions |
 
 Say plainly on the Trust box: the 48 leak replies are scripted; the payload check (0 of 1,654 values) is the model-independent proof. Live Data 360 matched the local model on every number: 679 profiles for exact email, 591 profiles and 17 false merges for the tuned ruleset.
+
+## The changed constraint and the close (minutes 45 to 55)
+
+Answer the change yourself first on the walkthrough diagram, then read Jack's answer (`localhost:8010`) as a second opinion. Keep the last minute for the close.
+
+**The close, 54:00 to 55:00 (about 60 seconds).** Blueprint Studio is Jack's next step: the same crew, Agentforce and Claude, but the customer drives.
+
+| Clock | On screen | Say |
+| --- | --- | --- |
+| 54:00 | Blueprint Studio tab (`localhost:8020`), S&P Global blueprint designed before the panel | "Jack answers one change for S&P. Blueprint Studio lets any customer start their own design." |
+| 54:20 | The blueprint diagram | "Nine questions, then an Agentforce agent asks Claude for a blueprint built only from a catalog of real parts." |
+| 54:35 | Click the Data 360 tile | "Every part is tagged Fact, Assumption or Synthetic. Facts carry their source." |
+| 54:50 | Back to the full blueprint | "The link is on your takeaway. Thank you." |
+
+Design the S&P example before the panel (*Try the S&P Global example*, about 30 seconds) and leave that tab open, so nothing waits on the model in the room. If the server fails, `make run-offline` in the same window draws the sketch from rules, without Claude.
 
 ## If they push
 
