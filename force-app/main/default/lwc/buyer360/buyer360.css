@@ -29,8 +29,10 @@ button { font: inherit; cursor: pointer; }
 
 .tag { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; color: #fff; white-space: nowrap; vertical-align: middle; }
 .tag-fact { background: var(--good); }
-.tag-assume { background: #b35c00; }
-.tag-synth { background: #5a5be6; }
+.tag-assume { background: none; color: var(--mute); font-weight: 600; padding: 0; }
+.tag-assume::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #c98a2b; margin-right: 4px; vertical-align: 1px; }
+/* Synthetic / simulated: a quiet blue dot (hover for the word); the footer legend explains it */
+.tag-synth { background: #3b82f6; width: 8px; height: 8px; padding: 0; border-radius: 50%; font-size: 0; color: transparent; vertical-align: 1px; overflow: hidden; }
 
 .chip { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
 .chip-good { background: var(--good); color: #fff; }
@@ -313,7 +315,7 @@ button { font: inherit; cursor: pointer; }
 @keyframes flash { 0% { box-shadow: 0 0 0 3px rgba(46, 132, 74, .55); } 100% { box-shadow: 0 0 0 3px rgba(46, 132, 74, 0); } }
 
 /* ------------------------------------------------ simulated Tableau Next dashboard (app look, no logos) */
-.tn-note { display: flex; align-items: center; gap: 10px; justify-content: space-between; background: #f3f9ff; border: 1px dashed #90c6f5; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #2b2b2b; }
+.tn-note { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mute); }
 .tnw { background: #fff; color: #181818; border: 1px solid #d8dde6; border-radius: 10px; overflow: hidden; font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
 .tn-top { display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-bottom: 1px solid #e5e5e5; font-size: 13px; color: #444; }
 .tn-grid { font-size: 18px; line-height: 1; color: #706e6b; }

@@ -27,7 +27,7 @@
         <section class="why">
             <span class="was">{discovery.problem}</span><span class="arrow" aria-hidden="true">→</span><span class="now">One warm view of every buyer</span>
             <p>“{discovery.quote}”</p>
-            <span class="who">{discovery.who} <i class="tag tag-synth">Synthetic</i></span>
+            <span class="who">{discovery.who} <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i></span>
         </section>
 
         <!-- ============================================================ THREE COLUMNS -->
@@ -57,7 +57,7 @@
                     <div class="pf-score">
                         <div class="pf-score-h"><span>Engagement score</span><b>{person.score}</b></div>
                         <div class="pf-track"><div class="pf-fill" style={scoreStyle}></div></div>
-                        <em>Highly engaged · Synthetic</em>
+                        <em>Highly engaged <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i></em>
                     </div>
                     <p class="pf-foot">Profile data: Data 360 · Informatica MDM · Snowflake</p>
                 </section>
@@ -66,7 +66,7 @@
                     <div class="card-h">
                         <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16h-6v-5h-4v5z"></path></svg></span>
                         <div class="card-t"><h2>Account</h2><p>{firm.name}</p></div>
-                        <i class="tag tag-synth">Synthetic</i>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
                     </div>
                     <dl class="facts">
                         <dt>Type</dt><dd>{firm.type}</dd>
@@ -83,7 +83,7 @@
                     <div class="card-h">
                         <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"></circle><circle cx="17" cy="10" r="2.6"></circle><path d="M2 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6zM15 20c0-2-.5-3.4-1.4-4.5 3.6-1 7.4.6 7.4 4.5z"></path></svg></span>
                         <div class="card-t"><h2>Buying group</h2><p>Maya is the {person.persona}</p></div>
-                        <i class="tag tag-synth">Synthetic</i>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
                     </div>
                     <div class="people">
                         <template for:each={committee} for:item="c">
@@ -159,7 +159,7 @@
                     <div class="card-h">
                         <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.6 6.8L12 16.9 6.4 20.5 8 13.7 3 9.3l6.4-.7z"></path></svg></span>
                         <div class="card-t"><h2>Next best action</h2><p>{nba.title}</p></div>
-                        <i class="tag tag-synth">Synthetic</i>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
                     </div>
                     <p class="nba-why">{nba.why}</p>
                     <p class="muted">{nba.whitespace}</p>
@@ -303,10 +303,7 @@
 
                     <!-- Tableau Next (SIMULATED: drawn in this component, same numbers as opener slide 8) -->
                     <template lwc:if={isTableau}>
-                        <div class="tn-note">
-                            <span><b>Simulated Tableau Next dashboard.</b> Tableau Next is not in this demo org, so this view is drawn in the component. Numbers are illustrative year-one targets, baselined per site in Phase 0.</span>
-                            <i class="tag tag-assume">Simulated · Assumption</i>
-                        </div>
+                        <p class="tn-note"><i class="tag tag-synth" title="Simulated: Tableau Next is not in this org"></i>Simulated view: Tableau Next is not in this demo org. Illustrative year-one targets, baselined per site in Phase 0.</p>
                         <div class="tnw">
                             <div class="tn-top">
                                 <span class="tn-grid" aria-hidden="true">&#8942;</span>
@@ -527,7 +524,7 @@
         <footer class="legend">
             <span><i class="tag tag-fact">Live org</i> runs in this Salesforce org now</span>
             <span><i class="tag tag-assume">Stand-in, live call</i> MDM and Snowflake are modeled services called through a Named Credential</span>
-            <span><i class="tag tag-synth">Synthetic</i> made-up scenario data</span>
+            <span><i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i> Synthetic or simulated: made-up scenario data</span>
             <span class="strong">This is the rep's view. Piper reads mapped Individual fields, not this page or the data graph.</span>
         </footer>
     </div>
