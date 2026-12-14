@@ -106,12 +106,14 @@
             <div class="col col-mid">
 
                 <!-- ---------------- Unified Profile -->
-                <section class="card">
+                <section class={idCardCls}>
                     <div class="card-h">
                         <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5v3l-9 5-9-5z"></path></svg></span>
-                        <div class="card-t"><h2>Unified Profile</h2><p>Live Data 360 profile data, fetched when this page opened</p></div>
+                        <div class="card-t"><h2>Unified Profile</h2><p>Live Data 360 profile data, queried each time you open or refresh</p></div>
                         <i class="tag tag-fact">Data 360 · live</i>
+                        <button class={idBtnCls} onclick={handleRefreshProfile} disabled={idBusy} title="Run the Data 360 identity query again"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{idBtnLabel}</span></button>
                     </div>
+                    <p class="stamp" aria-live="polite">{idStatus}</p>
                     <template lwc:if={idLoading}><p class="muted">Asking Data 360…</p></template>
                     <template lwc:if={idError}><p class="warn">Data 360: {idError}</p></template>
                     <div class="up">
@@ -298,6 +300,116 @@
                         <p class="callout">Tuning found every person (recall 100%) but merged {scorecard.tuned.falseMerges} namesake pairs. The ambiguity guard flags all {scorecard.guardFlagged} affected profiles LOW, so the agent stays generic for them.</p>
                         <p class="foot">Drawn in this component from Data 360 numbers. In production, Tableau Next on Data 360 would own this panel <i class="tag tag-assume">Assumption</i></p>
                     </template>
+
+                    <!-- Tableau Next (SIMULATED: drawn in this component, same numbers as opener slide 8) -->
+                    <template lwc:if={isTableau}>
+                        <div class="tn-note">
+                            <span><b>Simulated Tableau Next dashboard.</b> Tableau Next is not in this demo org, so this view is drawn in the component. Numbers are illustrative year-one targets, baselined per site in Phase 0.</span>
+                            <i class="tag tag-assume">Simulated · Assumption</i>
+                        </div>
+                        <div class="tnw">
+                            <div class="tn-top">
+                                <span class="tn-grid" aria-hidden="true">&#8942;</span>
+                                <span class="tn-app">Tableau Next</span>
+                                <span class="tn-tab">One Buyer Overview &#10005;</span>
+                                <span class="tn-srch"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>Search…</span>
+                                <button class={tnAgentBtnCls} onclick={handleTnAgent} title="Agentforce for Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"></path></svg>Agentforce</button>
+                                <span class="tn-av">JO</span>
+                            </div>
+                            <div class={tnBodyCls}>
+                                <div class="tn-main">
+                                    <div class="tn-hd"><b>One Buyer Overview</b><span class="on">Executive Summary</span><span>Identity Quality</span><span>Division Trend</span><span class="tn-ill">Illustrative targets</span></div>
+                                    <div class="tn-flt">
+                                        <label>Division<span class="tn-dd">All ▾</span></label>
+                                        <label>Account type<span class="tn-dd">Known enterprise ▾</span></label>
+                                        <label>Site<span class="tn-dd">All 4 sites ▾</span></label>
+                                        <label>Period<span class="tn-dd">Year one after go-live ▾</span></label>
+                                    </div>
+                                    <div class="tn-ms4">
+                                        <template for:each={tn.kpis} for:item="k">
+                                            <div key={k.key} class="tn-m">
+                                                <div class="tn-mt">{k.title}</div>
+                                                <div class="tn-ms">{k.sub}</div>
+                                                <div class="tn-mv">{k.value}</div>
+                                                <div class="tn-mc">{k.change}</div>
+                                                <svg class="tn-sp" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                                                    <path d={k.spark.area} class="tn-spa"></path>
+                                                    <path d={k.spark.line} class="tn-spl"></path>
+                                                </svg>
+                                                <div class="tn-mi">{k.note}</div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="tn-ch3">
+                                        <div class="tn-c">
+                                            <div class="tn-ct">Chats with cross-division context by division</div>
+                                            <div class="tn-cs">Q4, share of chats from known accounts</div>
+                                            <template for:each={tnDivisions} for:item="d">
+                                                <div key={d.key} class="tn-hb"><span>{d.name}</span><div class="t"><div class="f" style={d.style}></div></div><b>{d.label}</b></div>
+                                            </template>
+                                        </div>
+                                        <div class="tn-c">
+                                            <div class="tn-ct">Duplicate outreach index by quarter</div>
+                                            <div class="tn-cs">Baseline quarter = 100</div>
+                                            <div class="tn-cols">
+                                                <template for:each={tnQuarters} for:item="q">
+                                                    <div key={q.key} class="tn-col"><b>{q.value}</b><div class={q.cls} style={q.style}></div><span>{q.label}</span></div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div class="tn-c">
+                                            <div class="tn-ct">Piper greetings by match outcome</div>
+                                            <div class="tn-cs">Chats from known accounts, Q4</div>
+                                            <div class="tn-dn">
+                                                <svg viewBox="0 0 42 42" aria-hidden="true">
+                                                    <template for:each={tnOutcomes} for:item="o">
+                                                        <circle key={o.key} r="15.9" cx="21" cy="21" fill="none" stroke={o.color} stroke-width="6" stroke-dasharray={o.dash} stroke-dashoffset={o.offset} transform="rotate(-90 21 21)"></circle>
+                                                    </template>
+                                                </svg>
+                                                <ul>
+                                                    <template for:each={tnOutcomes} for:item="o">
+                                                        <li key={o.key}><i style={o.swatch}></i><span>{o.label}</span><b>{o.pctLabel}</b></li>
+                                                    </template>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tn-s5">
+                                        <template for:each={tn.strip} for:item="m">
+                                            <div key={m.key} class="tn-s"><div class="tn-st">{m.title}</div><div class="tn-sv">{m.value}</div><div class="tn-ss">{m.sub}</div></div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template lwc:if={tnAgentOpen}>
+                                    <aside class="tn-ag">
+                                        <div class="tn-agh"><b>Agentforce for Analytics ▾</b><button class="tn-x" onclick={handleTnAgent} title="Close">&#10005;</button></div>
+                                        <div class="tn-agb">
+                                            <div class="tn-q"><span class="tn-qa">JO</span><div>{tn.question}</div></div>
+                                            <div class="tn-a">
+                                                <span class="tn-aa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"></path></svg></span>
+                                                <div>
+                                                    <p>Share of Piper chats grounded in another division's context, Q4:</p>
+                                                    <div class="tn-ab">
+                                                        <template for:each={tnDivisions} for:item="d">
+                                                            <div key={d.key} class="tn-abr"><span>{d.name}</span><div><i style={d.style}></i></div><b>{d.label}</b></div>
+                                                        </template>
+                                                    </div>
+                                                    <p class="tn-k"><b>Key insight:</b> {tn.insight}</p>
+                                                    <div class="tn-sug">
+                                                        <template for:each={tn.suggestions} for:item="g">
+                                                            <span key={g}>{g}</span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="tn-cmp">Describe your task or ask a question…<i>➤</i></div>
+                                    </aside>
+                                </template>
+                            </div>
+                        </div>
+                        <p class="foot">The CRO's year-one view. In production this is a Tableau Next dashboard on the same Data 360 semantic model, with Agentforce for Analytics beside it <i class="tag tag-assume">Assumption</i></p>
+                    </template>
                 </section>
             </div>
 
@@ -338,12 +450,14 @@
                 </section>
 
                 <!-- ---------------- Trust Gate -->
-                <section class="card">
+                <section class={tgCardCls}>
                     <div class="card-h">
                         <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"></path></svg></span>
                         <div class="card-t"><h2>Trust Gate</h2><p>What the AI agents may and may not see</p></div>
                         <i class="tag tag-fact">Live</i>
+                        <button class={tgBtnCls} onclick={handleRefreshGate} disabled={tgBusy} title="Run the Trust Gate again on the live profile"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{tgBtnLabel}</span></button>
                     </div>
+                    <p class="stamp" aria-live="polite">{tgStatus}</p>
                     <template lwc:if={tgLoading}><p class="muted">Running the gate…</p></template>
                     <template lwc:if={tgError}><p class="warn">Trust Gate: {tgError}</p></template>
                     <template lwc:if={leakChip}>

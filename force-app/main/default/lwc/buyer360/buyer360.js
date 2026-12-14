@@ -5,7 +5,7 @@ import boundaryHops from '@salesforce/apex/OneBuyerViewController.boundaryHops';
 import askAgent from '@salesforce/apex/OneBuyerViewController.askAgent';
 import scanReply from '@salesforce/apex/OneBuyerViewController.scanReply';
 import PORTRAIT from '@salesforce/resourceUrl/Buyer360Maya';
-import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY, JOURNEY_COLS, JOURNEY_LANES, JOURNEYS, JOURNEY_LINKS } from './synthetic';
+import { PERSON, FIRM, COMMITTEE, EXTRA_ACTIVITY, SCORECARD, DIVISIONS, NEXT_BEST_ACTION, DISCOVERY, JOURNEY_COLS, JOURNEY_LANES, JOURNEYS, JOURNEY_LINKS, TABLEAU } from './synthetic';
 
 // Buyer-facing test: the Platts SDR agent, asked as Maya.
 const BUYER_PRESETS = [
@@ -52,7 +52,13 @@ export default class Buyer360 extends LightningElement {
     };
     idLoading = true;
     tgLoading = true;
-    tab = 'journey';          // journey | activity | relationship | quality
+    idRefreshing = false;     // Refresh on the Unified Profile card: re-runs the Data 360 query
+    tgRefreshing = false;     // Refresh on the Trust Gate card: re-runs the gate + MDM/Snowflake hops
+    idAt = null; idRuns = 0;  // when Data 360 last answered, and how many times this page asked
+    tgAt = null; tgRuns = 0;
+    idFlash = false; tgFlash = false;
+    tab = 'journey';          // journey | activity | relationship | quality | tableau
+    tnAgentOpen = false;      // simulated Agentforce for Analytics panel on the Tableau Next tab
     journeyMode = 'maya';     // maya | group
     journeyView = 'after';    // before | after
 
@@ -71,20 +77,80 @@ export default class Buyer360 extends LightningElement {
     async load() {
         this.idLoading = true;
         this.tgLoading = true;
+        await this.fetchIdentity();
+        this.idLoading = false;
+        await this.fetchGate();
+        this.tgLoading = false;
+    }
+
+    /** One live Data 360 SQL round trip (identity resolution, TGTN ruleset). Nothing is cached. */
+    async fetchIdentity() {
         try {
             this.id = await identity({ recordId: this.recordId, email: this.contactEmail });
         } catch (e) {
             this.id = { ok: false, error: this.msg(e) };
         }
-        this.idLoading = false;
+        this.idAt = new Date();
+        this.idRuns += 1;
+    }
+
+    /** One live Trust Gate decision plus the MDM and Snowflake hops through the boundary. */
+    async fetchGate() {
         const [g, h] = await Promise.allSettled([
             gate({ email: this.email, site: this.site }),
             boundaryHops({ email: this.email, site: this.site })
         ]);
         this.tg = g.status === 'fulfilled' ? g.value : { ok: false, error: this.msg(g.reason) };
         this.hops = h.status === 'fulfilled' ? h.value : [];
-        this.tgLoading = false;
+        this.tgAt = new Date();
+        this.tgRuns += 1;
     }
+
+    async handleRefreshProfile() {
+        if (this.idRefreshing || this.idLoading) { return; }
+        this.idRefreshing = true;
+        await this.fetchIdentity();
+        this.idRefreshing = false;
+        this.flash('idFlash');
+    }
+
+    async handleRefreshGate() {
+        if (this.tgRefreshing || this.tgLoading) { return; }
+        this.tgRefreshing = true;
+        await this.fetchGate();
+        this.tgRefreshing = false;
+        this.flash('tgFlash');
+    }
+
+    flash(prop) {
+        this[prop] = true;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => { this[prop] = false; }, 1200);
+    }
+
+    stamp(at) {
+        return at ? at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '';
+    }
+    get idStatus() {
+        if (this.idRefreshing || this.idLoading) { return 'Querying Data 360 now…'; }
+        if (!this.idAt) { return ''; }
+        const ms = this.id && this.id.queryMs != null ? ' · ' + this.id.queryMs + ' ms' : '';
+        return 'Live Data 360 query at ' + this.stamp(this.idAt) + ms + ' · query ' + this.idRuns;
+    }
+    get tgStatus() {
+        if (this.tgRefreshing || this.tgLoading) { return 'Running the gate now…'; }
+        if (!this.tgAt) { return ''; }
+        const ms = this.tg && this.tg.gateMs != null ? ' · ' + this.tg.gateMs + ' ms' : '';
+        return 'Gate decided at ' + this.stamp(this.tgAt) + ms + ' · run ' + this.tgRuns;
+    }
+    get idBtnLabel() { return this.idRefreshing ? 'Refreshing…' : 'Refresh'; }
+    get tgBtnLabel() { return this.tgRefreshing ? 'Refreshing…' : 'Refresh'; }
+    get idBtnCls() { return 'refresh' + (this.idRefreshing ? ' refresh-on' : ''); }
+    get tgBtnCls() { return 'refresh' + (this.tgRefreshing ? ' refresh-on' : ''); }
+    get idBusy() { return this.idRefreshing || this.idLoading; }
+    get tgBusy() { return this.tgRefreshing || this.tgLoading; }
+    get idCardCls() { return 'card' + (this.idFlash ? ' card-flash' : ''); }
+    get tgCardCls() { return 'card' + (this.tgFlash ? ' card-flash' : ''); }
 
     // ------------------------------------------------------------------ hero
     get siteName() { return DIV_NAME[this.site] || this.site; }
@@ -132,13 +198,36 @@ export default class Buyer360 extends LightningElement {
     // ------------------------------------------------------------------ tabs
     handleTab(e) { this.tab = e.currentTarget.dataset.v; }
     get tabs() {
-        return [['journey', 'Journey'], ['activity', 'Activity'], ['relationship', 'Relationship'], ['quality', 'Match quality']]
+        return [['journey', 'Journey'], ['activity', 'Activity'], ['relationship', 'Relationship'], ['quality', 'Match quality'], ['tableau', 'Tableau Next']]
             .map(([v, label]) => ({ v, label, cls: 'tab' + (this.tab === v ? ' tab-on' : ''), selected: this.tab === v ? 'true' : 'false' }));
     }
     get isJourney() { return this.tab === 'journey'; }
     get isActivity() { return this.tab === 'activity'; }
     get isRelationship() { return this.tab === 'relationship'; }
     get isQuality() { return this.tab === 'quality'; }
+    get isTableau() { return this.tab === 'tableau'; }
+
+    // ------------------------------------------------------------------ simulated Tableau Next dashboard
+    get tn() { return TABLEAU; }
+    get tnDivisions() { return TABLEAU.byDivision.map((d) => ({ ...d, style: '--w:' + d.pct + '%', label: d.pct + '%' })); }
+    get tnQuarters() {
+        const last = TABLEAU.quarters.length - 1;
+        return TABLEAU.quarters.map((q, i) => ({ ...q, style: '--h:' + q.value + '%', cls: 'tn-bk' + (i === last ? ' tn-bk-now' : '') }));
+    }
+    get tnOutcomes() {
+        const C = 2 * Math.PI * 15.9;
+        let off = 0;
+        return TABLEAU.outcomes.map((o) => {
+            const len = (o.pct / 100) * C;
+            const seg = { ...o, pctLabel: o.pct + '%', swatch: 'background:' + o.color,
+                dash: len.toFixed(2) + ' ' + C.toFixed(2), offset: (-off).toFixed(2) };
+            off += len;
+            return seg;
+        });
+    }
+    get tnBodyCls() { return 'tn-body' + (this.tnAgentOpen ? ' tn-body-ag' : ''); }
+    get tnAgentBtnCls() { return 'tn-agbtn' + (this.tnAgentOpen ? ' tn-agbtn-on' : ''); }
+    handleTnAgent() { this.tnAgentOpen = !this.tnAgentOpen; }
 
     // ------------------------------------------------------------------ Unified Profile card
     get profileFacts() {

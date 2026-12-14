@@ -116,3 +116,55 @@ export const JOURNEY_LINKS = [
     { key: 'l1', from: 'm4', to: 'm5', label: 'Routed to MI: it sells RatingsDirect' },
     { key: 'l2', from: 'm5', to: 'm6', label: 'Same person: name + MDM parent' }
 ];
+
+// SIMULATED Tableau Next dashboard (the Tableau Next tab). Same numbers as opener slide 8: illustrative
+// year-one targets, baselined per site in Phase 0 (Assumption). Tableau Next is not in this org.
+const spark = (pts) => {
+    const step = 100 / (pts.length - 1);
+    const line = pts.map((y, i) => (i ? 'L' : 'M') + (i * step).toFixed(1) + ' ' + y).join(' ');
+    return { line, area: line + ' L100 40 L0 40Z' };
+};
+export const TABLEAU = {
+    kpis: [
+        { key: 'k1', title: 'Duplicate outreach', sub: 'Year one vs. baseline', value: '−50%',
+          change: '▼ 50 pts vs. baseline · lower is better', note: 'Fell in every quarter since go-live.',
+          spark: spark([6, 8, 7, 9, 9, 10, 12, 11, 13, 13, 14, 15, 15, 14, 17, 18, 17, 17, 19, 20, 19, 23, 21, 23]) },
+        { key: 'k2', title: 'Chats with cross-division context', sub: 'Known enterprise accounts', value: '63%',
+          change: '▲ 63 pts vs. 0% at baseline', note: 'Ratings leads at 71%.',
+          spark: spark([40, 39, 37, 35, 36, 34, 33, 32, 31, 31, 30, 29, 27, 27, 26, 24, 24, 23, 21, 20, 21, 19, 18, 16]) },
+        { key: 'k3', title: 'Repeat qualification questions', sub: 'Per eligible conversation', value: '−40%',
+          change: '▼ 40% vs. baseline · lower is better', note: 'Levelled off after Q3.',
+          spark: spark([5, 7, 6, 9, 8, 8, 10, 10, 12, 11, 11, 12, 12, 14, 13, 14, 15, 16, 15, 16, 18, 18, 20, 19]) },
+        { key: 'k4', title: 'Wrong-buyer disclosures', sub: 'All sites, year one', value: '0',
+          change: '✓ target is zero', note: '0 Ratings firewall exceptions.',
+          spark: spark([39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39]) }
+    ],
+    byDivision: [
+        { key: 'd1', name: 'Ratings', pct: 71 },
+        { key: 'd2', name: 'Energy', pct: 66 },
+        { key: 'd3', name: 'Market Intelligence', pct: 61 },
+        { key: 'd4', name: 'Dow Jones Indices', pct: 52 }
+    ],
+    quarters: [
+        { key: 'q0', label: 'Base', value: 100 },
+        { key: 'q1', label: 'Q1', value: 86 },
+        { key: 'q2', label: 'Q2', value: 68 },
+        { key: 'q3', label: 'Q3', value: 57 },
+        { key: 'q4', label: 'Q4', value: 50 }
+    ],
+    outcomes: [
+        { key: 'o1', label: 'Personalized (high-confidence match)', pct: 63, color: '#0b5cab' },
+        { key: 'o2', label: 'Generic greeting (stale or ambiguous)', pct: 30, color: '#1b96ff' },
+        { key: 'o3', label: 'Held for a human (Ratings topics)', pct: 7, color: '#90d0fe' }
+    ],
+    strip: [
+        { key: 's1', title: 'Warm pipeline recovered', value: '$0.6M–3M', sub: 'per year, from cold starts' },
+        { key: 's2', title: 'Identity match precision', value: '≥98%', sub: 'go-live gate' },
+        { key: 's3', title: 'Time to recognize a buyer', value: '<2 s', sub: 'in live chat' },
+        { key: 's4', title: 'Profile freshness across sites', value: '≤3 h', sub: 'go-live gate' },
+        { key: 's5', title: 'Joint calls, not cold outreach', value: '1 in 3', sub: 'cross-division signals' }
+    ],
+    question: 'Which divisions get the most from the shared buyer view?',
+    insight: 'Ratings gains most, at 71%. Duplicate outreach is down 50% and wrong-buyer disclosures stay at 0, so about $0.6M to $3M a year of cold pipeline now starts warm.',
+    suggestions: ['Show Ratings only', 'Compare to baseline', 'Explain the drop']
+};
