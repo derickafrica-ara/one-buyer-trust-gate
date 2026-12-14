@@ -59,6 +59,7 @@ If a check fails:
 * `sales agent ok=false`: run `make org-sales-agent` (the agent is not published or not active yet). If the CLI can't activate it, open Setup > Agentforce Agents > Buyer 360 Sales Agent and click Activate.
 * `agent ok=false`: note the error. The rest of the page still works. In the panel, use Agentforce Builder Preview for the agent beat (it was proven there on 2026-12-12).
 * `gate ... context unavailable (fail closed)`: the tunnel moved (the Mac slept). Run `SKIP_AGENT=1 make org-up` as before.
+* `boundary returned 503 ... ERR_DNS_FAIL`: Cloudflare dropped the quick tunnel during a long sleep, but `cloudflared` kept running, so `make boundary-diag` shows `cloudflared running: yes` with tunnel `000`, and `.trustgate/tunnel.log` repeats `Unauthorized: Tunnel not found`. Run `SKIP_AGENT=1 make org-up`: it now checks the old tunnel answers before reusing it, and starts a new one (and updates the Named Credential URL) if not. Seen 2026-12-13.
 
 ## The 3-minute beat (section 4)
 
