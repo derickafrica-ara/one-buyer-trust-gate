@@ -113,9 +113,16 @@ fi
 # ---------------------------------------------------------------------------
 step 4/10 "Public HTTPS tunnel"
 TUNNEL_URL=""
-if alive "$STATE/tunnel.pid" && [ -s "$STATE/tunnel.url" ]; then
+# A quick tunnel can outlive its hostname: after a long sleep Cloudflare drops it, but cloudflared
+# keeps running and retrying ("Unauthorized: Tunnel not found"). Reuse it only if it still answers.
+if alive "$STATE/tunnel.pid" && [ -s "$STATE/tunnel.url" ] \
+   && curl -s -o /dev/null --max-time 8 "$(cat "$STATE/tunnel.url")/healthz"; then
   TUNNEL_URL="$(cat "$STATE/tunnel.url")"; ok "already running: $TUNNEL_URL"
 else
+  if alive "$STATE/tunnel.pid"; then
+    warn "old tunnel $(cat "$STATE/tunnel.url" 2>/dev/null) no longer answers; starting a new one"
+    kill "$(cat "$STATE/tunnel.pid")" 2>/dev/null || true; rm -f "$STATE/tunnel.pid" "$STATE/tunnel.url"
+  fi
   nohup cloudflared tunnel --no-autoupdate --url "http://localhost:$PORT" > "$STATE/tunnel.log" 2>&1 &
   echo $! > "$STATE/tunnel.pid"
   for _ in $(seq 1 60); do

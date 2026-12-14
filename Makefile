@@ -84,7 +84,7 @@ boundary-diag:    ## why the org can't reach the boundary: local health, tunnel 
 	@echo "tunnel: $$(cat .trustgate/tunnel.url 2>/dev/null || echo none) -> $$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$$(cat .trustgate/tunnel.url 2>/dev/null)/healthz") (want 200)"
 	@echo "cloudflared running: $$(pgrep -q cloudflared && echo yes || echo NO)"
 	@sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360 gate|B360 hops" || true
-	@echo "If tunnel is not 200 or cloudflared is NO: SKIP_AGENT=1 make org-up (new tunnel + Named Credential URL)"
+	@echo "If tunnel is not 200 (even with cloudflared yes): SKIP_AGENT=1 make org-up (replaces a dead tunnel, updates the Named Credential URL)"
 
 panel-check:      ## panel-day go/no-go: boundary, tunnel, token, org login, live org checks, Jack (QUICK=1 skips the org)
 	@ORG=$(ORG) bash scripts/panel_check.sh

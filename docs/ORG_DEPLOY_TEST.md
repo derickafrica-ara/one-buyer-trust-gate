@@ -87,7 +87,7 @@ make org-up
 
 It is safe to rerun: a running boundary, tunnel and key are reused. Settings: `ORG=myalias`, `PORT=8001`, `TOKEN_DAYS=7`, `AGENT_USER=<username>`, `SKIP_AGENT=1`, `SKIP_TESTS=1`. Logs are in `.trustgate/`. `make org-down` stops the boundary and tunnel; the key stays, so the token keeps working after the next `make org-up`.
 
-The quick tunnel gets a new URL every time it restarts (for example after the Mac sleeps). Rerun `make org-up`; it redeploys the Named Credential with the new URL.
+The quick tunnel gets a new URL every time it restarts (for example after the Mac sleeps). Rerun `make org-up`; it redeploys the Named Credential with the new URL. After a long sleep Cloudflare can drop the tunnel while `cloudflared` keeps running; `make org-up` now notices the old URL no longer answers and replaces it. On the morning of a demo, open the lid, then run `make boundary-diag` and expect local and tunnel 200.
 
 Still by hand: the data graph (step 5), because Data 360 provisioning has no API worth scripting for a 7-day org, and activating the agent in Agentforce Builder.
 
