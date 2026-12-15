@@ -4,7 +4,7 @@
 
 **Setup before the panel (minutes 0 to 5 are intro and screen share):** the panel-day runbook has the exact Terminal steps. In short: `caffeinate -dims` so the Mac never sleeps; the boundary running (`make boundary-restart` after a `git pull`, or `SKIP_AGENT=1 make org-up` if the Mac slept or rebooted; it also serves the console at `localhost:8000`, which opens in the guided tour); Jack running in its own window (`make run` in `jack-architecture-advisor`); Blueprint Studio running in a third window (`make run` in `agentforce-360-configurator`, `localhost:8020`) with the S&P Global example already designed in its tab; then **`make panel-check`** until it says *All green*. It checks the boundary, the tunnel, the token, the org login, the Platts and Buyer 360 paths with both agents, and Jack, and prints the one fix for anything red. Never run `make demo` while the boundary is up: both use port 8000.
 
-Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; key `1` is the problem slide), Panel cut on (`P`) and full screen (`F`); walkthrough in the next tab; the **Buyer 360** app open in the live org (opened once to warm up, then *New chat* on both agent cards); the console; the GitHub repo with CI green and `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
+Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; key `1` is the problem slide), Panel cut on (`P`) and full screen (`F`); walkthrough in the next tab; the **Buyer 360** app open in the live org (opened once to warm up, then *New chat* on both agent cards), with its **Command Center** tab opened once and left on the *Workstreams* view; the console; the GitHub repo with CI green and `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
 **New 20-minute clock (Derick, 2026-12-14, after the dry run: less content, live demo earlier).** One light-theme deck, [S&P + Salesforce: 20-minute demo](https://claude.ai/artifact/1EPQbbPmoH1mhbMmM4jF3j), ten slides. The opener and the walkthrough stay as backup and deep-dive material.
 
@@ -13,10 +13,11 @@ Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; 
 | 0:00 to 4:00 | Welcome, **the customer problem**, **the recommendation** | Deck slides 1 to 6: title, thank you, agenda, problem, Maya's week, recommendation | "S&P is paying to re-introduce itself to customers it already has." Segue: "Let's see a demo of what Buyer 360 can look like with Agentforce 360 powering it." |
 | 4:00 to 9:00 | **See it live: Buyer 360** | Deck slide 7, then the **Buyer 360** tab in the live org | Start on the *Four front doors* strip: *Before: 4 separate Pipers*, then *With Buyer 360*. "Four Pipers, four strangers. Now every Piper greets the same Maya, and the gate decides what each may say." |
 | 9:00 to 14:00 | **See it live: Data 360 and Agentforce** | Deck slide 8, then Data 360 identity resolution (Trust Gate Tuned), the data graph, Agentforce Builder and Preview | "This is what powers the page. We go deep on all of it in the technical deep dive, in the next 20 minutes." |
-| 14:00 to 16:00 | **The complete architecture** | Deck slide 9: Buyer 360 in the middle, every system lights up into Data 360 and Agentforce 360 | "Many rivers, one reservoir, one tap with a filter on it." |
-| 16:00 to 19:00 | **Governance and focused validation** (the close) | Deck slide 10: guardrails, what we validated, Phase 0 still open | "Governed by design, validated where it counts. Prove it in 4 weeks, build it in 12." |
+| 14:00 to 15:45 | **The complete architecture** | Deck slide 9: Buyer 360 in the middle, every system lights up into Data 360 and Agentforce 360 | "Many rivers, one reservoir, one tap with a filter on it." |
+| 15:45 to 16:30 | **Art of the possible: Command Center** | The **Command Center** tab in the live org (simulation, all Synthetic): the brief, one Ask, the Trust Gate refusal | "The same platform that remembers the buyer can remember for the seller." |
+| 16:30 to 19:00 | **Governance and focused validation** (the close) | Deck slide 10: guardrails, what we validated, Phase 0 still open | "Governed by design, validated where it counts. Prove it in 4 weeks, build it in 12." |
 
-Screen switches: deck, then Salesforce (Buyer 360, then Setup), then the deck. The console, README limits and `HANDOFF.md` move to the deep dive.
+Screen switches: deck, then Salesforce (Buyer 360, then Setup), then the deck, one click to the Command Center tab, then back to the deck for the close. The console, README limits and `HANDOFF.md` move to the deep dive.
 
 ## Live in Salesforce (3:00): Buyer 360
 
@@ -33,6 +34,19 @@ The story: in discovery, S&P sales leaders asked, "Before my rep picks up the ph
 | 2:45 | Footer | "Same identity, same policy, two read paths: Piper reads mapped Individual fields; Agentforce reads the gated payload." |
 
 If an agent call fails or hangs past 15 seconds, say "the agent also runs in Builder Preview" and switch to the Preview tab, or go straight to the console. Every other card on the page still works without the agent.
+
+## Art of the possible (0:45): Command Center
+
+Say first that this one is a simulation: every name and number on it is Synthetic, and nothing on the page calls an API. Buyer 360 was one buyer. This is one seller's whole day. A normal command center is a dashboard. This adds the co-pilot who has ridden with the rep all year.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | The whole page, then the *Three things that matter today* card | "Buyer 360 was one buyer. This is one seller's day. Calendar, Slack, inbox and pipeline are all here, but look at the middle. This is a simulation of where the same platform can go." |
+| 0:10 | Item 1 is already open: the *How I know* trail | "It tells Jordan to bring procurement in today, and it shows why: both deals Jordan lost this quarter had procurement arrive late. It remembered the lost deals so the rep doesn't have to." |
+| 0:25 | Click the chip *What does Energy charge Northbridge?* | "And it has manners. Same Trust Gate as Piper: another division's pricing is held back, even from the rep's own brain." |
+| 0:38 | Back to the deck, slide 10 | "The same platform that remembers the buyer can remember for the seller. Now, how we keep all of it governed." |
+
+One click only. If the clock is tight, skip the Ask and go from the trail straight to the deck. Do not open the other views here (*People*, *About you*, *Attention*, *Memory map*): they are for the deep dive or questions. If asked what is real: Data 360 indexing unstructured content for Agentforce retrievers is a Fact; Slack, email and calendar feeding a private memory for each rep is an Assumption to verify; the footer of the page says so.
 
 ## The console (section 4 uses step 4 only; the full tour is for the deep dive)
 
