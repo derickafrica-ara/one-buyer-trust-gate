@@ -1,143 +1,129 @@
 <template>
     <div class="cc">
 
-        <!-- ============================================================ HEADER -->
-        <header class="rh">
-            <div class="rh-top">
+        <!-- ============================================================ HERO: who, when, five numbers -->
+        <header class="hero">
+            <div class="hero-id">
                 <span class="avatar avatar-lg" aria-hidden="true">{rep.initials}</span>
                 <div class="rh-id">
-                    <p class="rh-type">Command Center · your day, your deals, your memory</p>
                     <h1>{greeting}</h1>
+                    <p class="rh-type">{roleLine}</p>
                 </div>
-                <div class="rh-chips">
-                    <span class="chip chip-dark">{today}</span>
-                    <span class="chip chip-brain"><i class="pulse" aria-hidden="true"></i>Second brain on · {rep.brain.fresh}</span>
-                </div>
+                <span class="chip chip-brain"><i class="pulse" aria-hidden="true"></i>Second brain on · {rep.brain.fresh}</span>
             </div>
-            <dl class="rh-fields">
-                <template for:each={fields} for:item="f">
-                    <div key={f.key} class="rh-f"><dt>{f.label}</dt><dd>{f.value}</dd></div>
+            <div class="stats">
+                <template for:each={kpis} for:item="k">
+                    <div key={k.key} class={k.cls}><b>{k.value}</b><span>{k.label}</span><em>{k.note}</em></div>
                 </template>
-            </dl>
+            </div>
         </header>
 
-        <!-- ============================================================ KPIs -->
-        <div class="kpis">
-            <template for:each={kpis} for:item="k">
-                <div key={k.key} class={k.cls}><b>{k.value}</b><span>{k.label}</span><em>{k.note}</em></div>
-            </template>
-        </div>
-
+        <!-- ============================================================ TOP BAND: brief + forecast -->
         <div class="top">
-            <section class="card brain">
-                    <div class="card-h">
-                        <span class="ico ico-brain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"></path></svg></span>
-                        <div class="card-t">
-                            <p class="eyebrow">Today's brief · {today}</p>
-                            <h2>Three things that <span class="grad">matter today</span></h2>
-                            <p>Written from what your second brain remembers. Open one to see how it knows.</p>
-                        </div>
+            <section class="card">
+                <div class="card-h">
+                    <div class="card-t">
+                        <h2 class="h-lg">Three things that <span class="grad">matter today</span></h2>
+                        <p>Written from what your second brain remembers.</p>
                     </div>
-                    <ol class="brief">
-                        <template for:each={brief} for:item="b">
-                            <li key={b.key} class={b.cls}>
-                                <div class="bi-row" data-k={b.key} onclick={handleBrief}>
-                                    <span class="bi-n">{b.n}</span>
-                                    <div class="bi-main">
-                                        <p class="bi-title">{b.title}</p>
-                                        <p class="bi-why">{b.why}</p>
-                                        <p class="bi-meta">
-                                            <template for:each={b.srcs} for:item="s">
-                                                <span key={s.code} class={s.cls} title={s.label}><i>{s.glyph}</i>{s.label}</span>
-                                            </template>
-                                            <span class="bi-toggle">{b.toggle} · {b.count}</span>
-                                        </p>
-                                    </div>
-                                    <button class="btn" data-k={b.key} onclick={handleAct} disabled={b.done}>{b.btn}</button>
+                </div>
+                <ol class="brief">
+                    <template for:each={brief} for:item="b">
+                        <li key={b.key} class={b.cls}>
+                            <div class="bi-row" data-k={b.key} onclick={handleBrief}>
+                                <span class="bi-n">{b.n}</span>
+                                <div class="bi-main">
+                                    <p class="bi-title">{b.title}</p>
+                                    <p class="bi-why">{b.why}</p>
+                                    <p class="bi-meta">{b.from}<span class="bi-toggle">{b.toggle}</span></p>
                                 </div>
-                                <template lwc:if={b.showDraft}>
-                                    <p class="drafted"><i class="spark" aria-hidden="true"></i>{b.drafted}</p>
-                                </template>
-                                <template lwc:if={b.open}>
-                                    <ol class="trail">
-                                        <template for:each={b.trail} for:item="t">
-                                            <li key={t.key}>
-                                                <span class={t.s.cls}><i>{t.s.glyph}</i>{t.s.label}</span>
-                                                <span class="trail-when">{t.when}</span>
-                                                <span class="trail-text">{t.text}</span>
-                                            </li>
-                                        </template>
-                                    </ol>
-                                </template>
-                            </li>
-                        </template>
-                    </ol>
-                </section>
-
-                <section class="card fc">
-                    <div class="card-h">
-                        <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"></path></svg></span>
-                        <div class="card-t"><h2>Build your forecast</h2><p>Your call for the quarter. Your second brain has already made two changes.</p></div>
-                        <i class={fcVerdict.cls}>{fcVerdict.text}</i>
-                    </div>
-                    <div class="fctiles">
-                        <template for:each={fcTiles} for:item="t">
-                            <div key={t.key} class={t.cls}><span>{t.label}</span><b>{t.value}</b><em>{t.note}</em></div>
-                        </template>
-                    </div>
-                    <div class="fcgrid">
-                        <div class="fcstep">
-                            <p class="fcstep-h"><b>Step 1</b>Remove deals from commit</p>
-                            <ul class="fclist">
-                                <template for:each={fcCommit} for:item="d">
-                                    <li key={d.key} class={d.cls}>
-                                        <p class="fcr-row"><span class="fcr-n">{d.n}</span><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcRemove}>{d.btn}</button></p>
-                                        <template lwc:if={d.hasHint}><p class="recall"><i class="spark" aria-hidden="true"></i>{d.hint}</p></template>
-                                    </li>
-                                </template>
-                            </ul>
-                        </div>
-                        <div class="fcstep">
-                            <p class="fcstep-h"><b>Step 2</b>Add deals
-                                <span class="fcfrom">
-                                    <template for:each={fcFromBtns} for:item="b"><button key={b.v} class={b.cls} data-v={b.v} onclick={handleFcFrom}>{b.label}</button></template>
-                                </span>
-                            </p>
-                            <ul class="fclist">
-                                <template for:each={fcCandidates} for:item="d">
-                                    <li key={d.key} class={d.cls}>
-                                        <p class="fcr-row"><span class="fcr-n">{d.n}</span><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcAdd}>{d.btn}</button></p>
-                                        <p class={d.hcls}><i class="spark" aria-hidden="true"></i>{d.hint}</p>
-                                    </li>
-                                </template>
-                            </ul>
-                        </div>
-                        <div class="fcstep">
-                            <p class="fcstep-h"><b>Step 3</b>All remaining opportunities<span class="fc-right">{fcRemaining} still open</span></p>
-                            <div class="funnel">
-                                <template for:each={fcFunnel} for:item="s">
-                                    <div key={s.key} class="fcol"><span>{s.key}</span><div class={s.cls} style={s.style}>{s.amt}</div></div>
-                                </template>
+                                <button class="btn" data-k={b.key} onclick={handleAct} disabled={b.done}>{b.btn}</button>
                             </div>
-                        </div>
-                        <div class="fcstep">
-                            <p class="fcstep-h"><b>Step 4</b>Estimate, create and close<span class="fc-right">Your call: {fcCallLabel}</span></p>
-                            <svg class="fcchart" viewBox={fcChart.view} role="img" aria-label="Closed won by week this quarter, and the projection to your call against quota">
-                                <path class="fca" d={fcChart.actual}></path>
-                                <path class="fcp" d={fcChart.proj}></path>
-                                <path class="fcal" d={fcChart.actualLine}></path>
-                                <path class="fcpl" d={fcChart.projLine}></path>
-                                <line class="fcq" x1="0" x2={fcChart.endX} y1={fcChart.quotaY} y2={fcChart.quotaY}></line>
-                                <line class="fcnow" x1={fcChart.nowX} x2={fcChart.nowX} y1="0" y2={fcChart.h}></line>
-                                <text class="fctx" x="4" y={fcChart.quotaY} dy="-4">Quota $5.0M</text>
-                                <text class="fctx" x="0" y={fcChart.labelY}>Week 1</text>
-                                <text class="fctx" x={fcChart.nowX} y="9" dx="-4" text-anchor="end">Now</text>
-                                <text class="fctx" x={fcChart.endX} y={fcChart.labelY} text-anchor="end">Quarter end</text>
-                            </svg>
+                            <template lwc:if={b.showDraft}>
+                                <p class="drafted"><i class="spark" aria-hidden="true"></i>{b.drafted}</p>
+                            </template>
+                            <template lwc:if={b.open}>
+                                <ol class="trail">
+                                    <template for:each={b.trail} for:item="t">
+                                        <li key={t.key}>
+                                            <span class="trail-src">{t.s.label}</span>
+                                            <span class="trail-when">{t.when}</span>
+                                            <span class="trail-text">{t.text}</span>
+                                        </li>
+                                    </template>
+                                </ol>
+                            </template>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+
+            <section class="card fc">
+                <div class="card-h">
+                    <div class="card-t"><h2 class="h-lg">Build your forecast</h2><p>Your call for the quarter. Your second brain has already made two changes.</p></div>
+                </div>
+                <div class="fctiles">
+                    <template for:each={fcTiles} for:item="t">
+                        <div key={t.key} class={t.cls}><span>{t.label}</span><b>{t.value}</b></div>
+                    </template>
+                </div>
+                <div class="fcbar">
+                    <div class="fcbar-t"><i class={fcBar.cls} style={fcBar.style}></i><u aria-hidden="true"></u></div>
+                    <p><span>{fcBar.note}</span><i class={fcVerdict.cls}>{fcVerdict.text}</i></p>
+                </div>
+                <div class="fcgrid">
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 1</b>Remove deals from commit</p>
+                        <ul class="fclist">
+                            <template for:each={fcCommit} for:item="d">
+                                <li key={d.key} class={d.cls}>
+                                    <p class="fcr-row"><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcRemove}>{d.btn}</button></p>
+                                    <template lwc:if={d.hasHint}><p class="recall"><i class="spark" aria-hidden="true"></i>{d.hint}</p></template>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 2</b>Add deals
+                            <span class="seg seg-r">
+                                <template for:each={fcFromBtns} for:item="b"><button key={b.v} class={b.cls} data-v={b.v} onclick={handleFcFrom}>{b.label}</button></template>
+                            </span>
+                        </p>
+                        <ul class="fclist">
+                            <template for:each={fcCandidates} for:item="d">
+                                <li key={d.key} class={d.cls}>
+                                    <p class="fcr-row"><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcAdd}>{d.btn}</button></p>
+                                    <p class={d.hcls}><i class="spark" aria-hidden="true"></i>{d.hint}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 3</b>Remaining opportunities<span class="fc-right">{fcRemaining} still open</span></p>
+                        <div class="funnel">
+                            <template for:each={fcFunnel} for:item="s">
+                                <div key={s.key} class="fcol"><div class={s.cls} style={s.style}>{s.amt}</div><span>{s.key}</span></div>
+                            </template>
                         </div>
                     </div>
-                    <p class="fcfoot"><button class="link link0" onclick={handleFcBrain}>Use my second brain's call</button><button class="link" onclick={handleFcMine}>Start from the CRM commit</button></p>
-                </section>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 4</b>Estimate, create and close<span class="fc-right">Your call {fcCallLabel}</span></p>
+                        <svg class="fcchart" viewBox={fcChart.view} role="img" aria-label="Closed won by week this quarter, and the projection to your call against quota">
+                            <path class="fca" d={fcChart.actual}></path>
+                            <path class="fcp" d={fcChart.proj}></path>
+                            <path class="fcal" d={fcChart.actualLine}></path>
+                            <path class="fcpl" d={fcChart.projLine}></path>
+                            <line class="fcq" x1="0" x2={fcChart.endX} y1={fcChart.quotaY} y2={fcChart.quotaY}></line>
+                            <line class="fcnow" x1={fcChart.nowX} x2={fcChart.nowX} y1="0" y2={fcChart.h}></line>
+                            <text class="fctx" x="4" y={fcChart.quotaY} dy="-4">Quota $5.0M</text>
+                            <text class="fctx" x="0" y={fcChart.labelY}>Week 1</text>
+                            <text class="fctx" x={fcChart.nowX} y="9" dx="-4" text-anchor="end">Now</text>
+                            <text class="fctx" x={fcChart.endX} y={fcChart.labelY} text-anchor="end">Quarter end</text>
+                        </svg>
+                    </div>
+                </div>
+                <p class="fcfoot"><button class="link link0" onclick={handleFcBrain}>Use my second brain's call</button><button class="link" onclick={handleFcMine}>Start from the CRM commit</button></p>
+            </section>
         </div>
 
         <div class="page">
@@ -146,8 +132,7 @@
             <div class="col">
                 <section class="card">
                     <div class="card-h">
-                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2v3H4v17h16V5h-3V2h-2v3H9V2zm-1 8h12v10H6z"></path></svg></span>
-                        <div class="card-t"><h2>Calendar</h2><p>Today, with what to remember for each meeting</p></div>
+                        <div class="card-t"><h2>Calendar</h2><p>What to remember for each meeting</p></div>
                     </div>
                     <ol class="cal">
                         <template for:each={calendar} for:item="c">
@@ -167,51 +152,15 @@
                         <span class="muted">{upnext.sub}</span>
                     </div>
                 </section>
-
-                <section class="card">
-                    <div class="card-h">
-                        <span class="ico ico-slack" aria-hidden="true">#</span>
-                        <div class="card-t"><h2>Slack</h2><p>4 threads that involve you, 2 need a reply</p></div>
-                    </div>
-                    <ul class="feed">
-                        <template for:each={slack} for:item="s">
-                            <li key={s.key} class="msg">
-                                <span class="avatar avatar-sq" aria-hidden="true">{s.initials}</span>
-                                <div class="msg-b">
-                                    <p class="msg-h"><b>{s.who}</b><i class={s.tcls}>{s.tag}</i></p>
-                                    <p class="muted msg-m">{s.chan} · {s.when}</p>
-                                    <p>{s.text}</p>
-                                </div>
-                            </li>
-                        </template>
-                    </ul>
-                </section>
-
-                <section class="card">
-                    <div class="card-h">
-                        <span class="ico ico-mail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 3v9h14V8l-7 5z"></path></svg></span>
-                        <div class="card-t"><h2>Inbox</h2><p>3 emails worth your time, out of 47</p></div>
-                    </div>
-                    <ul class="feed">
-                        <template for:each={mail} for:item="m">
-                            <li key={m.key} class="msg">
-                                <div class="msg-b">
-                                    <p class="msg-h"><b>{m.who}</b><i class={m.tcls}>{m.tag}</i></p>
-                                    <p class="muted msg-m">{m.org} · {m.when}</p>
-                                    <p class="mail-s">{m.subject}</p>
-                                    <p class="muted">{m.text}</p>
-                                </div>
-                            </li>
-                        </template>
-                    </ul>
-                </section>
             </div>
 
             <!-- ============================================================ CENTRE: SECOND BRAIN -->
             <div class="col">
                 <section class="card">
+                    <div class="card-h">
+                        <div class="card-t"><h2 class="h-lg">Your second <span class="grad">brain</span></h2><p>Built from your own calls, messages, meetings and deals. Private to you.</p></div>
+                    </div>
                     <div class="ask">
-                        <span class="ico ico-brain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"></path></svg></span>
                         <input class="ask-in" type="text" placeholder="Ask your second brain anything about your work" value={askText} oninput={handleAskInput} onkeydown={handleAskKey} aria-label="Ask your second brain" />
                         <button class="btn btn-brain" onclick={handleAskGo}>Ask</button>
                     </div>
@@ -237,17 +186,10 @@
                             </template>
                         </div>
                     </template>
-                </section>
-
-                <section class="card">
-                    <div class="card-h">
-                        <span class="ico ico-brain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 011 5.800V11h5v3.200a3 3 0 11-2 0V13H8v1.200a3 3 0 11-2 0V11h5V7.800A3 3 0 0112 2z"></path></svg></span>
-                        <div class="card-t"><h2>What your second brain <span class="grad">knows</span></h2><p>Built from your own calls, messages, meetings and deals. Private to you.</p></div>
-                        <div class="tabs">
-                            <template for:each={tabs} for:item="t">
-                                <button key={t.v} class={t.cls} data-v={t.v} onclick={handleTab}>{t.label}</button>
-                            </template>
-                        </div>
+                    <div class="tabs">
+                        <template for:each={tabs} for:item="t">
+                            <button key={t.v} class={t.cls} data-v={t.v} onclick={handleTab}>{t.label}</button>
+                        </template>
                     </div>
 
                     <template lwc:if={isStreams}>
@@ -405,41 +347,74 @@
             <div class="col">
                 <section class="card">
                     <div class="card-h">
-                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5h16v3H4zm0 5h10v3H4z"></path></svg></span>
-                        <div class="card-t"><h2>Open deals</h2><p>The 5 that need you, with what you would otherwise forget</p></div>
+                        <div class="card-t"><h2>Deals</h2><p>{dealNote}</p></div>
+                        <div class="seg">
+                            <template for:each={dealTabs} for:item="t"><button key={t.v} class={t.cls} data-v={t.v} onclick={handleDealTab}>{t.label}</button></template>
+                        </div>
                     </div>
-                    <ul class="deals">
-                        <template for:each={deals} for:item="d">
-                            <li key={d.key}>
-                                <p class="deal-h"><b>{d.name}</b><span>{d.amount}</span></p>
-                                <p class="muted">{d.stage} · closes {d.close}</p>
-                                <p class={d.mcls}><i class="spark" aria-hidden="true"></i>{d.memo}</p>
-                            </li>
-                        </template>
-                    </ul>
-                </section>
-
-                <section class="card">
-                    <div class="card-h">
-                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.500-3.500L4 14.200l5 5 11-11-1.500-1.500z"></path></svg></span>
-                        <div class="card-t"><h2>Closed this quarter</h2><p>And the lesson each one left behind</p></div>
-                    </div>
-                    <div class="wl">
-                        <div class="wl-won"><b>{closed.won.count} won</b><span>{closed.won.amount}</span></div>
-                        <div class="wl-lost"><b>{closed.lost.count} lost</b><span>{closed.lost.amount}</span></div>
-                        <div><b>{closed.rate}</b><span>win rate</span></div>
-                    </div>
-                    <ul class="deals">
-                        <template for:each={closedRows} for:item="r">
-                            <li key={r.key}>
-                                <p class="deal-h"><b>{r.name}</b><span><i class={r.rcls}>{r.result}</i> {r.amount}</span></p>
-                                <p class="memo memo-note"><i class="spark" aria-hidden="true"></i>{r.lesson}</p>
-                            </li>
-                        </template>
-                    </ul>
+                    <template lwc:if={isOpenDeals}>
+                        <ul class="deals">
+                            <template for:each={deals} for:item="d">
+                                <li key={d.key}>
+                                    <p class="deal-h"><b>{d.name}</b><span>{d.amount}</span></p>
+                                    <p class="muted">{d.stage} · closes {d.close}</p>
+                                    <p class={d.mcls}><i class="spark" aria-hidden="true"></i>{d.memo}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <p class="wl"><b class="wl-won">{closed.won.count} won · {closed.won.amount}</b><b class="wl-lost">{closed.lost.count} lost · {closed.lost.amount}</b><span>{closed.rate} win rate</span></p>
+                        <ul class="deals">
+                            <template for:each={closedRows} for:item="r">
+                                <li key={r.key}>
+                                    <p class="deal-h"><b>{r.name}</b><span><i class={r.rcls}>{r.result}</i> {r.amount}</span></p>
+                                    <p class="memo memo-note"><i class="spark" aria-hidden="true"></i>{r.lesson}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
                 </section>
             </div>
         </div>
+
+        <!-- ============================================================ MESSAGES: one band, Slack or inbox -->
+        <section class="card msgs">
+            <div class="card-h">
+                <div class="card-t"><h2>Messages</h2><p>{msgNote}</p></div>
+                <div class="seg">
+                    <template for:each={msgTabs} for:item="t"><button key={t.v} class={t.cls} data-v={t.v} onclick={handleMsgTab}>{t.label}</button></template>
+                </div>
+            </div>
+            <template lwc:if={isSlack}>
+                <ul class="feed">
+                    <template for:each={slack} for:item="s">
+                        <li key={s.key} class="msg">
+                            <span class="avatar avatar-sq" aria-hidden="true">{s.initials}</span>
+                            <div class="msg-b">
+                                <p class="msg-h"><b>{s.who}</b><i class={s.tcls}>{s.tag}</i></p>
+                                <p class="muted msg-m">{s.chan} · {s.when}</p>
+                                <p>{s.text}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <ul class="feed">
+                    <template for:each={mail} for:item="m">
+                        <li key={m.key} class="msg">
+                            <div class="msg-b">
+                                <p class="msg-h"><b>{m.who}</b><i class={m.tcls}>{m.tag}</i></p>
+                                <p class="muted msg-m">{m.org} · {m.when}</p>
+                                <p class="mail-s">{m.subject}</p>
+                                <p class="muted">{m.text}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </section>
 
         <!-- ============================================================ WHAT IS REAL -->
         <footer class="honest">

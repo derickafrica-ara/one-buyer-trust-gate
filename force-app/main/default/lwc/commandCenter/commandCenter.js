@@ -44,6 +44,8 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     fcRemoved = { ...BRAIN_CALL.removed };
     fcAdded = { ...BRAIN_CALL.added };
     fcFrom = 'best';
+    msgTab = 'slack';
+    dealTab = 'open';
     showWas = false;
     votes = {};
     _timer;
@@ -59,15 +61,8 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     get today() {
         return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     }
-    get fields() {
-        return [
-            { key: 'f1', label: 'Role', value: `${REP.role}, ${REP.division}` },
-            { key: 'f2', label: 'Territory', value: REP.territory },
-            { key: 'f3', label: 'Manager', value: REP.manager },
-            { key: 'f4', label: 'Second brain', value: `${REP.brain.notes} notes · ${REP.brain.people} people · ${REP.brain.streams} workstreams` }
-        ];
-    }
-    get kpis() { return KPIS.map((k) => ({ ...k, cls: k.brain ? 'kpi kpi-brain' : 'kpi' })); }
+    get roleLine() { return `${this.today} · ${REP.role}, ${REP.division} · ${REP.territory}`; }
+    get kpis() { return KPIS.map((k) => ({ ...k, cls: k.brain ? 'stat stat-brain' : 'stat' })); }
 
     // ---------- morning brief
     get brief() {
@@ -79,10 +74,9 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
             return {
                 ...b, n: i + 1, open, done,
                 cls: `bi${open ? ' bi-open' : ''}${done ? ' bi-done' : ''}`,
-                srcs: seen.map(src),
+                from: `From ${seen.map((c) => SOURCES[c].label).join(', ').replace(/, ([^,]*)$/, ' and $1')}`,
                 trail: b.trail.map((t) => ({ ...t, s: src(t.src) })),
-                count: `${b.trail.length} memories`,
-                toggle: open ? 'Hide how I know' : 'How I know',
+                toggle: open ? 'Hide how I know' : `How I know · ${b.trail.length} memories`,
                 btn: done ? 'Done' : b.action,
                 showDraft: done && !!b.drafted
             };
@@ -140,14 +134,20 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     }
     get fcTiles() {
         const f = this.fc;
-        const pct = Math.round((f.call / FORECAST.quota) * 100);
         return [
             { key: 't1', label: 'Won', value: money(FORECAST.won), cls: 'fct' },
             { key: 't2', label: 'Commit', value: money(f.commit), cls: 'fct' },
             { key: 't3', label: 'Removed', value: f.removedAmt ? `-${money(f.removedAmt)}` : '$0', cls: 'fct fct-neg' },
             { key: 't4', label: 'Added', value: f.addedAmt ? `+${money(f.addedAmt)}` : '$0', cls: 'fct fct-pos' },
-            { key: 't5', label: 'Your call', value: money(f.call), cls: 'fct fct-call', note: `${pct}% of ${money(FORECAST.quota)} quota` }
+            { key: 't5', label: 'Your call', value: money(f.call), cls: 'fct fct-call' }
         ];
+    }
+    get fcBar() {
+        // the track runs to 115% of quota so an over-quota call still has room; the tick marks quota
+        const f = this.fc;
+        const pct = Math.round((f.call / FORECAST.quota) * 100);
+        const w = Math.min(100, (f.call / (FORECAST.quota * 1.15)) * 100);
+        return { style: `width:${w.toFixed(1)}%`, cls: f.gap >= 0 ? 'fcbar-v' : 'fcbar-v fcbar-short', note: `${pct}% of the ${money(FORECAST.quota)} quota` };
     }
     get fcVerdict() {
         const g = this.fc.gap;
@@ -171,7 +171,7 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     }
     get fcFromBtns() {
         return [{ v: 'best', label: 'Best case' }, { v: 'pipe', label: 'Pipeline' }]
-            .map((b) => ({ ...b, cls: `fcbtn${this.fcFrom === b.v ? ' fcbtn-on' : ''}` }));
+            .map((b) => ({ ...b, cls: `seg-b${this.fcFrom === b.v ? ' seg-on' : ''}` }));
     }
     get fcFunnel() {
         // what is still open and not in your call, by stage
@@ -182,13 +182,13 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
         const max = Math.max(...rows.map((r) => r.left));
         return rows.map((r, i) => ({
             ...r, amt: money(r.left), cls: `fseg fseg-${i}`,
-            style: `height:${Math.round(34 + (r.left / max) * 46)}px`
+            style: `height:${Math.round(48 + (r.left / max) * 84)}px`
         }));
     }
     get fcRemaining() { return money(this.fcFunnel.reduce((a, r) => a + r.left, 0)); }
     get fcCallLabel() { return money(this.fc.call); }
     get fcChart() {
-        const W = 360, H = 130, weeks = 13, top = 5600;
+        const W = 360, H = 180, weeks = 13, top = 5600;
         const x = (i) => Math.round((i / (weeks - 1)) * W);
         const y = (v) => Math.round(H - (v / top) * H);
         const act = FORECAST.weeks;
@@ -232,6 +232,20 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
         });
     }
     get slack() { return SLACK.map((s) => ({ ...s, tcls: `pill pill-${s.tone}` })); }
+    get msgTabs() {
+        return [{ v: 'slack', label: 'Slack' }, { v: 'mail', label: 'Inbox' }]
+            .map((t) => ({ ...t, cls: `seg-b${this.msgTab === t.v ? ' seg-on' : ''}` }));
+    }
+    get isSlack() { return this.msgTab === 'slack'; }
+    get msgNote() { return this.isSlack ? '4 threads that involve you, 2 need a reply' : '3 emails worth your time, out of 47'; }
+    handleMsgTab(e) { this.msgTab = e.currentTarget.dataset.v; }
+    get dealTabs() {
+        return [{ v: 'open', label: 'Open' }, { v: 'closed', label: 'Closed' }]
+            .map((t) => ({ ...t, cls: `seg-b${this.dealTab === t.v ? ' seg-on' : ''}` }));
+    }
+    get isOpenDeals() { return this.dealTab === 'open'; }
+    get dealNote() { return this.isOpenDeals ? 'The 5 that need you today' : 'This quarter, with the lesson each left'; }
+    handleDealTab(e) { this.dealTab = e.currentTarget.dataset.v; }
     get mail() { return MAIL.map((m) => ({ ...m, tcls: `pill pill-${m.tone}` })); }
 
     // ---------- pipeline

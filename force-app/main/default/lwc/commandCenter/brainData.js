@@ -18,10 +18,10 @@ export const REP = {
 // Quota math (kept consistent everywhere): quota $5.0M, won $3.9M = 78%, $1.1M left, open pipeline $6.4M.
 export const KPIS = [
     { key: 'k1', value: '78%', label: 'Quota attained', note: '$3.9M of $5.0M this quarter' },
-    { key: 'k2', value: '$6.4M', label: 'Open pipeline', note: '15 deals, 5.8x the $1.1M still to close' },
-    { key: 'k3', value: '4', label: 'Deals in commit this month', note: '$1.1M on paper. See your forecast below' },
-    { key: 'k4', value: '5', label: 'Meetings today', note: '1 prep block protected for you' },
-    { key: 'k5', value: '3', label: 'Promises due today', note: 'Remembered from calls, Slack and email', brain: true }
+    { key: 'k2', value: '$6.4M', label: 'Open pipeline', note: '15 deals' },
+    { key: 'k3', value: '4', label: 'Deals in commit', note: '$1.1M closing this month' },
+    { key: 'k4', value: '5', label: 'Meetings today', note: '1 prep block protected' },
+    { key: 'k5', value: '3', label: 'Promises due today', note: 'Remembered for you', brain: true }
 ];
 
 // Sources a memory can come from. The letter is drawn in a small square, no vendor logos.
