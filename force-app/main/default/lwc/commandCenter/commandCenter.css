@@ -84,6 +84,61 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .brain { border-top: 3px solid var(--brain); }
 .brain .card-t h2 { font-size: 18px; }
 
+/* top band: the brief (brain) beside the forecast builder (sales) */
+.top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.fc { border-top: 3px solid var(--good); }
+.fc .card-t h2 { font-size: 18px; }
+.fctiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; }
+.fct { padding: 8px 12px; display: grid; gap: 0; border-left: 1px solid var(--line); }
+.fct:first-child { border-left: 0; }
+.fct span { font-size: 12px; font-weight: 600; color: var(--mute); }
+.fct b { font-size: 22px; font-weight: 400; letter-spacing: -.01em; line-height: 1.2; }
+.fct em { font-style: normal; font-size: 11px; color: var(--mute); min-height: 14px; }
+.fct-neg b { color: var(--red); }
+.fct-pos b { color: var(--good); }
+.fct-call { background: var(--good-bg); border-radius: 0 9px 9px 0; }
+.fct-call b { font-weight: 700; }
+.fcgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; }
+.fcstep { padding: 10px 12px; display: grid; gap: 8px; align-content: start; border-top: 1px solid var(--line); border-left: 1px solid var(--line); min-width: 0; overflow: hidden; }
+.fcstep:nth-child(-n+2) { border-top: 0; }
+.fcstep:nth-child(odd) { border-left: 0; }
+.fcstep-h { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; }
+.fcstep-h b { font-size: 15px; color: var(--ink); white-space: nowrap; }
+.fcstep-h { white-space: nowrap; }
+.fcfrom .fcbtn { padding: 1px 6px; font-size: 11px; }
+.fc-right, .fcfrom { margin-left: auto; font-size: 12px; color: var(--mute); display: inline-flex; gap: 4px; }
+.fclist { display: grid; gap: 4px; }
+.fcr { border-radius: 6px; padding: 5px 8px; display: grid; gap: 2px; font-size: 13px; }
+.fcr-row { display: flex; align-items: center; gap: 8px; }
+.fcr-n { color: var(--mute); width: 10px; }
+.fcr-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcr-amt { font-weight: 700; }
+.fcr .recall, .fc-warn { font-size: 12px; padding-left: 18px; display: flex; align-items: baseline; }
+.fc-warn { color: var(--mute); }
+.fc-warn .spark { background: #9a9a9a; }
+.fcr-off { background: #fde3e7; }
+.fcr-off .fcr-name, .fcr-off .fcr-amt { text-decoration: line-through; color: #8a1c30; }
+.fcr-on { background: #d3eedd; }
+.fcbtn { border: 1px solid var(--good); color: var(--good); background: #fff; border-radius: 4px; padding: 1px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.fcbtn-on { background: var(--good); color: #fff; }
+.funnel { display: flex; align-items: center; gap: 0; height: 104px; }
+.fcol { flex: 1 1 0; display: grid; gap: 4px; justify-items: stretch; text-align: center; font-size: 11.5px; font-weight: 600; }
+.fseg { display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; transition: height .3s; }
+.fseg-0 { background: #1a56b8; border-radius: 4px 0 0 4px; }
+.fseg-1 { background: #1f7fa8; }
+.fseg-2 { background: #23967f; }
+.fseg-3 { background: var(--good); border-radius: 0 4px 4px 0; }
+.fcchart { width: 100%; height: auto; }
+.fca { fill: #c9c8f2; }
+.fcp { fill: #e3eef7; }
+.fcal { fill: none; stroke: #6a5fe0; stroke-width: 1.5; }
+.fcpl { fill: none; stroke: #5b9bd5; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fcq { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+.fcnow { stroke: #b5b5b5; stroke-width: 1; }
+.fctx { font-size: 9.5px; fill: var(--mute); }
+.fcfoot { display: flex; gap: 6px; font-size: 13px; }
+.link0 { margin-left: 0; }
+
 /* calendar */
 .cal { display: grid; }
 .ev { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 9px 0 9px 10px; border-left: 3px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -327,6 +382,7 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 
 @media (max-width: 1450px) { .learns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1250px) {
+    .top { grid-template-columns: minmax(0, 1fr); }
     .page { grid-template-columns: minmax(0, 1fr) 330px; }
     .page > .col:first-child { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }

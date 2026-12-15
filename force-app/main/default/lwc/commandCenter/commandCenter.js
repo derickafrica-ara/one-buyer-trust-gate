@@ -1,6 +1,6 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import { REP, KPIS, SOURCES, BRIEF, CALENDAR, UPNEXT, SLACK, MAIL, STAGES, DEALS, CLOSED, STREAMS, PEOPLE, PERSONA, KINDS, HEAT, HEAT_WEEKS, ARCH, ARCH_LENSES, ARCH_TAGS,
+import { REP, KPIS, SOURCES, BRIEF, CALENDAR, UPNEXT, SLACK, MAIL, STAGES, DEALS, CLOSED, STREAMS, PEOPLE, PERSONA, KINDS, HEAT, HEAT_WEEKS, ARCH, ARCH_LENSES, ARCH_TAGS, FORECAST,
     MAP_NODES, MAP_EDGES, ASKS, ASK_FALLBACK, HONEST } from './brainData';
 
 const TABS = [
@@ -12,6 +12,13 @@ const TABS = [
     { v: 'arch', label: 'How it\u2019s built' }
 ];
 const TAG_CLS = { Synthetic: 'ftag ftag-synth', Fact: 'ftag ftag-fact', Assumption: 'ftag ftag-assume', Design: 'ftag ftag-design' };
+
+function money(k) {
+    if (k === 0) return '$0';
+    if (Math.abs(k) >= 1000) return `$${(k / 1000).toFixed(2).replace(/0$/, '')}M`;
+    return `$${k}K`;
+}
+const BRAIN_CALL = { removed: { kestrel: true }, added: { lindqvist: true } };
 
 function src(code) {
     const s = SOURCES[code];
@@ -34,6 +41,9 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     fallback = false;
     ticked = {};
     lens = 'all';
+    fcRemoved = { ...BRAIN_CALL.removed };
+    fcAdded = { ...BRAIN_CALL.added };
+    fcFrom = 'best';
     showWas = false;
     votes = {};
     _timer;
@@ -119,6 +129,95 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         this._timer = setTimeout(() => { this.thinking = false; }, 650);
     }
+
+    // ---------- forecast builder
+    get fc() {
+        const removedAmt = FORECAST.commit.filter((d) => this.fcRemoved[d.key]).reduce((a, d) => a + d.amount, 0);
+        const addedAmt = FORECAST.candidates.filter((d) => this.fcAdded[d.key]).reduce((a, d) => a + d.amount, 0);
+        const commit = FORECAST.commit.reduce((a, d) => a + d.amount, 0);
+        const call = FORECAST.won + commit - removedAmt + addedAmt;
+        return { removedAmt, addedAmt, commit, call, gap: call - FORECAST.quota };
+    }
+    get fcTiles() {
+        const f = this.fc;
+        const pct = Math.round((f.call / FORECAST.quota) * 100);
+        return [
+            { key: 't1', label: 'Won', value: money(FORECAST.won), cls: 'fct' },
+            { key: 't2', label: 'Commit', value: money(f.commit), cls: 'fct' },
+            { key: 't3', label: 'Removed', value: f.removedAmt ? `-${money(f.removedAmt)}` : '$0', cls: 'fct fct-neg' },
+            { key: 't4', label: 'Added', value: f.addedAmt ? `+${money(f.addedAmt)}` : '$0', cls: 'fct fct-pos' },
+            { key: 't5', label: 'Your call', value: money(f.call), cls: 'fct fct-call', note: `${pct}% of ${money(FORECAST.quota)} quota` }
+        ];
+    }
+    get fcVerdict() {
+        const g = this.fc.gap;
+        if (g === 0) return { text: 'Exactly on quota', cls: 'pill pill-good' };
+        return g > 0
+            ? { text: `${money(g)} over quota`, cls: 'pill pill-good' }
+            : { text: `${money(-g)} short of quota`, cls: 'pill pill-need' };
+    }
+    get fcCommit() {
+        return FORECAST.commit.map((d, i) => {
+            const off = !!this.fcRemoved[d.key];
+            return { ...d, n: i + 1, amt: money(d.amount), off, hasHint: !!d.hint, cls: `fcr${off ? ' fcr-off' : ''}`, btn: off ? 'Put back' : 'Remove' };
+        });
+    }
+    get fcCandidates() {
+        return FORECAST.candidates.filter((d) => d.from === this.fcFrom).map((d, i) => {
+            const on = !!this.fcAdded[d.key];
+            return { ...d, n: i + 1, amt: money(d.amount), on, hcls: d.suggest ? 'recall' : 'fc-warn',
+                cls: `fcr${on ? ' fcr-on' : ''}`, btn: on ? 'Added' : 'Add' };
+        });
+    }
+    get fcFromBtns() {
+        return [{ v: 'best', label: 'Best case' }, { v: 'pipe', label: 'Pipeline' }]
+            .map((b) => ({ ...b, cls: `fcbtn${this.fcFrom === b.v ? ' fcbtn-on' : ''}` }));
+    }
+    get fcFunnel() {
+        // what is still open and not in your call, by stage
+        const inCall = {};
+        FORECAST.commit.forEach((d) => { if (!this.fcRemoved[d.key]) inCall[d.stage] = (inCall[d.stage] || 0) + d.amount; });
+        FORECAST.candidates.forEach((d) => { if (this.fcAdded[d.key]) inCall[d.stage] = (inCall[d.stage] || 0) + d.amount; });
+        const rows = FORECAST.stages.map((s) => ({ key: s.key, left: s.total - (inCall[s.key] || 0) }));
+        const max = Math.max(...rows.map((r) => r.left));
+        return rows.map((r, i) => ({
+            ...r, amt: money(r.left), cls: `fseg fseg-${i}`,
+            style: `height:${Math.round(34 + (r.left / max) * 46)}px`
+        }));
+    }
+    get fcRemaining() { return money(this.fcFunnel.reduce((a, r) => a + r.left, 0)); }
+    get fcCallLabel() { return money(this.fc.call); }
+    get fcChart() {
+        const W = 360, H = 130, weeks = 13, top = 5600;
+        const x = (i) => Math.round((i / (weeks - 1)) * W);
+        const y = (v) => Math.round(H - (v / top) * H);
+        const act = FORECAST.weeks;
+        const last = act.length - 1;
+        const call = this.fc.call;
+        const proj = [act[last], Math.round((act[last] + call) / 2), call];
+        const line = (pts) => pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join(' ');
+        const aPts = act.map((v, i) => [x(i), y(v)]);
+        const pPts = proj.map((v, i) => [x(last + i), y(v)]);
+        return {
+            view: `0 0 ${W} ${H + 16}`,
+            actual: `${line(aPts)} L${x(last)} ${H} L0 ${H} Z`,
+            actualLine: line(aPts),
+            proj: `${line(pPts)} L${W} ${H} L${x(last)} ${H} Z`,
+            projLine: line(pPts),
+            quotaY: y(FORECAST.quota), endX: W, endY: y(call), nowX: x(last), h: H, labelY: H + 13
+        };
+    }
+    handleFcRemove(e) {
+        const k = e.currentTarget.dataset.k;
+        this.fcRemoved = { ...this.fcRemoved, [k]: !this.fcRemoved[k] };
+    }
+    handleFcAdd(e) {
+        const k = e.currentTarget.dataset.k;
+        this.fcAdded = { ...this.fcAdded, [k]: !this.fcAdded[k] };
+    }
+    handleFcFrom(e) { this.fcFrom = e.currentTarget.dataset.v; }
+    handleFcMine() { this.fcRemoved = {}; this.fcAdded = {}; }
+    handleFcBrain() { this.fcRemoved = { ...BRAIN_CALL.removed }; this.fcAdded = { ...BRAIN_CALL.added }; this.fcFrom = 'best'; }
 
     // ---------- today
     get calendar() {

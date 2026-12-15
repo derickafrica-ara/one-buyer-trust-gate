@@ -14,10 +14,10 @@ Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; 
 | 4:00 to 9:00 | **See it live: Buyer 360** | Deck slide 7, then the **Buyer 360** tab in the live org | Start on the *Four front doors* strip: *Before: 4 separate Pipers*, then *With Buyer 360*. "Four Pipers, four strangers. Now every Piper greets the same Maya, and the gate decides what each may say." |
 | 9:00 to 14:00 | **See it live: Data 360 and Agentforce** | Deck slide 8, then Data 360 identity resolution (Trust Gate Tuned), the data graph, Agentforce Builder and Preview | "This is what powers the page. We go deep on all of it in the technical deep dive, in the next 20 minutes." |
 | 14:00 to 15:45 | **The complete architecture** | Deck slide 9: Buyer 360 in the middle, every system lights up into Data 360 and Agentforce 360 | "Many rivers, one reservoir, one tap with a filter on it." |
-| 15:45 to 16:30 | **Art of the possible: Command Center** | The **Command Center** tab in the live org (simulation, all Synthetic): the brief, one Ask, the Trust Gate refusal | "The same platform that remembers the buyer can remember for the seller." |
+| 15:45 to 16:30 | **Art of the possible: Command Center** | The **Command Center** tab in the live org (simulation, all Synthetic): the brief and its trail, then the forecast the brain already edited | "The same platform that remembers the buyer can remember for the seller." |
 | 16:30 to 19:00 | **Governance and focused validation** (the close) | Deck slide 10: guardrails, what we validated, Phase 0 still open | "Governed by design, validated where it counts. Prove it in 4 weeks, build it in 12." |
 
-Screen switches: deck, then Salesforce (Buyer 360, then Setup), then the deck, one click to the Command Center tab, then back to the deck for the close. The console, README limits and `HANDOFF.md` move to the deep dive.
+Screen switches: deck, then Salesforce (Buyer 360, then Setup), then the deck, one switch to the Command Center tab, then back to the deck for the close. The console, README limits and `HANDOFF.md` move to the deep dive.
 
 ## Live in Salesforce (3:00): Buyer 360
 
@@ -41,12 +41,12 @@ Say first that this one is a simulation: every name and number on it is Syntheti
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | The whole page, then the *Three things that matter today* card | "Buyer 360 was one buyer. This is one seller's day. Calendar, Slack, inbox and pipeline are all here, but look at the middle. This is a simulation of where the same platform can go." |
-| 0:10 | Item 1 is already open: the *How I know* trail | "It tells Jordan to bring procurement in today, and it shows why: both deals Jordan lost this quarter had procurement arrive late. It remembered the lost deals so the rep doesn't have to." |
-| 0:25 | Click the chip *What does Energy charge Northbridge?* | "And it has manners. Same Trust Gate as Piper: another division's pricing is held back, even from the rep's own brain." |
+| 0:00 | The whole page: the brief on the left, *Build your forecast* on the right | "Buyer 360 was one buyer. This is one seller's day. This is a simulation of where the same platform can go." |
+| 0:10 | Left, item 1 is already open: the *How I know* trail | "It tells Jordan to bring procurement in today, and it shows why: both deals Jordan lost this quarter had procurement arrive late. It remembered the lost deals so the rep doesn't have to." |
+| 0:25 | Right, *Build your forecast*: the red row in Step 1 and the green row in Step 2 | "And it already edited the forecast. It took out a deal stalled in Legal and added one with a verbal yes that is only in the call notes. The call is now 5.17 million, 103% of quota, and more honest than the CRM." |
 | 0:38 | Back to the deck, slide 10 | "The same platform that remembers the buyer can remember for the seller. Now, how we keep all of it governed." |
 
-One click only. If the clock is tight, skip the Ask and go from the trail straight to the deck. Do not open the other views here (*People*, *About you*, *Attention*, *Memory map*): they are for the deep dive or questions. If asked what is real: Data 360 indexing unstructured content for Agentforce retrievers is a Fact; Slack, email and calendar feeding a private memory for each rep is an Assumption to verify; the footer of the page says so.
+No click is needed: both cards open in the right state. If someone asks whether the brain can see everything, scroll to the Ask box and click *What does Energy charge Northbridge?*: it refuses, because the same Trust Gate applies. Do not open the brain views here (*People*, *About you*, *Attention*, *Memory map*, *How it's built*): they are for the deep dive or questions. If asked what is real: Data 360 indexing unstructured content for Agentforce retrievers is a Fact; Slack, email and calendar feeding a private memory for each rep is an Assumption to verify; the footer of the page says so.
 
 ## The console (section 4 uses step 4 only; the full tour is for the deep dive)
 

@@ -19,7 +19,7 @@ export const REP = {
 export const KPIS = [
     { key: 'k1', value: '78%', label: 'Quota attained', note: '$3.9M of $5.0M this quarter' },
     { key: 'k2', value: '$6.4M', label: 'Open pipeline', note: '15 deals, 5.8x the $1.1M still to close' },
-    { key: 'k3', value: '4', label: 'Deals closing this month', note: '$1.1M, enough to reach quota' },
+    { key: 'k3', value: '4', label: 'Deals in commit this month', note: '$1.1M on paper. See your forecast below' },
     { key: 'k4', value: '5', label: 'Meetings today', note: '1 prep block protected for you' },
     { key: 'k5', value: '3', label: 'Promises due today', note: 'Remembered from calls, Slack and email', brain: true }
 ];
@@ -268,3 +268,33 @@ export const ARCH = [
     ] }
 ];
 export const ARCH_TAGS = { F: 'Fact: product exists', A: 'Assumption to verify', B: 'Built in this repo' };
+
+// Forecast builder (sales-rep view). Amounts in $K. Consistent with the KPIs: quota $5.0M, won $3.9M,
+// 4 deals ($1.1M) in commit this month, open pipeline $6.4M = Discovery 2.1 + Proposal 1.8 + Negotiation 1.4 + Legal 1.1.
+export const FORECAST = {
+    quota: 5000,
+    won: 3900,
+    stages: [
+        { key: 'Discovery', total: 2100 }, { key: 'Proposal', total: 1800 },
+        { key: 'Negotiation', total: 1400 }, { key: 'Legal', total: 1100 }
+    ],
+    commit: [
+        { key: 'ashgrove', name: 'Ashgrove Capital: new business', account: 'Ashgrove', stage: 'Negotiation', amount: 540 },
+        { key: 'kestrel', name: 'Kestrel: data platform', account: 'Kestrel', stage: 'Legal', amount: 380,
+          hint: 'Stalled 12 days in Legal with two clauses open. Your deals clear Legal in 11.', suggest: true },
+        { key: 'pemberton', name: 'Pemberton Trust: add-on seats', account: 'Pemberton', stage: 'Proposal', amount: 100 },
+        { key: 'rowan', name: 'Rowan & Hale: add-on seats', account: 'Rowan & Hale', stage: 'Proposal', amount: 80 }
+    ],
+    candidates: [
+        { key: 'lindqvist', name: 'Lindqvist Partners: new business', account: 'Lindqvist', stage: 'Negotiation', amount: 550, from: 'best',
+          hint: 'Verbal yes on Friday\'s call. It is in your call notes, not yet in the CRM.', suggest: true },
+        { key: 'nbrenewal', name: 'Northbridge: Capital IQ Pro renewal', account: 'Northbridge', stage: 'Negotiation', amount: 310, from: 'best',
+          hint: 'Renewal date is in Q1. Leave it out of this quarter.' },
+        { key: 'bluewater', name: 'Bluewater Pension', account: 'Bluewater', stage: 'Proposal', amount: 240, from: 'pipe',
+          hint: 'No procurement contact yet. Same pattern as your two losses.' },
+        { key: 'halden', name: 'Halden Capital: win-back', account: 'Halden', stage: 'Discovery', amount: 260, from: 'pipe',
+          hint: 'First call is today at 11:00. Too early to call.' }
+    ],
+    // cumulative closed-won by week of the quarter, $K; week 11 is this week
+    weeks: [200, 500, 900, 1300, 1600, 2100, 2500, 2900, 3300, 3600, 3900]
+};

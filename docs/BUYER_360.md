@@ -105,7 +105,8 @@ Deploy both with `make org-buyer360` (it now includes `account360`, `FlexiPage:A
 
 **What it is.** A third tab in the Buyer 360 app: component `commandCenter`, page and tab `Command_Center`. It shows one rep's whole day and adds a "second brain" on top. Buyer 360 is one buyer, Account 360 is one account, Command Center is one seller's day.
 
-- *The usual command center*: calendar, Slack threads, inbox, pipeline by stage, open deals, closed won and lost.
+- *The usual command center*: calendar, Slack threads, inbox, open deals, closed won and lost.
+- *Build your forecast* (top right, beside the brief): the KPIs and charts a rep lives in. Won, Commit, Removed, Added and Your call across the top; Step 1 remove deals from commit, Step 2 add deals from best case or pipeline, Step 3 what is still open by stage, Step 4 closed so far and the projection against quota. It opens with the brain's two changes applied (one deal stalled in Legal removed, one verbal yes from call notes added): $3.9M won + $1.1M commit - $380K + $550K = $5.17M, 103% of the $5.0M quota. Every button recalculates the page.
 - *The second brain*: a morning brief of three things that matter today, each with a "How I know" trail back to the call note, message, deal or pattern it came from; an Ask box with cited answers; and five views of what the brain knows (workstreams with open loops, people, things it has learned about the rep, where attention went by week, and a memory map).
 - *Same Trust Gate*: ask "What does Energy charge Northbridge?" and the brain refuses, because pricing from another division is held back by the same policy Piper follows.
 
