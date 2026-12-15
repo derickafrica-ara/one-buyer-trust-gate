@@ -13,4 +13,8 @@
         <tab>Buyer_360</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>Command_Center</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

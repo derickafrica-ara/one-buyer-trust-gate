@@ -98,3 +98,36 @@ The strip under the record header answers the problem the demo opens with: four 
 - Maya's three records are confirmed live from Data 360 when the page opens (same `identity` call as Buyer 360). Everyone else, every record key, product and number is Synthetic. The Sophie Laurent namesake at another firm illustrates the ambiguity guard; it is scenario data, not an org result.
 
 Deploy both with `make org-buyer360` (it now includes `account360`, `FlexiPage:Account_360` and `CustomTab:Account_360`).
+
+## Command Center tab (added 2026-12-15, art of the possible)
+
+![Command Center preview](img/command-center.png)
+
+**What it is.** A third tab in the Buyer 360 app: component `commandCenter`, page and tab `Command_Center`. It shows one rep's whole day and adds a "second brain" on top. Buyer 360 is one buyer, Account 360 is one account, Command Center is one seller's day.
+
+- *The usual command center*: calendar, Slack threads, inbox, open deals, closed won and lost.
+- *Build your forecast* (top right, beside the brief): the KPIs and charts a rep lives in. Won, Commit, Removed, Added and Your call across the top; Step 1 remove deals from commit, Step 2 add deals from best case or pipeline, Step 3 what is still open by stage, Step 4 closed so far and the projection against quota. It opens with the brain's two changes applied (one deal stalled in Legal removed, one verbal yes from call notes added): $3.9M won + $1.1M commit - $380K + $550K = $5.17M, 103% of the $5.0M quota. Every button recalculates the page.
+- *The second brain*: a morning brief of three things that matter today, each with a "How I know" trail back to the call note, message, deal or pattern it came from; an Ask box with cited answers; and five views of what the brain knows (workstreams with open loops, people, things it has learned about the rep, where attention went by week, and a memory map).
+- *Same Trust Gate*: ask "What does Energy charge Northbridge?" and the brain refuses, because pricing from another division is held back by the same policy Piper follows.
+
+**What is real.** Nothing on this tab calls an API. It is a simulation to show what the rep's world could look like.
+
+- Synthetic: the rep (Jordan Avery), every deal, message, meeting, note, pattern and number. Northbridge details match Buyer 360 and Account 360.
+- Fact: Data 360 indexes unstructured content (search index, vector and hybrid search) and serves it to Agentforce through retrievers. Sources: https://www.salesforce.com/agentforce/agentforce-and-rag/ , https://trailhead.salesforce.com/content/learn/modules/search-index-types-data-cloud-quick-look/get-to-know-search-index-types-in-data-cloud , https://developer.salesforce.com/docs/data/data-cloud-dev/guide/dc-features-overview.html and https://www.salesforce.com/blog/powering-ai-with-salesforce-data-360-unstructured-data
+- Assumption (to verify): Slack, email and calendar feeding a private memory space for each rep, and the pattern insights computed from closed deals.
+- Design: the brain obeys the same Trust Gate; a rep's notes are private to the rep.
+
+**How it would be built (sub-tab *How it's built*).** A proposed architecture for S&P, laid out like a personal second brain's own build diagram, with each part replaced by the Salesforce or enterprise product that would do the job. *Show what each box replaces* names the original part. Lenses light up one concern at a time (Data in, Agent runs, Guardrails, Evals).
+
+| Layer | Proposed for S&P | Replaces | Tag |
+| --- | --- | --- | --- |
+| Where the rep works | Command Center (Lightning app page), Ask as an Agentforce employee agent in Salesforce and Slack, approvals through Flow and Tasks | Viewer pages, Ask panel, write controls | Built (the page); Fact (products) |
+| Platform | Agentforce 360 Platform (Atlas Reasoning Engine, open model layer), Einstein Trust Layer plus the Trust Gate | Local server and its read-only rules | Fact; Trust Gate built in this repo |
+| Agent runs | Morning brief, things learned, open loops, tasks, Ask, built with Agentforce, Prompt Builder and Flow | Scheduled and on-demand AI runs | Assumption for brief, learned and loops |
+| Memory | Data 360 (unified profile, data graph, vector and hybrid search index), a private rep memory space, connectors and MuleSoft | Index, app data, indexer and scheduled jobs | Fact; rep memory is an Assumption |
+| Sources | Sales Cloud, Slack, email and calendar through Einstein Activity Capture, Snowflake by Zero Copy, Informatica MDM, agent metadata | Notes vault, Slack, task list, skills | Fact; Slack feed and Snowflake wiring are Assumptions |
+| Evals | Agentforce Testing Center, the Trust Gate evals already in CI | Acceptance checks, eval harnesses | Fact; CI evals built in this repo |
+
+Sources for the product Facts: Agentforce Testing Center, https://www.salesforce.com/news/press-releases/2024/11/20/agentforce-testing-center-announcement/ ; Einstein Activity Capture, https://trailhead.salesforce.com/content/learn/modules/email-and-calendar-integrations-quick-look/learn-about-email-and-calendar-integration-tools ; Data 360 search index and retrievers, links above. The wiring between them for this use is an Assumption to verify in discovery.
+
+Deploy with `make org-buyer360` (it now includes `commandCenter`, `FlexiPage:Command_Center` and `CustomTab:Command_Center`). The page needs no boundary, tunnel or agent.

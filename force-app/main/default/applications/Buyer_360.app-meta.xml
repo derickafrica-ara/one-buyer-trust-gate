@@ -11,6 +11,7 @@
     <navType>Standard</navType>
     <tabs>Buyer_360</tabs>
     <tabs>Account_360</tabs>
+    <tabs>Command_Center</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>

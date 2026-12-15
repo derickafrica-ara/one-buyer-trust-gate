@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Command Center</masterLabel>
+    <description>Sales Rep Command Center: the rep's day (calendar, Slack, inbox, pipeline, deals) with a second brain that remembers promises, people, workstreams and working patterns (synthetic design concept, no callouts).</description>
+    <targets>
+        <target>lightning__AppPage</target>
+    </targets>
+</LightningComponentBundle>

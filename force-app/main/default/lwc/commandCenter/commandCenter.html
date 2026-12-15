@@ -1,0 +1,427 @@
+<template>
+    <div class="cc">
+
+        <!-- ============================================================ HERO: who, when, five numbers -->
+        <header class="hero">
+            <div class="hero-id">
+                <span class="avatar avatar-lg" aria-hidden="true">{rep.initials}</span>
+                <div class="rh-id">
+                    <h1>{greeting}</h1>
+                    <p class="rh-type">{roleLine}</p>
+                </div>
+                <span class="chip chip-brain"><i class="pulse" aria-hidden="true"></i>Second brain on · {rep.brain.fresh}</span>
+            </div>
+            <div class="stats">
+                <template for:each={kpis} for:item="k">
+                    <div key={k.key} class={k.cls}><b>{k.value}</b><span>{k.label}</span><em>{k.note}</em></div>
+                </template>
+            </div>
+        </header>
+
+        <!-- ============================================================ TOP BAND: brief + forecast -->
+        <div class="top">
+            <section class="card">
+                <div class="card-h">
+                    <div class="card-t">
+                        <h2 class="h-lg">Three things that <span class="grad">matter today</span></h2>
+                        <p>Written from what your second brain remembers.</p>
+                    </div>
+                </div>
+                <ol class="brief">
+                    <template for:each={brief} for:item="b">
+                        <li key={b.key} class={b.cls}>
+                            <div class="bi-row" data-k={b.key} onclick={handleBrief}>
+                                <span class="bi-n">{b.n}</span>
+                                <div class="bi-main">
+                                    <p class="bi-title">{b.title}</p>
+                                    <p class="bi-why">{b.why}</p>
+                                    <p class="bi-meta">{b.from}<span class="bi-toggle">{b.toggle}</span></p>
+                                </div>
+                                <button class="btn" data-k={b.key} onclick={handleAct} disabled={b.done}>{b.btn}</button>
+                            </div>
+                            <template lwc:if={b.showDraft}>
+                                <p class="drafted"><i class="spark" aria-hidden="true"></i>{b.drafted}</p>
+                            </template>
+                            <template lwc:if={b.open}>
+                                <ol class="trail">
+                                    <template for:each={b.trail} for:item="t">
+                                        <li key={t.key}>
+                                            <span class="trail-src">{t.s.label}</span>
+                                            <span class="trail-when">{t.when}</span>
+                                            <span class="trail-text">{t.text}</span>
+                                        </li>
+                                    </template>
+                                </ol>
+                            </template>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+
+            <section class="card fc">
+                <div class="card-h">
+                    <div class="card-t"><h2 class="h-lg">Build your forecast</h2><p>Your call for the quarter. Your second brain has already made two changes.</p></div>
+                </div>
+                <div class="fctiles">
+                    <template for:each={fcTiles} for:item="t">
+                        <div key={t.key} class={t.cls}><span>{t.label}</span><b>{t.value}</b></div>
+                    </template>
+                </div>
+                <div class="fcbar">
+                    <div class="fcbar-t"><i class={fcBar.cls} style={fcBar.style}></i><u aria-hidden="true"></u></div>
+                    <p><span>{fcBar.note}</span><i class={fcVerdict.cls}>{fcVerdict.text}</i></p>
+                </div>
+                <div class="fcgrid">
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 1</b>Remove deals from commit</p>
+                        <ul class="fclist">
+                            <template for:each={fcCommit} for:item="d">
+                                <li key={d.key} class={d.cls}>
+                                    <p class="fcr-row"><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcRemove}>{d.btn}</button></p>
+                                    <template lwc:if={d.hasHint}><p class="recall"><i class="spark" aria-hidden="true"></i>{d.hint}</p></template>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 2</b>Add deals
+                            <span class="seg seg-r">
+                                <template for:each={fcFromBtns} for:item="b"><button key={b.v} class={b.cls} data-v={b.v} onclick={handleFcFrom}>{b.label}</button></template>
+                            </span>
+                        </p>
+                        <ul class="fclist">
+                            <template for:each={fcCandidates} for:item="d">
+                                <li key={d.key} class={d.cls}>
+                                    <p class="fcr-row"><span class="fcr-name">{d.name}</span><span class="fcr-amt">{d.amt}</span><button class="fcbtn" data-k={d.key} onclick={handleFcAdd}>{d.btn}</button></p>
+                                    <p class={d.hcls}><i class="spark" aria-hidden="true"></i>{d.hint}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 3</b>Remaining opportunities<span class="fc-right">{fcRemaining} still open</span></p>
+                        <div class="funnel">
+                            <template for:each={fcFunnel} for:item="s">
+                                <div key={s.key} class="fcol"><div class={s.cls} style={s.style}>{s.amt}</div><span>{s.key}</span></div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="fcstep">
+                        <p class="fcstep-h"><b>Step 4</b>Estimate, create and close<span class="fc-right">Your call {fcCallLabel}</span></p>
+                        <svg class="fcchart" viewBox={fcChart.view} role="img" aria-label="Closed won by week this quarter, and the projection to your call against quota">
+                            <path class="fca" d={fcChart.actual}></path>
+                            <path class="fcp" d={fcChart.proj}></path>
+                            <path class="fcal" d={fcChart.actualLine}></path>
+                            <path class="fcpl" d={fcChart.projLine}></path>
+                            <line class="fcq" x1="0" x2={fcChart.endX} y1={fcChart.quotaY} y2={fcChart.quotaY}></line>
+                            <line class="fcnow" x1={fcChart.nowX} x2={fcChart.nowX} y1="0" y2={fcChart.h}></line>
+                            <text class="fctx" x="4" y={fcChart.quotaY} dy="-4">Quota $5.0M</text>
+                            <text class="fctx" x="0" y={fcChart.labelY}>Week 1</text>
+                            <text class="fctx" x={fcChart.nowX} y="9" dx="-4" text-anchor="end">Now</text>
+                            <text class="fctx" x={fcChart.endX} y={fcChart.labelY} text-anchor="end">Quarter end</text>
+                        </svg>
+                    </div>
+                </div>
+                <p class="fcfoot"><button class="link link0" onclick={handleFcBrain}>Use my second brain's call</button><button class="link" onclick={handleFcMine}>Start from the CRM commit</button></p>
+            </section>
+        </div>
+
+        <div class="page">
+
+            <!-- ============================================================ LEFT: TODAY -->
+            <div class="col">
+                <section class="card">
+                    <div class="card-h">
+                        <div class="card-t"><h2>Calendar</h2><p>What to remember for each meeting</p></div>
+                    </div>
+                    <ol class="cal">
+                        <template for:each={calendar} for:item="c">
+                            <li key={c.key} class={c.cls}>
+                                <div class="ev-time"><b>{c.time}</b><span>{c.len}</span></div>
+                                <div class="ev-body">
+                                    <p class="ev-title">{c.title}<template lwc:if={c.isNext}><i class="pill pill-next">Next</i></template></p>
+                                    <p class="muted">{c.who}</p>
+                                    <p class="recall"><i class="spark" aria-hidden="true"></i>{c.prep}</p>
+                                </div>
+                            </li>
+                        </template>
+                    </ol>
+                    <div class="upnext">
+                        <span class="sub">Coming up · {upnext.when}</span>
+                        <b>{upnext.title}</b>
+                        <span class="muted">{upnext.sub}</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============================================================ CENTRE: SECOND BRAIN -->
+            <div class="col">
+                <section class="card">
+                    <div class="card-h">
+                        <div class="card-t"><h2 class="h-lg">Your second <span class="grad">brain</span></h2><p>Built from your own calls, messages, meetings and deals. Private to you.</p></div>
+                    </div>
+                    <div class="ask">
+                        <input class="ask-in" type="text" placeholder="Ask your second brain anything about your work" value={askText} oninput={handleAskInput} onkeydown={handleAskKey} aria-label="Ask your second brain" />
+                        <button class="btn btn-brain" onclick={handleAskGo}>Ask</button>
+                    </div>
+                    <div class="askchips">
+                        <template for:each={asks} for:item="a">
+                            <button key={a.key} class={a.cls} data-k={a.key} onclick={handleAskChip}>{a.q}</button>
+                        </template>
+                    </div>
+                    <template lwc:if={thinking}>
+                        <p class="ans ans-wait"><i class="dots" aria-hidden="true"><i></i><i></i><i></i></i>Searching your notes, calls, messages and deals</p>
+                    </template>
+                    <template lwc:if={answer}>
+                        <div class={answer.cls}>
+                            <template lwc:if={answer.held}><p class="held-h">Held back by the Trust Gate</p></template>
+                            <p>{answer.a}</p>
+                            <template lwc:if={hasCites}>
+                                <p class="cites">
+                                    <span class="sub">From</span>
+                                    <template for:each={answer.cites} for:item="c">
+                                        <span key={c.key} class={c.s.cls}><i>{c.s.glyph}</i>{c.text}</span>
+                                    </template>
+                                </p>
+                            </template>
+                        </div>
+                    </template>
+                    <div class="tabs">
+                        <template for:each={tabs} for:item="t">
+                            <button key={t.v} class={t.cls} data-v={t.v} onclick={handleTab}>{t.label}</button>
+                        </template>
+                    </div>
+
+                    <template lwc:if={isStreams}>
+                        <div class="streams">
+                            <template for:each={streams} for:item="s">
+                                <div key={s.key} class="stream">
+                                    <div class="stream-h">
+                                        <svg class="ringsvg" viewBox="0 0 40 40" aria-hidden="true">
+                                            <circle class="ring-t" cx="20" cy="20" r="17"></circle>
+                                            <circle class={s.ringCls} cx="20" cy="20" r="17" stroke-dasharray={s.dash} transform="rotate(-90 20 20)"></circle>
+                                            <text x="20" y="25" text-anchor="middle">{s.left}</text>
+                                        </svg>
+                                        <div><b>{s.name}</b><p class="muted">{s.meta}</p></div>
+                                    </div>
+                                    <p class="muted">{s.goal}</p>
+                                    <template lwc:if={s.hasOpen}>
+                                        <ul class="loops">
+                                            <template for:each={s.open} for:item="o">
+                                                <li key={o.key} class={o.cls} data-k={o.key} onclick={handleTick}><i class="box" aria-hidden="true"></i>{o.text}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <p class="nextstep"><b>Next step</b>{s.next}</p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:if={isPeople}>
+                        <div class="streams">
+                            <template for:each={people} for:item="p">
+                                <div key={p.key} class="stream">
+                                    <div class="person-h">
+                                        <span class="avatar" aria-hidden="true">{p.initials}</span>
+                                        <div><b>{p.name}</b><p class="muted">{p.title}</p></div>
+                                    </div>
+                                    <ul class="knows">
+                                        <template for:each={p.knows} for:item="k"><li key={k.key}>{k.text}</li></template>
+                                    </ul>
+                                    <p class="muted stream-t">Last contact: {p.last}
+                                        <template lwc:if={p.hasNav}><button class="link" data-nav={p.nav} onclick={handleNav}>Open Buyer 360</button></template>
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:if={isPersona}>
+                        <p class="tabhead"><b>6 things I've learned <span class="grad">about you</span></b><span class="muted">From your own closed deals, calendar and messages. Rewritten weekly.</span></p>
+                        <div class="learns">
+                            <template for:each={persona} for:item="h">
+                                <div key={h.key} class={h.cls}>
+                                    <p class="learn-h"><span class="learn-n">{h.n}</span><i class={h.kcls}>{h.kindLabel}</i></p>
+                                    <b>{h.title}</b>
+                                    <p class="learn-b">{h.body}</p>
+                                    <p class="recall"><i class="spark" aria-hidden="true"></i>Used today: {h.use}</p>
+                                    <p class="learn-f">
+                                        <template for:each={h.chips} for:item="c"><span key={c.key} class="datechip">{c.text}</span></template>
+                                        <span class="thanks">{h.thanks}</span>
+                                        <button class={h.upCls} data-k={h.key} data-v="up" onclick={handleVote} aria-label="This is right"><svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11V10l5-8 1.500.800c.800.500 1.200 1.400 1 2.300L14.800 9H20a2 2 0 012 2.400l-1.700 8A2 2 0 0118.400 21z"></path></svg></button>
+                                        <button class={h.downCls} data-k={h.key} data-v="down" onclick={handleVote} aria-label="This is wrong"><svg viewBox="0 0 24 24" class="flip"><path d="M2 10h4v11H2zm6 11V10l5-8 1.500.800c.800.500 1.200 1.400 1 2.300L14.800 9H20a2 2 0 012 2.400l-1.700 8A2 2 0 0118.400 21z"></path></svg></button>
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:if={isHeat}>
+                        <p class="tabhead"><b>Which workstreams ran <span class="grad">hot</span></b><span class="muted">Touches per week across your calls, messages, meetings and deal updates.</span></p>
+                        <div class="heat">
+                            <div class="heat-r heat-head">
+                                <span></span>
+                                <template for:each={heatWeeks} for:item="w"><span key={w.key}>{w.text}</span></template>
+                                <span></span>
+                            </div>
+                            <template for:each={heat} for:item="r">
+                                <div key={r.key} class="heat-r">
+                                    <b>{r.name}</b>
+                                    <template for:each={r.cells} for:item="c"><i key={c.key} class={c.cls}></i></template>
+                                    <span class={r.ncls}>{r.note}</span>
+                                </div>
+                            </template>
+                        </div>
+                        <p class="legend">quiet<i class="hc hc-0"></i><i class="hc hc-1"></i><i class="hc hc-2"></i><i class="hc hc-3"></i><i class="hc hc-4"></i>hot</p>
+                    </template>
+
+                    <template lwc:if={isArch}>
+                        <p class="tabhead"><b>How this would be <span class="grad">built for S&amp;P</span></b><span class="muted">A proposal. Every part of the simulation above, mapped to the product that would do the job.</span></p>
+                        <div class="abar">
+                            <div class="lenses">
+                                <template for:each={lenses} for:item="l">
+                                    <button key={l.v} class={l.cls} data-v={l.v} onclick={handleLens}>{l.label}</button>
+                                </template>
+                            </div>
+                            <button class="link" onclick={handleWas}>{wasLabel}</button>
+                        </div>
+                        <div class="arch">
+                            <template for:each={arch} for:item="r">
+                                <div key={r.key} class="alayer">
+                                    <div class={r.cls}>
+                                        <p class="akick">{r.kicker}</p>
+                                        <div class="aboxes">
+                                            <template for:each={r.boxes} for:item="b">
+                                                <div key={b.key} class={b.cls}>
+                                                    <p class="abox-h"><b>{b.title}</b><i class={b.tcls} title={b.tagLabel}></i></p>
+                                                    <p class="abox-s">{b.sub}</p>
+                                                    <template lwc:if={showWas}><p class="abox-w">{b.wasText}</p></template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <template lwc:if={r.hasFlow}>
+                                        <p class="aflows">
+                                            <template for:each={r.flow} for:item="f">
+                                                <span key={f.key} class={f.cls}><i>{f.arrow}</i>{f.text}</span>
+                                            </template>
+                                        </p>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                        <p class="legend">
+                            <template for:each={archTags} for:item="t"><span key={t.key} class="alegend"><i class={t.cls}></i>{t.label}</span></template>
+                        </p>
+                        <p class="muted">Product names are Facts. How they are wired together for a rep's second brain is an Assumption to verify in discovery, starting with Slack and email feeds and the private memory space for each rep.</p>
+                    </template>
+
+                    <template lwc:if={isMap}>
+                        <div class="map">
+                            <svg viewBox="0 0 770 345" role="img" aria-label="Memory map: you, your workstreams, the people in them and your patterns">
+                                <template for:each={mapEdges} for:item="e">
+                                    <line key={e.key} class={e.cls} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}></line>
+                                </template>
+                                <template for:each={mapNodes} for:item="n">
+                                    <g key={n.id} class={n.cls} data-id={n.id} onclick={handleNode}>
+                                        <template lwc:if={n.sel}><circle class="ring" cx={n.x} cy={n.y} r={n.ring}></circle></template>
+                                        <circle class="disc" cx={n.x} cy={n.y} r={n.r}></circle>
+                                        <text x={n.x} y={n.ty} text-anchor="middle">{n.label}</text>
+                                    </g>
+                                </template>
+                            </svg>
+                            <div class="map-info">
+                                <span class="sub">{nodeInfo.kind}</span>
+                                <b>{nodeInfo.label}</b>
+                                <p>{nodeInfo.note}</p>
+                                <p class="muted">{nodeInfo.links}</p>
+                                <p class="legend"><i class="lg lg-stream"></i>Workstream<i class="lg lg-person"></i>Person<i class="lg lg-pattern"></i>Pattern</p>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+            </div>
+
+            <!-- ============================================================ RIGHT: PIPELINE -->
+            <div class="col">
+                <section class="card">
+                    <div class="card-h">
+                        <div class="card-t"><h2>Deals</h2><p>{dealNote}</p></div>
+                        <div class="seg">
+                            <template for:each={dealTabs} for:item="t"><button key={t.v} class={t.cls} data-v={t.v} onclick={handleDealTab}>{t.label}</button></template>
+                        </div>
+                    </div>
+                    <template lwc:if={isOpenDeals}>
+                        <ul class="deals">
+                            <template for:each={deals} for:item="d">
+                                <li key={d.key}>
+                                    <p class="deal-h"><b>{d.name}</b><span>{d.amount}</span></p>
+                                    <p class="muted">{d.stage} · closes {d.close}</p>
+                                    <p class={d.mcls}><i class="spark" aria-hidden="true"></i>{d.memo}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <p class="wl"><b class="wl-won">{closed.won.count} won · {closed.won.amount}</b><b class="wl-lost">{closed.lost.count} lost · {closed.lost.amount}</b><span>{closed.rate} win rate</span></p>
+                        <ul class="deals">
+                            <template for:each={closedRows} for:item="r">
+                                <li key={r.key}>
+                                    <p class="deal-h"><b>{r.name}</b><span><i class={r.rcls}>{r.result}</i> {r.amount}</span></p>
+                                    <p class="memo memo-note"><i class="spark" aria-hidden="true"></i>{r.lesson}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </section>
+            </div>
+        </div>
+
+        <!-- ============================================================ MESSAGES: one band, Slack or inbox -->
+        <section class="card msgs">
+            <div class="card-h">
+                <div class="card-t"><h2>Messages</h2><p>{msgNote}</p></div>
+                <div class="seg">
+                    <template for:each={msgTabs} for:item="t"><button key={t.v} class={t.cls} data-v={t.v} onclick={handleMsgTab}>{t.label}</button></template>
+                </div>
+            </div>
+            <template lwc:if={isSlack}>
+                <ul class="feed">
+                    <template for:each={slack} for:item="s">
+                        <li key={s.key} class="msg">
+                            <span class="avatar avatar-sq" aria-hidden="true">{s.initials}</span>
+                            <div class="msg-b">
+                                <p class="msg-h"><b>{s.who}</b><i class={s.tcls}>{s.tag}</i></p>
+                                <p class="muted msg-m">{s.chan} · {s.when}</p>
+                                <p>{s.text}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <ul class="feed">
+                    <template for:each={mail} for:item="m">
+                        <li key={m.key} class="msg">
+                            <div class="msg-b">
+                                <p class="msg-h"><b>{m.who}</b><i class={m.tcls}>{m.tag}</i></p>
+                                <p class="muted msg-m">{m.org} · {m.when}</p>
+                                <p class="mail-s">{m.subject}</p>
+                                <p class="muted">{m.text}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </section>
+
+        <!-- ============================================================ WHAT IS REAL -->
+        <footer class="honest">
+            <span class="sub">What is real on this page</span>
+            <template for:each={honest} for:item="h">
+                <p key={h.key}><i class={h.cls}>{h.tag}</i>{h.text}</p>
+            </template>
+        </footer>
+    </div>
+</template>
