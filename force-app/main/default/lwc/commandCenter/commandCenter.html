@@ -9,6 +9,7 @@
                     <h1>{greeting}</h1>
                     <p class="rh-type">{roleLine}</p>
                 </div>
+                <button class="hero-link" onclick={handleShowArch}>How it&#8217;s built<span aria-hidden="true"> &#8595;</span></button>
                 <span class="chip chip-brain"><i class="pulse" aria-hidden="true"></i>Second brain on · {rep.brain.fresh}</span>
             </div>
             <div class="stats">
@@ -156,7 +157,7 @@
 
             <!-- ============================================================ CENTRE: SECOND BRAIN -->
             <div class="col">
-                <section class="card">
+                <section class="card" data-id="brain">
                     <div class="card-h">
                         <div class="card-t"><h2 class="h-lg">Your second <span class="grad">brain</span></h2><p>Built from your own calls, messages, meetings and deals. Private to you.</p></div>
                     </div>

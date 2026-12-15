@@ -366,6 +366,11 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
         }));
     }
     get archTags() { return Object.keys(ARCH_TAGS).map((k) => ({ key: k, label: ARCH_TAGS[k], cls: `atag atag-${k}` })); }
+    handleShowArch() {
+        this.tab = 'arch';
+        const card = this.template.querySelector('[data-id="brain"]');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     handleLens(e) { this.lens = e.currentTarget.dataset.v; }
     handleWas() { this.showWas = !this.showWas; }
 
