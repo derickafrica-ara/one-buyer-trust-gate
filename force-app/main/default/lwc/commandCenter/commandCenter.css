@@ -50,6 +50,9 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .hero { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 12px; padding: 20px 24px; display: grid; gap: 18px; }
 .hero-id { display: flex; align-items: center; gap: 14px; }
 .rh-id { flex: 1 1 auto; min-width: 0; }
+.hero-link { flex: 0 0 auto; border: 1px solid var(--brain-line); background: #fff; color: var(--brain); border-radius: 99px; padding: 3px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.hero-link:hover { background: var(--brain-bg); }
+[data-id="brain"] { scroll-margin-top: 12px; }
 .rh-type { font-size: 13px; color: var(--mute); }
 .hero h1 { font-size: 24px; line-height: 1.2; }
 .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; }
