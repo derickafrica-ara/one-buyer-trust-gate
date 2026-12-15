@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .fct-call { background: var(--good-bg); border-radius: 0 9px 9px 0; }
 .fct-call b { font-weight: 700; }
 .fcgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; }
-.fcstep { padding: 10px 12px; display: grid; gap: 8px; align-content: start; border-top: 1px solid var(--line); border-left: 1px solid var(--line); min-width: 0; overflow: hidden; }
+.fcstep { padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; border-top: 1px solid var(--line); border-left: 1px solid var(--line); min-width: 0; overflow: hidden; }
 .fcstep:nth-child(-n+2) { border-top: 0; }
 .fcstep:nth-child(odd) { border-left: 0; }
 .fcstep-h { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; }
