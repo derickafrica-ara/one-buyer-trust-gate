@@ -6,17 +6,17 @@
 
 Browser: opener on the title slide (three welcome slides run in minutes 0 to 5; key `1` is the problem slide), Panel cut on (`P`) and full screen (`F`); walkthrough in the next tab; the **Buyer 360** app open in the live org (opened once to warm up, then *New chat* on both agent cards); the console; the GitHub repo with CI green and `HANDOFF.md` open. Agentforce Preview stays open in the live org, and the deep-dive deck is in the last tab, for the deep dive. The console replies are scripted by default; it can't fail on a network.
 
-| Panel clock | Section | What you show | The one line to land |
-| --- | --- | --- | --- |
-| 5:00 to 7:30 | **1 of 4: The customer problem** | Opener keys `1` and `2`: the problem slide, then Maya's week | "S&P is paying to re-introduce itself to customers it already has." About $6M to $15M of Piper-sourced pipeline a year is treated as cold (Assumption, a working estimate to replace in Phase 0). |
-| 7:30 to 11:30 | **2 of 4: The recommendation** | Opener keys `3`, `5`, `8`, `9`, `0`: recommendation, what good looks like, outcomes, why now, the ask | "Give every S&P website the same view of the same customer, and let each division keep its org." Ask: Phase 0 + Phase 1 only, gated. |
-| 11:30 to 17:00 | **3 of 4: The complete architecture** | Walkthrough overview, steps 1, 4 to 8 | "Salesforce owns identity and what agents may see. Everything else stays where it lives." Two read paths: Piper reads Individual fields, Agentforce reads the data graph. |
-| 17:00 to 19:00 | **4 of 4: Focused validation and handoff** | Walkthrough step 14 | "Freshness and latency fail gracefully. Identity doesn't. So that is what I tested until it broke." |
-| 19:00 to 22:00 | Live in Salesforce: Buyer 360 | The **Buyer 360** tab in the live org ([docs/BUYER_360.md](BUYER_360.md)) | "Your sales leaders asked for one screen. Here it is, live." The rep sees the whole relationship; the agents see only the allowed list. Ask the sales agent for a brief, then ask either agent for the deal value. |
-| 22:00 to 23:00 | The failure it prevents | Console guided tour: press `4` to jump to step 4 (*the point*) | "A second Maya Chen joins the firm. Guard on: generic. Guard off: another customer's renewal, said out loud." |
-| 23:00 to 25:00 | Limits and handoff | README "Limits found by review", then `HANDOFF.md` | The one limit still open, said before they ask. Then scope, owners, exit criteria, and how AI tools were used. |
+**New 20-minute clock (Derick, 2026-12-14, after the dry run: less content, live demo earlier).** One light-theme deck, [S&P + Salesforce: 20-minute demo](https://claude.ai/artifact/1EPQbbPmoH1mhbMmM4jF3j), ten slides. The opener and the walkthrough stay as backup and deep-dive material.
 
-Screen switches in section 4: walkthrough, then Salesforce, then the console, then GitHub.
+| Clock | Section | What you show | The one line to land |
+| --- | --- | --- | --- |
+| 0:00 to 4:00 | Welcome, **the customer problem**, **the recommendation** | Deck slides 1 to 6: title, thank you, agenda, problem, Maya's week, recommendation | "S&P is paying to re-introduce itself to customers it already has." Segue: "Let's see a demo of what Buyer 360 can look like with Agentforce 360 powering it." |
+| 4:00 to 9:00 | **See it live: Buyer 360** | Deck slide 7, then the **Buyer 360** tab in the live org | Start on the *Four front doors* strip: *Before: 4 separate Pipers*, then *With Buyer 360*. "Four Pipers, four strangers. Now every Piper greets the same Maya, and the gate decides what each may say." |
+| 9:00 to 14:00 | **See it live: Data 360 and Agentforce** | Deck slide 8, then Data 360 identity resolution (Trust Gate Tuned), the data graph, Agentforce Builder and Preview | "This is what powers the page. We go deep on all of it in the technical deep dive, in the next 20 minutes." |
+| 14:00 to 16:00 | **The complete architecture** | Deck slide 9: Buyer 360 in the middle, every system lights up into Data 360 and Agentforce 360 | "Many rivers, one reservoir, one tap with a filter on it." |
+| 16:00 to 19:00 | **Governance and focused validation** (the close) | Deck slide 10: guardrails, what we validated, Phase 0 still open | "Governed by design, validated where it counts. Prove it in 4 weeks, build it in 12." |
+
+Screen switches: deck, then Salesforce (Buyer 360, then Setup), then the deck. The console, README limits and `HANDOFF.md` move to the deep dive.
 
 ## Live in Salesforce (3:00): Buyer 360
 
@@ -24,7 +24,7 @@ The story: in discovery, S&P sales leaders asked, "Before my rep picks up the ph
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Header and the one-line strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one screen to fix it. Here it is, live in a Salesforce org." |
+| 0:00 | Header and the *Four front doors* strip: *Before: 4 separate Pipers*, then *With Buyer 360* | "Remember the problem: four Pipers, four strangers. Here is what each site's Piper knows about Maya now, and what it will never say. The Energy door is live: the gate decides the greeting." |
 | 0:20 | Unified Profile | "Three records, one per brand. Data 360 identity resolution. One unified profile. Exact email alone would have left her as two people." MDM and Snowflake are stand-in services called through the Named Credential: say so. |
 | 0:45 | Journey tab: *Before: silos*, then *After: unified*, then *Buying group* | "Before: four brands, four strangers. After: one journey, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
 | 1:10 | Agentforce Sales Agent (top right): *Brief me on Maya*, then *What is the MI deal worth?* | "The rep asks the sales agent for a brief." The reply comes from an agent in the org. "Even the rep's own agent only knows the name of what is held back." |

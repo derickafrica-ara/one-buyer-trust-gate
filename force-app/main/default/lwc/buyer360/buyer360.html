@@ -23,11 +23,34 @@
             </dl>
         </header>
 
-        <!-- ============================================================ WHY THIS PAGE (one line) -->
-        <section class="why">
-            <span class="was">{discovery.problem}</span><span class="arrow" aria-hidden="true">→</span><span class="now">One warm view of every buyer</span>
-            <p>“{discovery.quote}”</p>
-            <span class="who">{discovery.who} <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i></span>
+        <!-- ============================================================ FOUR FRONT DOORS (the problem we open with, solved) -->
+        <section class="doors">
+            <div class="doors-h">
+                <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4h5v17zM10 21V4h5v17zM17 21V4h4v17z"></path></svg></span>
+                <div class="card-t"><h2>Four front doors · {doorsHeadline}</h2><p>What each division’s Piper agent knows when Maya arrives on its website</p></div>
+                <div class="segset" role="group" aria-label="Before or with Buyer 360">
+                    <template for:each={doorsBtns} for:item="b">
+                        <button key={b.v} class={b.cls} data-v={b.v} onclick={handleDoorsView}>{b.label}</button>
+                    </template>
+                </div>
+            </div>
+            <div class="door-row">
+                <template for:each={doors} for:item="d">
+                    <div key={d.key} class={d.cls}>
+                        <div class="door-top"><b>{d.site}</b><template lwc:if={d.you}><span class="door-you-t">this org</span></template></div>
+                        <span class="door-sub">Piper · {d.site} website</span>
+                        <span class={d.stCls}>{d.st}</span>
+                        <p class="door-k">{d.knows}</p>
+                        <p class="door-g">{d.guard}</p>
+                        <template lwc:if={d.synth}><i class="tag tag-synth door-tag" title="Synthetic: made-up scenario data">Synthetic</i></template>
+                        <template lwc:if={d.live}><i class="tag tag-fact door-tag">Live</i></template>
+                    </div>
+                </template>
+            </div>
+            <div class="doors-f">
+                <span class={doorsSumCls}>{doorsSummary}</span>
+                <span class="foot">Each Piper reads only the approved fields Data 360 publishes for its site <i class="tag tag-assume">Assumption: verify with Qualified</i></span>
+            </div>
         </section>
 
         <!-- ============================================================ THREE COLUMNS -->
