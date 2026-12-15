@@ -4,16 +4,16 @@
         <!-- ============================================================ RECORD HEADER -->
         <header class="rh">
             <div class="rh-top">
-                <span class="ico ico-lg ico-ink" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"></path></svg>
-                </span>
+                <span class="rh-photo"><img src={portrait} alt="Portrait of Maya Chen, a synthetic person"></span>
                 <div class="rh-id">
                     <p class="rh-type">Buyer 360 · {siteName} rep view</p>
                     <h1>{person.name}</h1>
+                    <p class="rh-sub">{person.title} · <button class="rh-acct" onclick={handleOpenAccount} title="Open the Account 360 view">{firm.name}</button> · {person.location}</p>
                 </div>
                 <div class="rh-chips">
                     <span class="chip chip-good">1 unified profile</span>
                     <span class={modeClass}>Agent: {modeLabel}</span>
+                    <button class="rh-btn" onclick={handleOpenAccount}>View Northbridge account <span aria-hidden="true">→</span></button>
                 </div>
             </div>
             <dl class="rh-fields">
@@ -100,6 +100,7 @@
                         <dt>Tier</dt><dd>{firm.tier}</dd>
                         <dt>Since</dt><dd>{firm.customerSince}</dd>
                     </dl>
+                    <button class="lnk" onclick={handleOpenAccount}>9 people S&amp;P knows at Northbridge →</button>
                 </section>
 
                 <section class="card">
@@ -214,41 +215,54 @@
                             </div>
                         </div>
                         <p class="jcap">{journeyCaption}</p>
-                        <div class="jwrap">
-                            <div class="jhead">
-                                <span class="jcorner">Brand</span>
-                                <template for:each={journeyCols} for:item="c">
-                                    <span key={c.key} class={c.cls}>{c.label}</span>
-                                </template>
+                        <div class="jm">
+                            <div class="jm-head">
+                                <span class="jm-h-when">When</span>
+                                <span class="jm-h-lanes">
+                                    <template for:each={journey.lanes} for:item="l">
+                                        <span key={l.key} class="jm-h-lane"><i class={l.dot}></i>{l.label}</span>
+                                    </template>
+                                </span>
+                                <span class="jm-h-what">What happened</span>
                             </div>
-                            <div class="jbody">
-                                <template for:each={journey.lanes} for:item="l">
-                                    <div key={l.key} class={l.cls}>
-                                        <div class="jlane">
-                                            <b><i class={l.dot}></i>{l.name}</b>
-                                            <template lwc:if={l.note}><span class="jnote">{l.note}</span></template>
-                                        </div>
-                                        <template for:each={l.cells} for:item="c">
-                                            <div key={c.key} class={c.cls}>
-                                                <template for:each={c.touches} for:item="n">
-                                                    <div key={n.key} class={n.cls}>
-                                                        <template lwc:if={n.showBadge}><span class="jstep">{n.badge}</span></template>
-                                                        <b>{n.title}</b>
-                                                        <span class="jsub">{n.sub}</span>
-                                                        <template lwc:if={n.mark}><em class={n.markCls}>{n.mark}</em></template>
-                                                    </div>
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </template>
-                                <svg class="jlines" viewBox={journey.viewBox} preserveAspectRatio="none" aria-hidden="true">
+                            <div class="jm-body">
+                                <svg class="jm-svg" viewBox={journey.viewBox} style={journey.svgStyle} aria-hidden="true">
+                                    <template for:each={journey.rails} for:item="r">
+                                        <path key={r.key} class="jm-rail" d={r.d}></path>
+                                    </template>
                                     <template for:each={journey.paths} for:item="p">
                                         <path key={p.key} class={p.cls} d={p.d}></path>
                                     </template>
+                                    <template for:each={journey.rows} for:item="r">
+                                        <g key={r.key}>
+                                            <circle class={r.node.cls} cx={r.node.cx} cy={r.node.cy} r="12"></circle>
+                                            <text class={r.node.tcls} x={r.node.cx} y={r.node.cy} dy="0.35em" text-anchor="middle">{r.node.label}</text>
+                                        </g>
+                                    </template>
+                                    <template for:each={journey.badges} for:item="b">
+                                        <g key={b.key}>
+                                            <circle class="jm-join" cx={b.cx} cy={b.cy} r="10"></circle>
+                                            <text class="jm-join-t" x={b.cx} y={b.cy} dy="0.35em" text-anchor="middle">{b.letter}</text>
+                                        </g>
+                                    </template>
                                 </svg>
-                                <template for:each={journey.badges} for:item="j">
-                                    <span key={j.key} class="jjoin" style={j.style}>{j.letter}</span>
+                                <template for:each={journey.rows} for:item="r">
+                                    <div key={r.key} class={r.cls} style={r.style}>
+                                        <span class={r.whenCls}>{r.when}</span>
+                                        <span class="jm-gap"></span>
+                                        <div class="jm-what">
+                                            <p class="jm-t">
+                                                <b>{r.title}</b>
+                                                <template lwc:if={r.mark}><em class={r.markCls}>{r.mark}</em></template>
+                                                <template lwc:if={r.synth}><i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i></template>
+                                            </p>
+                                            <p class="jm-s">
+                                                <span class="jm-brand"><i class={r.brandDot}></i>{r.brand}</span>
+                                                <span>{r.sub}</span>
+                                            </p>
+                                            <template lwc:if={r.join}><p class="jm-j"><span class="jm-joinlbl"><i>{r.join.letter}</i>Joined: {r.join.label}</span></p></template>
+                                        </div>
+                                    </div>
                                 </template>
                             </div>
                             <template lwc:if={journey.rollup}>
@@ -256,12 +270,12 @@
                             </template>
                         </div>
                         <div class="jfoot">
-                            <div class="joins">
-                                <template for:each={journeyJoins} for:item="j">
-                                    <span key={j.key} class="joinlbl"><i>{j.letter}</i>{j.label}</span>
-                                </template>
-                            </div>
-                            <span class="jkey"><i class="key key-live"></i>Confirmed live by the Trust Gate <i class="key"></i>Synthetic <i class="key key-ahead"></i>Booked ahead</span>
+                            <span class="jkey">
+                                <i class="jk jk-live"></i>Confirmed live by the Trust Gate
+                                <i class="jk jk-maya"></i>Synthetic
+                                <i class="jk jk-ahead"></i>Booked ahead
+                                <i class="jk jk-join">A</i>Join Salesforce adds
+                            </span>
                         </div>
                         <p class="foot">Piper writes each conversation into Data 360 and reads mapped Individual fields; it does not read this map.</p>
                     </template>

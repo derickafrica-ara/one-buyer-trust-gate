@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import identity from '@salesforce/apex/OneBuyerViewController.identity';
 import gate from '@salesforce/apex/OneBuyerViewController.gate';
 import boundaryHops from '@salesforce/apex/OneBuyerViewController.boundaryHops';
@@ -27,12 +28,11 @@ const SALES_PRESETS = [
       text: 'What is the dollar value and discount on the Market Intelligence deal with her firm?' }
 ];
 
-const ROW = 108;   // journey lane height in px; the SVG overlay and the join badges use the same number
-
 const DIV_NAME = { RATINGS: 'Ratings', MI: 'Market Intelligence', ENERGY: 'Energy (Platts)', INDICES: 'Indices' };
 
-export default class Buyer360 extends LightningElement {
+export default class Buyer360 extends NavigationMixin(LightningElement) {
     @api recordId;
+    @api accountTabApiName = 'Account_360';
     @api contactEmail = 'maya.chen57@gmail.example';
 
     portrait = PORTRAIT;
@@ -196,6 +196,10 @@ export default class Buyer360 extends LightningElement {
         ];
     }
 
+    handleOpenAccount() {
+        this[NavigationMixin.Navigate]({ type: 'standard__navItemPage', attributes: { apiName: this.accountTabApiName } });
+    }
+
     // ------------------------------------------------------------------ tabs
     handleTab(e) { this.tab = e.currentTarget.dataset.v; }
     get tabs() {
@@ -294,77 +298,106 @@ export default class Buyer360 extends LightningElement {
     }
     get isGroup() { return this.journeyMode === 'group'; }
     get isAfter() { return this.journeyView === 'after'; }
-    get journeyCols() { return JOURNEY_COLS.map((label, i) => ({ key: 'c' + i, label, cls: 'jcol' + (i === 5 ? ' jcol-today' : '') })); }
-
     /**
-     * One row per brand, one column per moment. Each touch is a card in its cell, so no label can
-     * collide with another. In the After view the cards are numbered in order and joined by lines
-     * drawn behind them; the two joins Salesforce adds are lettered A and B.
+     * The journey as a "subway map": one row per touch, oldest first, and four thin vertical lines,
+     * one per brand. Each touch is a numbered stop on its brand's line; the route runs down the page
+     * and changes line where Salesforce joins two brands (A, B). Text sits in its own column, so no
+     * label can collide with a line, whatever the screen width.
      */
     get journey() {
         const after = this.isAfter;
-        const nCols = JOURNEY_COLS.length;
+        const LANE_W = 52, ROW_H = 60, JOIN_H = 82, NODE_Y = 24;
         const laneIdx = {};
         JOURNEY_LANES.forEach((l, i) => { laneIdx[l.code] = i; });
-        const cells = JOURNEY_LANES.map(() => JOURNEY_COLS.map(() => []));
-        const pos = {};
-        const paths = [];
-        const badges = [];
+        const laneX = (code) => laneIdx[code] * LANE_W + LANE_W / 2;
         const shown = JOURNEYS.filter((j) => !j.group || this.isGroup);
-        shown.forEach((j) => {
+        const items = [];
+        shown.forEach((j, jn) => {
             let step = 0;
-            const ordered = [];
-            j.touches.filter((t) => after || !t.ahead).forEach((t) => {
+            j.touches.filter((t) => after || !t.ahead).forEach((t, tn) => {
                 step += 1;
-                const row = laneIdx[t.lane];
-                const confirmed = !!t.live && !!this.tg && (this.tg.mode === t.needs || this.allowedOf(t.needs).length > 0);
-                pos[t.key] = { x: t.col * 100 + 50, y: row * ROW + ROW / 2 };
-                ordered.push(t.key);
-                cells[row][t.col].push({
-                    key: t.key,
-                    title: t.title,
-                    sub: !after && t.subBefore ? t.subBefore : t.sub,
-                    badge: j.group ? j.initials : String(step),
-                    showBadge: after || j.group,
-                    cls: 'jcard jcard-' + j.person + (after ? '' : ' jcard-off') + (after && confirmed ? ' jcard-live' : '') + (t.ahead ? ' jcard-ahead' : ''),
-                    mark: !after ? null : t.ahead ? 'Booked' : confirmed ? 'Live' : null,
-                    markCls: 'jmark' + (t.ahead ? ' jmark-ahead' : '')
-                });
-            });
-            if (!after) { return; }
-            ordered.forEach((k, i) => {
-                const q = ordered[i + 1];
-                if (!q) { return; }
-                const link = JOURNEY_LINKS.find((l) => l.from === k && l.to === q);
-                const p1 = pos[k], p2 = pos[q];
-                paths.push({ key: 's' + k, d: 'M' + p1.x + ' ' + p1.y + ' L' + p2.x + ' ' + p2.y,
-                    cls: link ? 'jline jline-join' : 'jline jline-' + j.person });
-                if (link) {
-                    const letter = String.fromCharCode(65 + JOURNEY_LINKS.indexOf(link));
-                    const fx = ((p1.x + p2.x) / 2) / (nCols * 100);
-                    badges.push({ key: link.key, letter, label: link.label,
-                        style: 'left:calc(var(--lane-w) + (100% - var(--lane-w)) * ' + fx.toFixed(4) + ');top:' + Math.round((p1.y + p2.y) / 2) + 'px' });
-                }
+                items.push({ j, t, step, order: t.col * 100 + jn * 10 + tn });
             });
         });
-        const lanes = JOURNEY_LANES.map((l, i) => ({
-            key: l.code, name: l.name,
-            cls: 'jrow' + (i % 2 ? ' jrow-alt' : ''),
-            dot: 'dot dot-' + l.code.toLowerCase(),
-            note: after ? null : 'Sees a stranger',
-            cells: cells[i].map((touches, c) => ({ key: l.code + c, touches, cls: 'jcell' + (c === 5 ? ' jcell-today' : '') }))
-        }));
-        return { lanes, paths, badges, viewBox: '0 0 ' + nCols * 100 + ' ' + JOURNEY_LANES.length * ROW,
-            rollup: after && this.isGroup };
+        items.sort((a, b) => a.order - b.order);
+        const rows = [];
+        const pos = {};
+        let lastCol = -1;
+        let top = 0;
+        items.forEach((it) => {
+            const { j, t } = it;
+            const confirmed = !!t.live && !!this.tg && (this.tg.mode === t.needs || this.allowedOf(t.needs).length > 0);
+            const link = after ? JOURNEY_LINKS.find((l) => l.to === t.key) : null;
+            const rowH = link ? JOIN_H : ROW_H;
+            const y = top + NODE_Y;
+            top += rowH;
+            pos[t.key] = { x: laneX(t.lane), y, top: y - NODE_Y };
+            const lane = JOURNEY_LANES[laneIdx[t.lane]];
+            const today = t.col === 5;
+            const nodeState = !after ? 'off' : t.ahead ? 'ahead' : confirmed ? 'live' : j.person;
+            rows.push({
+                key: t.key,
+                when: t.col !== lastCol ? JOURNEY_COLS[t.col] : '',
+                whenCls: 'jm-when' + (today ? ' jm-when-today' : ''),
+                cls: 'jm-row' + (today ? ' jm-row-today' : '') + (after ? '' : ' jm-row-off'),
+                style: 'height:' + rowH + 'px',
+                title: t.title,
+                sub: !after && t.subBefore ? t.subBefore : t.sub,
+                brand: lane.name,
+                brandDot: 'dot dot-' + lane.code.toLowerCase(),
+                who: j.group ? j.name : null,
+                mark: !after ? 'Separate record' : t.ahead ? 'Booked' : confirmed ? 'Live' : null,
+                markCls: 'jm-mark jm-mark-' + (!after ? 'off' : t.ahead ? 'ahead' : 'live'),
+                synth: after && !confirmed && !t.ahead,
+                join: link ? { letter: String.fromCharCode(65 + JOURNEY_LINKS.indexOf(link)), label: link.label } : null,
+                node: { cx: pos[t.key].x, cy: y, label: j.group ? j.initials : String(it.step),
+                        cls: 'jm-node jm-node-' + nodeState, tcls: 'jm-nt jm-nt-' + nodeState + (j.group ? ' jm-nt-sm' : '') }
+            });
+            lastCol = t.col;
+        });
+        const paths = [];
+        const badges = [];
+        if (after) {
+            shown.forEach((j) => {
+                const seq = items.filter((it) => it.j === j).map((it) => it.t.key);
+                seq.forEach((k, i) => {
+                    const q = seq[i + 1];
+                    if (!q) { return; }
+                    const a = pos[k], b = pos[q];
+                    const link = JOURNEY_LINKS.find((l) => l.from === k && l.to === q);
+                    let d;
+                    if (a.x === b.x) {
+                        d = 'M' + a.x + ' ' + a.y + ' V' + b.y;
+                    } else {
+                        const turn = Math.max(a.y, b.top - (ROW_H - NODE_Y));
+                        const mid = (turn + b.y) / 2;
+                        d = 'M' + a.x + ' ' + a.y + ' V' + turn + ' C' + a.x + ' ' + mid + ' ' + b.x + ' ' + mid + ' ' + b.x + ' ' + b.y;
+                        if (link) {
+                            badges.push({ key: link.key, cx: (a.x + b.x) / 2, cy: mid,
+                                letter: String.fromCharCode(65 + JOURNEY_LINKS.indexOf(link)) });
+                        }
+                    }
+                    paths.push({ key: 'p' + k, d, cls: 'jm-line ' + (link ? 'jm-line-join' : 'jm-line-' + j.person) });
+                });
+            });
+        }
+        const h = top;
+        const lanes = JOURNEY_LANES.map((l) => ({ key: l.code, x: laneX(l.code), label: l.short || l.name,
+            dot: 'dot dot-' + l.code.toLowerCase() }));
+        return { rows, paths, badges, lanes, height: h, viewBox: '0 0 ' + (LANE_W * JOURNEY_LANES.length) + ' ' + h,
+            svgStyle: 'height:' + h + 'px', rollup: after && this.isGroup,
+            rails: lanes.map((l) => ({ key: 'r' + l.key, d: 'M' + l.x + ' 0 V' + h })) };
     }
-    get journeyJoins() { return this.isAfter ? this.journey.badges : []; }
+    get journeyJoins() {
+        return this.isAfter ? JOURNEY_LINKS.map((l, i) => ({ key: l.key, letter: String.fromCharCode(65 + i), label: l.label })) : [];
+    }
     get journeyCaption() {
         if (!this.isAfter) {
             return 'Before: each brand keeps its own record, so each one sees a stranger. The Energy agent treats Maya as new, and two reps may call the same person.';
         }
         return this.isGroup
             ? 'Three people, four brands, one account. Every journey rolls up to the Northbridge golden record, so each brand sees the whole buying group.'
-            : 'After: one person, one journey across four brands. Steps 1 to 7 run in order. A and B are the joins Salesforce adds.';
+            : 'One person, one route across four brands. Read it top to bottom; the route changes brand where Salesforce joins the records (A, B).';
     }
 
     // ------------------------------------------------------------------ identity card

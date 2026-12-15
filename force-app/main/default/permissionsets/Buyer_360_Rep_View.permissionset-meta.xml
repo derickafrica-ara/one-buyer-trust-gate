@@ -6,6 +6,10 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>Buyer 360 Rep View</label>
     <tabSettings>
+        <tab>Account_360</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
         <tab>Buyer_360</tab>
         <visibility>Visible</visibility>
     </tabSettings>

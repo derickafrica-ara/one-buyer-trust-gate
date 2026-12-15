@@ -1,0 +1,203 @@
+<template>
+    <div class="a360">
+
+        <!-- ============================================================ RECORD HEADER -->
+        <header class="rh">
+            <div class="rh-top">
+                <span class="ico ico-lg ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16h-6v-5h-4v5z"></path></svg></span>
+                <div class="rh-id">
+                    <p class="rh-type">Account 360 · every S&amp;P division, one account</p>
+                    <h1>{account.name}</h1>
+                </div>
+                <div class="rh-chips">
+                    <span class="chip chip-good">{recordCount} records · 9 people · 1 account</span>
+                    <span class={liveCls}>{liveLabel}</span>
+                </div>
+            </div>
+            <dl class="rh-fields">
+                <template for:each={fields} for:item="f">
+                    <div key={f.key} class="rh-f"><dt>{f.label}</dt><dd>{f.value}</dd></div>
+                </template>
+            </dl>
+        </header>
+
+        <!-- ============================================================ KPIs -->
+        <div class="kpis">
+            <template for:each={kpis} for:item="k">
+                <div key={k.key} class={k.cls}><b>{k.value}</b><span>{k.label}</span><em>{k.note}</em></div>
+            </template>
+        </div>
+
+        <div class="page">
+            <div class="col">
+
+                <!-- ---------------- Unification map -->
+                <section class="card">
+                    <div class="card-h">
+                        <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5v3l-9 5-9-5z"></path></svg></span>
+                        <div class="card-t"><h2>How {recordCount} division records became 9 people</h2><p>Each org and each Piper only sees its own contacts. Data 360 folds them into one profile per person, under one golden account.</p></div>
+                        <div class="segset">
+                            <template for:each={viewBtns} for:item="b">
+                                <button key={b.v} class={b.cls} data-v={b.v} onclick={handleView}>{b.label}</button>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="um-head">
+                        <span>Where the record lives</span>
+                        <span></span>
+                        <span>The real person</span>
+                    </div>
+                    <div class="um" style={unify.style}>
+                        <div class="um-recs">
+                            <template for:each={unify.groups} for:item="g">
+                                <div key={g.key} class="grp">
+                                    <p class="grp-h"><i class={g.dot}></i><b>{g.name} org</b><span>{g.count}</span></p>
+                                    <template for:each={g.rows} for:item="r">
+                                        <button key={r.key} class={r.cls} data-id={r.pid} onclick={handleSelect}>
+                                            <span class="rec-n">{r.name}</span>
+                                            <span class="rec-k">{r.recKey}</span>
+                                            <span class="rec-v">
+                                                <template lwc:if={r.piper}><i class="piper">Piper</i></template>
+                                                <span>{r.via}</span>
+                                                <template lwc:if={r.live}><i class="tag tag-fact">Live</i></template>
+                                            </span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="um-mid">
+                            <template lwc:if={after}>
+                                <svg viewBox={unify.viewBox} style={unify.svgStyle} preserveAspectRatio="none" aria-hidden="true">
+                                    <template for:each={unify.paths} for:item="p">
+                                        <path key={p.key} class={p.cls} d={p.d}></path>
+                                    </template>
+                                </svg>
+                            </template>
+                        </div>
+                        <div class="um-people">
+                            <template lwc:if={after}>
+                                <template for:each={unify.people} for:item="p">
+                                    <button key={p.key} class={p.cls} style={p.style} data-id={p.id} onclick={handleSelect}>
+                                        <template lwc:if={p.isMaya}><img class="av av-img" src={portrait} alt=""></template>
+                                        <template lwc:else><span class="av">{p.initials}</span></template>
+                                        <span class="pp-t">
+                                            <span class="pp-n">{p.name}<template lwc:if={p.live}><i class="tag tag-fact">Live</i></template></span>
+                                            <span class="pp-s">{p.title} · {p.loc}</span>
+                                            <span class="pp-m">
+                                                <template for:each={p.dots} for:item="d"><i key={d.key} class={d.cls} title={d.title}></i></template>
+                                                <span>{p.count}</span>
+                                                <template for:each={p.joined} for:item="j"><span key={j.key} class={j.cls}>{j.label}</span></template>
+                                            </span>
+                                        </span>
+                                    </button>
+                                </template>
+                            </template>
+                            <template lwc:else>
+                                <div class="um-before">
+                                    <b>{recordCount} contacts in 4 orgs</b>
+                                    <span>No org can tell that these are 9 people, that 4 of them talk to more than one division, or that they all work at the same firm.</span>
+                                    <span class="chip chip-dark">Each Piper greets a stranger</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="um-foot">
+                        <template lwc:if={selected}>
+                            <p class="um-sel"><b>{selected.name}:</b> {selected.text}
+                                <template lwc:if={selected.note}> <span class="um-note">{selected.note}.</span></template>
+                                <template lwc:if={selected.isMaya}> <button class="lnk" onclick={handleOpenMaya}>Open her Buyer 360 →</button></template>
+                            </p>
+                        </template>
+                        <template lwc:else><p class="um-sel">Click a person or a record to trace it.</p></template>
+                        <span class="rules"><i class="rk rk-email"></i>Same email <i class="rk rk-name"></i>Name + MDM parent <i class="rk rk-single"></i>One record <i class="piper">Piper</i> arrived through a Piper chat</span>
+                    </div>
+                </section>
+
+                <!-- ---------------- Relationship matrix -->
+                <section class="card">
+                    <div class="card-h">
+                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"></circle><circle cx="17" cy="10" r="2.6"></circle><path d="M2 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6zM15 20c0-2-.5-3.4-1.4-4.5 3.6-1 7.4.6 7.4 4.5z"></path></svg></span>
+                        <div class="card-t"><h2>Who S&amp;P knows at Northbridge, and through which door</h2><p>One row per person, one column per division</p></div>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
+                    </div>
+                    <div class="mx">
+                        <div class="mx-row mx-head">
+                            <span>Person</span><span>Role</span>
+                            <template for:each={divHeads} for:item="d"><span key={d.key} class="mx-dh"><i class={d.dot}></i>{d.name}</span></template>
+                        </div>
+                        <template for:each={matrix} for:item="m">
+                            <div key={m.key} class={m.cls} data-id={m.id} onclick={handleSelect}>
+                                <span class="mx-p"><b>{m.name}</b><em>{m.title}</em></span>
+                                <span class="mx-role">{m.role}</span>
+                                <template for:each={m.cells} for:item="c">
+                                    <span key={c.key} class={c.cls}>
+                                        <template lwc:if={c.has}>
+                                            <template lwc:if={c.piper}><i class="piper">Piper</i></template>{c.text}
+                                        </template>
+                                    </span>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                    <span class="mx-key"><i class="mk mk-customer"></i>Customer <i class="mk mk-opp"></i>Open opportunity <i class="mk mk-engaged"></i>Engaged <i class="mk mk-white"></i>Whitespace</span>
+                </section>
+            </div>
+
+            <div class="col">
+                <!-- ---------------- Division coverage -->
+                <section class="card">
+                    <div class="card-h">
+                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4h5v17zM10 21V4h5v17zM17 21V4h4v17z"></path></svg></span>
+                        <div class="card-t"><h2>Four divisions, one account</h2><p>Where Northbridge stands with each S&amp;P business</p></div>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
+                    </div>
+                    <template for:each={coverage} for:item="c">
+                        <div key={c.key} class="cov">
+                            <div class="cov-h"><i class={c.dot}></i><b>{c.name}</b><span class={c.stCls}>{c.state}</span><span class="cov-n">{c.peopleLabel}</span></div>
+                            <p>{c.line1}</p>
+                            <p class="muted">{c.line2}</p>
+                            <template lwc:if={c.guard}><p class="cov-g">{c.guard}</p></template>
+                        </div>
+                    </template>
+                </section>
+
+                <!-- ---------------- Next best actions -->
+                <section class="card nba">
+                    <div class="card-h">
+                        <span class="ico ico-good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.6 6.8L12 16.9 6.4 20.5 8 13.7 3 9.3l6.4-.7z"></path></svg></span>
+                        <div class="card-t"><h2>Account next best actions</h2><p>What the account team should do this week</p></div>
+                        <i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i>
+                    </div>
+                    <ol class="acts">
+                        <template for:each={actionsList} for:item="a">
+                            <li key={a.key}><b>{a.title}</b><span>{a.why}</span><em>{a.who}</em></li>
+                        </template>
+                    </ol>
+                </section>
+
+                <!-- ---------------- Account-level agent policy -->
+                <section class="card">
+                    <div class="card-h">
+                        <span class="ico ico-ink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"></path></svg></span>
+                        <div class="card-t"><h2>What the agents may say about Northbridge</h2><p>The same Trust Gate rules, applied to every person here</p></div>
+                    </div>
+                    <p class="sub sub-good">Allowed</p>
+                    <ul class="pol">
+                        <template for:each={policy.allowed} for:item="a"><li key={a} class="pol-ok">{a}</li></template>
+                    </ul>
+                    <p class="sub">Held back from every agent</p>
+                    <ul class="pol">
+                        <template for:each={policy.held} for:item="h"><li key={h} class="pol-no">{h}</li></template>
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <footer class="legend">
+            <span><i class="tag tag-fact">Live</i> confirmed in this Salesforce org now (Maya’s records, Data 360)</span>
+            <span><i class="tag tag-synth" title="Synthetic: made-up scenario data">Synthetic</i> Synthetic: made-up scenario people, records and products</span>
+            <span class="strong">The account team’s view. Piper reads mapped Individual fields, not this page.</span>
+        </footer>
+    </div>
+</template>
