@@ -85,10 +85,10 @@ export const DISCOVERY = {
 export const JOURNEY_COLS = ['5 weeks ago', '3 weeks ago', '2 weeks ago', '1 week ago', '2 days ago', 'Today', 'Thursday'];
 
 export const JOURNEY_LANES = [
-    { code: 'RATINGS', name: 'Ratings' },
-    { code: 'MI', name: 'Market Intelligence' },
-    { code: 'ENERGY', name: 'Energy (Platts)' },
-    { code: 'INDICES', name: 'Indices' }
+    { code: 'RATINGS', name: 'Ratings', short: 'Ratings' },
+    { code: 'MI', name: 'Market Intelligence', short: 'MI' },
+    { code: 'ENERGY', name: 'Energy (Platts)', short: 'Energy' },
+    { code: 'INDICES', name: 'Dow Jones Indices', short: 'Indices' }
 ];
 
 export const JOURNEYS = [

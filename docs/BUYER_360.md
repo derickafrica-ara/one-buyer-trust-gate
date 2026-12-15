@@ -85,3 +85,16 @@ The strip under the record header answers the problem the demo opens with: four 
 - That each Piper reads only the approved fields Data 360 publishes for its site is an Assumption to verify with Qualified (Piper reads Individual DMO fields, not the data graph).
 - A failed boundary call now shows one plain sentence ("Boundary unreachable, so the agent fails closed to a generic greeting") instead of the raw HTML error page.
 - The profile panel is light, like a standard highlights panel.
+
+## Journey map and Account 360 (added 2026-12-15)
+
+**Journey map, redrawn as a subway map.** One row per touch, oldest at the top; four thin vertical lines, one per brand. Each touch is a numbered stop on its brand's line, and the route changes line where Salesforce joins two records (A: routed to MI because it sells RatingsDirect; B: same person by name + MDM parent). Text sits in its own column, so nothing overlaps at any screen width. *Before: silos* greys the stops and removes the route; *Buying group* adds Tom and Aisha on dashed routes. Green stops are confirmed live by the Trust Gate; the rest are Synthetic.
+
+**Account 360 tab (new, in the Buyer 360 app).** Component `account360`, page and tab `Account_360`; open it from the header button *View Northbridge account*. It shows every person S&P knows at Northbridge Financial Group (MDM-1027):
+
+- *How 14 division records became 9 people*: records grouped by org on the left (Piper badge where the record arrived through a Piper chat), real people on the right, lines coloured by match rule (same email, name + MDM parent, one record). Click a person or a record to trace it. *Before: 4 separate orgs* hides the people.
+- *Who S&P knows, and through which door*: a person × division matrix (customer, open opportunity, engaged, whitespace).
+- Division coverage, three account next best actions, and the account-level agent rules (same Trust Gate policy).
+- Maya's three records are confirmed live from Data 360 when the page opens (same `identity` call as Buyer 360). Everyone else, every record key, product and number is Synthetic. The Sophie Laurent namesake at another firm illustrates the ambiguity guard; it is scenario data, not an org result.
+
+Deploy both with `make org-buyer360` (it now includes `account360`, `FlexiPage:Account_360` and `CustomTab:Account_360`).

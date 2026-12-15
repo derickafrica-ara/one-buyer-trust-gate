@@ -67,8 +67,8 @@ org-buyer360:     ## deploy ONLY the Buyer 360 app + tab (no credentials, no age
 	sf project deploy start --target-org $(ORG) \
 	  --metadata ApexClass:OneBuyerViewController --metadata ApexClass:OneBuyerViewControllerTest \
 	  --metadata ApexClass:BuyerBriefAction --metadata ApexClass:BuyerBriefActionTest --metadata PermissionSet:Trust_Gate_Agent \
-	  --metadata LightningComponentBundle:buyer360 --metadata StaticResource:Buyer360Maya \
-	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata CustomApplication:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
+	  --metadata LightningComponentBundle:buyer360 --metadata LightningComponentBundle:account360 --metadata StaticResource:Buyer360Maya \
+	  --metadata FlexiPage:Buyer_360 --metadata CustomTab:Buyer_360 --metadata FlexiPage:Account_360 --metadata CustomTab:Account_360 --metadata CustomApplication:Buyer_360 --metadata PermissionSet:Buyer_360_Rep_View
 	sf org assign permset --name Buyer_360_Rep_View --target-org $(ORG) || true
 	sf apex run test --target-org $(ORG) --class-names OneBuyerViewControllerTest --class-names BuyerBriefActionTest --result-format human --wait 10
 	sf apex run --target-org $(ORG) --file scripts/org/check_buyer360.apex | grep -E "B360|Error|error" || true

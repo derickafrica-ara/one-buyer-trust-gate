@@ -10,6 +10,7 @@
     <label>Buyer 360</label>
     <navType>Standard</navType>
     <tabs>Buyer_360</tabs>
+    <tabs>Account_360</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>
