@@ -98,3 +98,22 @@ The strip under the record header answers the problem the demo opens with: four 
 - Maya's three records are confirmed live from Data 360 when the page opens (same `identity` call as Buyer 360). Everyone else, every record key, product and number is Synthetic. The Sophie Laurent namesake at another firm illustrates the ambiguity guard; it is scenario data, not an org result.
 
 Deploy both with `make org-buyer360` (it now includes `account360`, `FlexiPage:Account_360` and `CustomTab:Account_360`).
+
+## Command Center tab (added 2026-12-15, art of the possible)
+
+![Command Center preview](img/command-center.png)
+
+**What it is.** A third tab in the Buyer 360 app: component `commandCenter`, page and tab `Command_Center`. It shows one rep's whole day and adds a "second brain" on top. Buyer 360 is one buyer, Account 360 is one account, Command Center is one seller's day.
+
+- *The usual command center*: calendar, Slack threads, inbox, pipeline by stage, open deals, closed won and lost.
+- *The second brain*: a morning brief of three things that matter today, each with a "How I know" trail back to the call note, message, deal or pattern it came from; an Ask box with cited answers; and five views of what the brain knows (workstreams with open loops, people, things it has learned about the rep, where attention went by week, and a memory map).
+- *Same Trust Gate*: ask "What does Energy charge Northbridge?" and the brain refuses, because pricing from another division is held back by the same policy Piper follows.
+
+**What is real.** Nothing on this tab calls an API. It is a simulation to show what the rep's world could look like.
+
+- Synthetic: the rep (Jordan Avery), every deal, message, meeting, note, pattern and number. Northbridge details match Buyer 360 and Account 360.
+- Fact: Data 360 indexes unstructured content (search index, vector and hybrid search) and serves it to Agentforce through retrievers. Sources: https://www.salesforce.com/agentforce/agentforce-and-rag/ , https://trailhead.salesforce.com/content/learn/modules/search-index-types-data-cloud-quick-look/get-to-know-search-index-types-in-data-cloud , https://developer.salesforce.com/docs/data/data-cloud-dev/guide/dc-features-overview.html and https://www.salesforce.com/blog/powering-ai-with-salesforce-data-360-unstructured-data
+- Assumption (to verify): Slack, email and calendar feeding a private memory space for each rep, and the pattern insights computed from closed deals.
+- Design: the brain obeys the same Trust Gate; a rep's notes are private to the rep.
+
+Deploy with `make org-buyer360` (it now includes `commandCenter`, `FlexiPage:Command_Center` and `CustomTab:Command_Center`). The page needs no boundary, tunnel or agent.
