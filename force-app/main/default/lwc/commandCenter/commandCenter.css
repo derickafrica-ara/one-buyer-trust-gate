@@ -107,8 +107,8 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .fcstep-h { white-space: nowrap; }
 .fcfrom .fcbtn { padding: 1px 6px; font-size: 11px; }
 .fc-right, .fcfrom { margin-left: auto; font-size: 12px; color: var(--mute); display: inline-flex; gap: 4px; }
-.fclist { display: grid; gap: 4px; }
-.fcr { border-radius: 6px; padding: 5px 8px; display: grid; gap: 2px; font-size: 13px; }
+.fclist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.fcr { border-radius: 6px; padding: 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: 13px; }
 .fcr-row { display: flex; align-items: center; gap: 8px; }
 .fcr-n { color: var(--mute); width: 10px; }
 .fcr-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
