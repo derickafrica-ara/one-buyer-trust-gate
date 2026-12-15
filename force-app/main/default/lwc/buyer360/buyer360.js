@@ -61,6 +61,7 @@ export default class Buyer360 extends LightningElement {
     tnAgentOpen = false;      // simulated Agentforce for Analytics panel on the Tableau Next tab
     journeyMode = 'maya';     // maya | group
     journeyView = 'after';    // before | after
+    doorsView = 'after';      // four front doors strip: before | after
 
     connectedCallback() {
         this.load();
@@ -467,14 +468,69 @@ export default class Buyer360 extends LightningElement {
         return (this.tg && this.tg.repOnly ? this.tg.repOnly : []).map((r, i) => ({ ...r, key: 'r' + i }));
     }
     get hasRepOnly() { return this.repOnly.length > 0; }
-    get reasons() { return this.tg && this.tg.reasons ? this.tg.reasons.join(' · ') : ''; }
+    get reasons() { return this.tg && this.tg.reasons ? this.tg.reasons.map((r) => this.clean(r)).join(' · ') : ''; }
+
+    /** A failed boundary call can carry an HTML error page; show one plain sentence instead. */
+    clean(text) {
+        const t = String(text || '');
+        if (/<[a-z!/]/i.test(t) || /boundary returned \d{3}/i.test(t)) {
+            const code = (t.match(/returned (\d{3})/) || [])[1];
+            return 'Boundary unreachable' + (code ? ' (HTTP ' + code + ')' : '') + ', so the agent fails closed to a generic greeting';
+        }
+        return t.length > 160 ? t.slice(0, 157) + '…' : t;
+    }
     get leakChip() {
         if (!this.tg || !this.tg.ok) { return null; }
         return this.tg.leakedValues + ' of ' + this.tg.heldBackValues + ' held-back values reached the agent';
     }
     get leakCls() { return 'chip ' + (this.tg && this.tg.leakedValues === 0 ? 'chip-good' : 'chip-risk'); }
-    get tgError() { return !this.tgLoading && this.tg && !this.tg.ok ? this.tg.error : null; }
+    get tgError() { return !this.tgLoading && this.tg && !this.tg.ok ? this.clean(this.tg.error) : null; }
     get sourceLabel() { return this.tg && this.tg.source === 'DataGraph' ? 'Data 360 data graph' : 'Boundary service (data graph stand-in)'; }
+
+
+    // ------------------------------------------------------------------ four front doors (the opening problem, solved)
+    handleDoorsView(e) { this.doorsView = e.currentTarget.dataset.v; }
+    get doorsAfter() { return this.doorsView === 'after'; }
+    get doorsSumCls() { return 'chip ' + (this.doorsAfter ? 'chip-good' : 'chip-dark'); }
+    get doorsBtns() {
+        return [
+            { v: 'before', label: 'Before: 4 separate Pipers', cls: 'seg' + (this.doorsView === 'before' ? ' seg-on' : '') },
+            { v: 'after', label: 'With Buyer 360', cls: 'seg' + (this.doorsView === 'after' ? ' seg-on' : '') }
+        ];
+    }
+    get doorsHeadline() {
+        return this.doorsAfter ? 'Every Piper greets the same Maya' : 'Four Pipers, four strangers';
+    }
+    get doorsSummary() {
+        if (!this.doorsAfter) { return '1 buyer · 4 sites · 0 shared context · 2 cold emails'; }
+        const leak = this.tg && this.tg.ok ? this.tg.leakedValues + ' of ' + this.tg.heldBackValues + ' held-back values reached an agent' : 'Trust Gate checking';
+        return '1 unified profile · 4 Pipers read it · ' + leak;
+    }
+    get doors() {
+        const live = this.tg && this.tg.mode;
+        const energyStatus = live === 'PERSONALIZED' ? 'Personalized greeting' : live === 'GENERIC' ? 'Generic greeting (fail closed)' : 'Checking…';
+        const energyCls = live === 'PERSONALIZED' ? 'door-st st-good' : live === 'GENERIC' ? 'door-st st-warn' : 'door-st st-mute';
+        const held = this.tg && this.tg.ok ? this.tg.heldBack.length + ' facts held back by the Trust Gate' : 'Held back: deal values, Ratings items';
+        const after = [
+            { key: 'RATINGS', site: 'Ratings', st: 'Knows Maya', stCls: 'door-st st-good',
+              knows: 'Recent chat: ratings research for a credit portfolio', guard: 'Never says: rating opinions or pending actions', synth: true },
+            { key: 'MI', site: 'Market Intelligence', st: 'Knows Maya', stCls: 'door-st st-good',
+              knows: 'Lead arrived with the Ratings chat; RatingsDirect opportunity open', guard: 'Never says: deal amount or discount', synth: true },
+            { key: 'ENERGY', site: 'Energy (Platts)', you: true, st: energyStatus, stCls: energyCls,
+              knows: 'Her firm’s Platts Oil subscription, 18 of 20 seats in use', guard: held, live: true },
+            { key: 'INDICES', site: 'Dow Jones Indices', st: 'Knows Maya', stCls: 'door-st st-good',
+              knows: 'Read the S&P GSCI Crude Oil factsheet', guard: 'Next step: benchmark licensing is open whitespace', synth: true }
+        ];
+        const before = [
+            { key: 'RATINGS', site: 'Ratings', st: 'Stranger', knows: 'New lead, no history' },
+            { key: 'MI', site: 'Market Intelligence', st: 'Stranger', knows: 'Lead re-keyed by hand; the chat is lost' },
+            { key: 'ENERGY', site: 'Energy (Platts)', you: true, st: 'Stranger', knows: 'Doesn’t know her firm is a Platts customer' },
+            { key: 'INDICES', site: 'Dow Jones Indices', st: 'Stranger', knows: 'No record of her at all' }
+        ].map((d) => ({ ...d, stCls: 'door-st st-bad', guard: 'Sees only its own org' }));
+        return (this.doorsAfter ? after : before).map((d) => ({
+            ...d, cls: 'door' + (this.doorsAfter ? ' door-on' : ' door-off') + (d.you ? ' door-you' : '')
+        }));
+    }
 
     // ------------------------------------------------------------------ agents (sales = rep-facing, buyer = Platts SDR)
     chatOf(e) { return e.currentTarget.dataset.agent === 'sales' ? 'sales' : 'buyer'; }

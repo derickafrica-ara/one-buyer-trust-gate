@@ -66,7 +66,7 @@ If a check fails:
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Header and the one-line strip | "Remember the problem: siloed data, so buyers we already serve start cold. In discovery, your sales leaders asked for one screen to fix it. Here it is, live in a Salesforce org, laid out like any Salesforce record page." |
+| 0:00 | Header and the *Four front doors* strip (toggle *Before: 4 separate Pipers*, then *With Buyer 360*) | "Remember the problem: four Pipers, four strangers. Here is what each site's Piper knows about Maya now, and what it will never say. The Energy door is live: the Trust Gate decides the greeting." |
 | 0:20 | Unified Profile | "Three records, one per brand, on the left. Data 360 identity resolution in the middle. One unified profile on the right. Exact email alone would have left her as two people." |
 | 0:45 | Journey tab: *Before: silos*, then *After: unified*, then *Buying group* | "Before: four brands, four strangers. After: one journey, steps 1 to 7, with the two joins Salesforce adds. And her colleagues roll up to the same account." |
 | 1:10 | Agentforce Sales Agent: *Brief me on Maya* | "The rep asks the sales agent for a brief." Wait for the live reply. Then *What is the MI deal worth?*: "Even the rep's own agent only knows the name of what is held back." |
@@ -75,3 +75,13 @@ If a check fails:
 | 2:45 | Footer | "This is the rep's view. Piper reads mapped Individual fields. Same identity, same policy, two read paths." |
 
 Before the panel: open the tab once to warm it up, then click **New chat** on both agent cards.
+
+## Four front doors (added 2026-12-14)
+
+The strip under the record header answers the problem the demo opens with: four Piper agents, one per division website, that each see only their own org. Each door shows the site's Piper, whether it recognizes Maya, what it knows and what it will never say. *Before: 4 separate Pipers* shows them as strangers; *With Buyer 360* shows the shared view.
+
+- The Energy door is live: its greeting follows the Trust Gate's mode (PERSONALIZED or GENERIC, fail closed) and its held-back count comes from the gate.
+- The Ratings, MI and Indices doors are Synthetic (blue dot): this org runs one Piper stand-in, the Platts SDR agent.
+- That each Piper reads only the approved fields Data 360 publishes for its site is an Assumption to verify with Qualified (Piper reads Individual DMO fields, not the data graph).
+- A failed boundary call now shows one plain sentence ("Boundary unreachable, so the agent fails closed to a generic greeting") instead of the raw HTML error page.
+- The profile panel is light, like a standard highlights panel.
