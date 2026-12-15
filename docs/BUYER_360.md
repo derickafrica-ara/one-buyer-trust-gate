@@ -116,4 +116,17 @@ Deploy both with `make org-buyer360` (it now includes `account360`, `FlexiPage:A
 - Assumption (to verify): Slack, email and calendar feeding a private memory space for each rep, and the pattern insights computed from closed deals.
 - Design: the brain obeys the same Trust Gate; a rep's notes are private to the rep.
 
+**How it would be built (sub-tab *How it's built*).** A proposed architecture for S&P, laid out like a personal second brain's own build diagram, with each part replaced by the Salesforce or enterprise product that would do the job. *Show what each box replaces* names the original part. Lenses light up one concern at a time (Data in, Agent runs, Guardrails, Evals).
+
+| Layer | Proposed for S&P | Replaces | Tag |
+| --- | --- | --- | --- |
+| Where the rep works | Command Center (Lightning app page), Ask as an Agentforce employee agent in Salesforce and Slack, approvals through Flow and Tasks | Viewer pages, Ask panel, write controls | Built (the page); Fact (products) |
+| Platform | Agentforce 360 Platform (Atlas Reasoning Engine, open model layer), Einstein Trust Layer plus the Trust Gate | Local server and its read-only rules | Fact; Trust Gate built in this repo |
+| Agent runs | Morning brief, things learned, open loops, tasks, Ask, built with Agentforce, Prompt Builder and Flow | Scheduled and on-demand AI runs | Assumption for brief, learned and loops |
+| Memory | Data 360 (unified profile, data graph, vector and hybrid search index), a private rep memory space, connectors and MuleSoft | Index, app data, indexer and scheduled jobs | Fact; rep memory is an Assumption |
+| Sources | Sales Cloud, Slack, email and calendar through Einstein Activity Capture, Snowflake by Zero Copy, Informatica MDM, agent metadata | Notes vault, Slack, task list, skills | Fact; Slack feed and Snowflake wiring are Assumptions |
+| Evals | Agentforce Testing Center, the Trust Gate evals already in CI | Acceptance checks, eval harnesses | Fact; CI evals built in this repo |
+
+Sources for the product Facts: Agentforce Testing Center, https://www.salesforce.com/news/press-releases/2024/11/20/agentforce-testing-center-announcement/ ; Einstein Activity Capture, https://trailhead.salesforce.com/content/learn/modules/email-and-calendar-integrations-quick-look/learn-about-email-and-calendar-integration-tools ; Data 360 search index and retrievers, links above. The wiring between them for this use is an Assumption to verify in discovery.
+
 Deploy with `make org-buyer360` (it now includes `commandCenter`, `FlexiPage:Command_Center` and `CustomTab:Command_Center`). The page needs no boundary, tunnel or agent.

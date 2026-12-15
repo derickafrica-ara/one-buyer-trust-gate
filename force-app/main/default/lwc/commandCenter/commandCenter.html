@@ -267,6 +267,47 @@
                         <p class="legend">quiet<i class="hc hc-0"></i><i class="hc hc-1"></i><i class="hc hc-2"></i><i class="hc hc-3"></i><i class="hc hc-4"></i>hot</p>
                     </template>
 
+                    <template lwc:if={isArch}>
+                        <p class="tabhead"><b>How this would be <span class="grad">built for S&amp;P</span></b><span class="muted">A proposal. Every part of the simulation above, mapped to the product that would do the job.</span></p>
+                        <div class="abar">
+                            <div class="lenses">
+                                <template for:each={lenses} for:item="l">
+                                    <button key={l.v} class={l.cls} data-v={l.v} onclick={handleLens}>{l.label}</button>
+                                </template>
+                            </div>
+                            <button class="link" onclick={handleWas}>{wasLabel}</button>
+                        </div>
+                        <div class="arch">
+                            <template for:each={arch} for:item="r">
+                                <div key={r.key} class="alayer">
+                                    <div class={r.cls}>
+                                        <p class="akick">{r.kicker}</p>
+                                        <div class="aboxes">
+                                            <template for:each={r.boxes} for:item="b">
+                                                <div key={b.key} class={b.cls}>
+                                                    <p class="abox-h"><b>{b.title}</b><i class={b.tcls} title={b.tagLabel}></i></p>
+                                                    <p class="abox-s">{b.sub}</p>
+                                                    <template lwc:if={showWas}><p class="abox-w">{b.wasText}</p></template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <template lwc:if={r.hasFlow}>
+                                        <p class="aflows">
+                                            <template for:each={r.flow} for:item="f">
+                                                <span key={f.key} class={f.cls}><i>{f.arrow}</i>{f.text}</span>
+                                            </template>
+                                        </p>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                        <p class="legend">
+                            <template for:each={archTags} for:item="t"><span key={t.key} class="alegend"><i class={t.cls}></i>{t.label}</span></template>
+                        </p>
+                        <p class="muted">Product names are Facts. How they are wired together for a rep's second brain is an Assumption to verify in discovery, starting with Slack and email feeds and the private memory space for each rep.</p>
+                    </template>
+
                     <template lwc:if={isMap}>
                         <div class="map">
                             <svg viewBox="0 0 770 345" role="img" aria-label="Memory map: you, your workstreams, the people in them and your patterns">

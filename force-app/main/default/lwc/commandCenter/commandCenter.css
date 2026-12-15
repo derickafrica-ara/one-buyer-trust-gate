@@ -77,8 +77,8 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .page { display: grid; grid-template-columns: 330px minmax(0, 1fr) 350px; gap: 12px; align-items: start; }
 .col { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; align-content: start; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
-.card-h { display: flex; align-items: center; gap: 10px; }
-.card-t { flex: 1 1 auto; min-width: 0; }
+.card-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card-t { flex: 1 1 200px; min-width: 0; }
 .card-t h2 { font-size: 16px; line-height: 1.2; }
 .card-t p { font-size: 13px; color: var(--mute); }
 .brain { border-top: 3px solid var(--brain); }
@@ -165,7 +165,7 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .dots i:nth-child(3) { animation-delay: .4s; }
 
 /* brain tabs */
-.tabs { flex: 0 0 auto; display: flex; border: 1px solid #c9c9c9; border-radius: 6px; overflow: hidden; }
+.tabs { flex: 0 0 auto; margin-left: auto; display: flex; border: 1px solid #c9c9c9; border-radius: 6px; overflow: hidden; }
 .tab { border: 0; background: #fff; padding: 5px 11px; font-size: 13px; font-weight: 600; border-left: 1px solid #c9c9c9; }
 .tab:first-child { border-left: 0; }
 .tab-on { background: var(--ink); color: #fff; }
@@ -225,6 +225,43 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .heat-note { color: var(--mute); padding-left: 8px; }
 .heat-cold { color: var(--red); font-weight: 600; }
 .legend .hc { width: 16px; height: 12px; border-radius: 3px; }
+
+/* how it would be built */
+.abar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lenses { display: flex; border: 1px solid var(--brain-line); border-radius: 99px; padding: 3px; gap: 2px; }
+.lens { border: 0; background: none; border-radius: 99px; padding: 4px 14px; font-size: 13px; font-weight: 600; }
+.lens-on { background: linear-gradient(90deg, var(--brain), #3aa6b9); color: #fff; }
+.arch { display: grid; gap: 0; }
+.alayer { display: grid; }
+.arow { display: grid; gap: 6px; }
+.arow-group { border: 1.5px dashed var(--brain); background: var(--brain-bg); border-radius: 12px; padding: 8px 10px 10px; }
+.akick { font-size: 10.5px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.arow-group .akick { color: var(--brain); }
+.aboxes { display: flex; gap: 8px; }
+.abox { flex: 1 1 0; min-width: 0; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 10px; padding: 8px 12px; display: grid; gap: 3px; align-content: start; transition: opacity .2s; }
+.abox-wide { flex-grow: 1.6; }
+.abox-front { border-left-color: var(--brain); }
+.abox-platform { border-left-color: var(--ink); }
+.abox-runs { border-left-color: var(--brain); }
+.abox-store { border-left-color: #b9770e; }
+.abox-source { border-left-color: #d2691e; }
+.abox-evals { border-left-color: var(--good); }
+.abox-dim { opacity: .28; }
+.abox-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; line-height: 1.2; }
+.abox-s { font-size: 12.5px; color: #444; line-height: 1.35; }
+.abox-w { font-size: 11.5px; color: var(--brain); font-weight: 600; }
+.atag { flex: 0 0 auto; display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.atag-F { background: var(--good); }
+.atag-A { background: #d49a00; }
+.atag-B { background: var(--ink); }
+.aflows { display: flex; justify-content: center; gap: 28px; padding: 5px 0; }
+.aflow { font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: #2a8f7f; }
+.aflow i { font-size: 15px; line-height: 1; }
+.aflow-agents { color: var(--brain); }
+.aflow-write { color: #c2376b; }
+.alegend { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+.arow-evals, .arow-source { margin-top: 0; }
+.alayer:last-child { margin-top: 10px; }
 
 /* memory map */
 .map { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; align-items: stretch; }

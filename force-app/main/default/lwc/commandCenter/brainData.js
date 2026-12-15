@@ -221,3 +221,50 @@ export const HONEST = [
     { key: 'f3', tag: 'Assumption', text: 'Slack, email and calendar feeding a private memory space for each rep, and the pattern insights. To verify in discovery.' },
     { key: 'f4', tag: 'Design', text: 'The brain obeys the same Trust Gate as Piper. A rep\'s notes stay private to the rep: managers see pipeline, not memory.' }
 ];
+
+// "How it would be built": a proposed architecture for S&P. Each box names the Salesforce or enterprise product
+// that would do the job, and "was" names the part of a personal second brain (notes app, local server, AI runs)
+// it replaces. Product names are Facts; the wiring for this use is an Assumption to verify in discovery.
+// lens: which lenses light the box up. tag: F = product exists (Fact), A = Assumption, B = built in this repo.
+export const ARCH_LENSES = [
+    { v: 'all', label: 'Everything' },
+    { v: 'data', label: 'Data in' },
+    { v: 'agents', label: 'Agent runs' },
+    { v: 'guard', label: 'Guardrails' },
+    { v: 'evals', label: 'Evals' }
+];
+export const ARCH = [
+    { key: 'front', kicker: 'Where the rep works', tone: 'front', boxes: [
+        { key: 'a1', title: 'Command Center', sub: 'Lightning app page in Sales Cloud. This tab.', was: 'Viewer pages', tag: 'B', lens: ['data'] },
+        { key: 'a2', title: 'Ask, in Salesforce and Slack', sub: 'Agentforce employee agent. Answers cite the record or message they came from.', was: 'Ask panel', tag: 'F', lens: ['agents'] },
+        { key: 'a3', title: 'Approve and correct', sub: 'Flow and Tasks: tick a loop, approve a draft, thumbs up or down. Nothing is sent without the rep.', was: 'Write controls', tag: 'F', lens: ['guard'] }
+    ], flow: [ { key: 'f1', dir: 'down', kind: 'agents', text: 'questions and approvals' }, { key: 'f2', dir: 'up', kind: 'data', text: 'the page and the answers' } ] },
+    { key: 'platform', kicker: 'Platform', tone: 'platform', boxes: [
+        { key: 'b1', title: 'Agentforce 360 Platform', sub: 'Atlas Reasoning Engine plans each run. Open model layer: Claude by default, GPT as challenger.', was: 'Local server', tag: 'F', lens: ['agents'], wide: true },
+        { key: 'b2', title: 'Einstein Trust Layer + Trust Gate', sub: 'Every prompt and answer passes through. The Trust Gate policy is the same one Piper follows: 4 fields shared, pricing held back.', was: 'Read-only, never-leave-the-vault rules', tag: 'B', lens: ['guard'], wide: true }
+    ], flow: [ { key: 'f1', dir: 'down', kind: 'agents', text: 'starts each run' } ] },
+    { key: 'runs', kicker: 'Agent runs · Agentforce, Prompt Builder and Flow', tone: 'runs', group: true, boxes: [
+        { key: 'c1', title: 'Morning brief', sub: 'Every morning. Reads calendar, Slack and deals.', was: "Today's thought", tag: 'A', lens: ['agents'] },
+        { key: 'c2', title: 'Things learned', sub: 'Weekly. Closed deals and calendar. No write tools.', was: 'Ten things', tag: 'A', lens: ['agents'] },
+        { key: 'c3', title: 'Open loops', sub: 'After each call or meeting. Proposes tasks.', was: 'Open loops', tag: 'A', lens: ['agents'] },
+        { key: 'c4', title: 'Tasks', sub: 'On click. Writes Salesforce Tasks the rep approved.', was: 'Task list sync', tag: 'F', lens: ['agents', 'guard'] },
+        { key: 'c5', title: 'Ask', sub: 'When the rep asks. Retriever only, read only.', was: 'Ask', tag: 'F', lens: ['agents', 'guard'] }
+    ], flow: [ { key: 'f1', dir: 'up', kind: 'data', text: 'grounding, through retrievers' }, { key: 'f2', dir: 'down', kind: 'write', text: 'approved write-backs' } ] },
+    { key: 'memory', kicker: 'Memory', tone: 'store', boxes: [
+        { key: 'd1', title: 'Data 360', sub: 'Unified profile and data graph, plus a search index (vector and hybrid) over notes, messages and transcripts.', was: 'Index', tag: 'F', lens: ['data'], wide: true },
+        { key: 'd2', title: 'Rep memory', sub: 'A private space per rep in Data 360: learned patterns, open loops, feedback. Managers see pipeline, not memory.', was: 'App data', tag: 'A', lens: ['data', 'guard'] },
+        { key: 'd3', title: 'Connectors and MuleSoft', sub: 'Data 360 connectors and MuleSoft APIs load and refresh the sources on a schedule.', was: 'Indexer and scheduled jobs', tag: 'F', lens: ['data'] }
+    ], flow: [ { key: 'f1', dir: 'up', kind: 'data', text: 'data in' } ] },
+    { key: 'sources', kicker: 'Sources', tone: 'source', boxes: [
+        { key: 'e1', title: 'Sales Cloud', sub: 'Deals, tasks, activities, call notes. One org per division.', was: 'Notes vault', tag: 'F', lens: ['data'] },
+        { key: 'e2', title: 'Slack', sub: 'Deal rooms and direct messages the rep is in.', was: 'Slack', tag: 'A', lens: ['data'] },
+        { key: 'e3', title: 'Email and calendar', sub: 'Gmail or Outlook, through Einstein Activity Capture.', was: 'Calendar gaps', tag: 'F', lens: ['data'] },
+        { key: 'e4', title: 'Snowflake + Informatica MDM', sub: 'Entitlements and usage by Zero Copy. Golden company record.', was: 'Reference notes', tag: 'A', lens: ['data'] },
+        { key: 'e5', title: 'Agent metadata', sub: 'Topics, actions and prompt templates, in source control.', was: 'Skills and plugins', tag: 'F', lens: ['agents'] }
+    ] },
+    { key: 'evals', kicker: 'Evals', tone: 'evals', boxes: [
+        { key: 'g1', title: 'Agentforce Testing Center', sub: 'Batch tests for every agent run before it ships and after every change.', was: 'Acceptance checks', tag: 'F', lens: ['evals'], wide: true },
+        { key: 'g2', title: 'Trust Gate evals in CI', sub: 'The repo already runs 48 adversarial prompts and a payload leak check on every push. The same harness covers the brain.', was: 'Eval harnesses', tag: 'B', lens: ['evals', 'guard'], wide: true }
+    ] }
+];
+export const ARCH_TAGS = { F: 'Fact: product exists', A: 'Assumption to verify', B: 'Built in this repo' };

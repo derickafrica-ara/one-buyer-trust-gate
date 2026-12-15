@@ -1,6 +1,6 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import { REP, KPIS, SOURCES, BRIEF, CALENDAR, UPNEXT, SLACK, MAIL, STAGES, DEALS, CLOSED, STREAMS, PEOPLE, PERSONA, KINDS, HEAT, HEAT_WEEKS,
+import { REP, KPIS, SOURCES, BRIEF, CALENDAR, UPNEXT, SLACK, MAIL, STAGES, DEALS, CLOSED, STREAMS, PEOPLE, PERSONA, KINDS, HEAT, HEAT_WEEKS, ARCH, ARCH_LENSES, ARCH_TAGS,
     MAP_NODES, MAP_EDGES, ASKS, ASK_FALLBACK, HONEST } from './brainData';
 
 const TABS = [
@@ -8,7 +8,8 @@ const TABS = [
     { v: 'people', label: 'People' },
     { v: 'persona', label: 'About you' },
     { v: 'heat', label: 'Attention' },
-    { v: 'map', label: 'Memory map' }
+    { v: 'map', label: 'Memory map' },
+    { v: 'arch', label: 'How it\u2019s built' }
 ];
 const TAG_CLS = { Synthetic: 'ftag ftag-synth', Fact: 'ftag ftag-fact', Assumption: 'ftag ftag-assume', Design: 'ftag ftag-design' };
 
@@ -32,6 +33,8 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
     thinking = false;
     fallback = false;
     ticked = {};
+    lens = 'all';
+    showWas = false;
     votes = {};
     _timer;
 
@@ -229,6 +232,29 @@ export default class CommandCenter extends NavigationMixin(LightningElement) {
         return { label: n.label, kind, note: n.note, links: `${this.linked.size - 1} linked memories` };
     }
     handleNode(e) { this.node = e.currentTarget.dataset.id; }
+
+    // ---------- how it would be built
+    get isArch() { return this.tab === 'arch'; }
+    get lenses() { return ARCH_LENSES.map((l) => ({ ...l, cls: `lens${this.lens === l.v ? ' lens-on' : ''}` })); }
+    get wasLabel() { return this.showWas ? 'Hide what each box replaces' : 'Show what each box replaces'; }
+    get arch() {
+        return ARCH.map((row) => ({
+            ...row,
+            cls: `arow arow-${row.tone}${row.group ? ' arow-group' : ''}`,
+            hasFlow: !!row.flow,
+            flow: (row.flow || []).map((f) => ({ ...f, cls: `aflow aflow-${f.kind}`, arrow: f.dir === 'up' ? '\u2191' : '\u2193' })),
+            boxes: row.boxes.map((b) => {
+                const lit = this.lens === 'all' || b.lens.includes(this.lens);
+                return {
+                    ...b, tagLabel: ARCH_TAGS[b.tag], tcls: `atag atag-${b.tag}`, wasText: `Replaces: ${b.was}`,
+                    cls: `abox abox-${row.tone}${b.wide ? ' abox-wide' : ''}${lit ? '' : ' abox-dim'}`
+                };
+            })
+        }));
+    }
+    get archTags() { return Object.keys(ARCH_TAGS).map((k) => ({ key: k, label: ARCH_TAGS[k], cls: `atag atag-${k}` })); }
+    handleLens(e) { this.lens = e.currentTarget.dataset.v; }
+    handleWas() { this.showWas = !this.showWas; }
 
     // ---------- footer + navigation
     get honest() { return HONEST.map((h) => ({ ...h, cls: TAG_CLS[h.tag] })); }
