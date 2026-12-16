@@ -1,0 +1,163 @@
+# S&P One Buyer Revenue: Data 360 semantic model (Tableau Semantics) for Tableau Next and Agentforce.
+# Source of truth for scripts/semantic/build_model.py and docs/SEMANTIC_MODEL.md.
+# All data behind it is Synthetic (trustgate/revenue_synth.py + scripts/org/load_synthetic.py).
+#
+# Each object lists candidate DMO API names; each field lists candidate DMO field API names.
+# The builder keeps the first candidate that answers a Data 360 SQL probe in the org, so the
+# spec survives small naming differences between data kit versions.
+# Expressions use {Object.field} placeholders; the builder swaps in the model's real references.
+
+model:
+  apiName: SP_One_Buyer_Revenue
+  label: "S&P One Buyer Revenue"
+  description: >-
+    One governed view of pipeline, wins, Piper-sourced demand and service across the four S&P
+    division orgs (Ratings, Market Intelligence, Energy, Indices), joined to the unified buyer from
+    identity resolution. Synthetic demo data.
+  category: Sales
+  dataspace: default
+
+objects:
+  Account:
+    label: Firm (Account)
+    dmo: [ssot__Account__dlm]
+    fields:
+      id: [ssot__Id__c]
+      name: [ssot__Name__c]
+  Opportunity:
+    label: Opportunity
+    dmo: [ssot__Opportunity__dlm]
+    fields:
+      id: [ssot__Id__c]
+      name: [ssot__Name__c]
+      account_id: [ssot__AccountId__c]
+      campaign_id: [ssot__CampaignId__c, ssot__PrimaryCampaignId__c, ssot__MarketingCampaignId__c]
+      amount: [ssot__TotalAmount__c, ssot__Amount__c]
+      stage: [ssot__OpportunityStage__c, ssot__StageName__c, ssot__OpportunityStageName__c]
+      close_date: [ssot__CloseDate__c]
+      is_won: [ssot__IsWon__c]
+      is_closed: [ssot__IsClosed__c]
+      probability: [ssot__ProbabilityPct__c, ssot__Probability__c, ssot__WinProbabilityPercent__c]
+      lead_source: [ssot__LeadSource__c, ssot__LeadSourceId__c]
+      type: [ssot__OpportunityType__c, ssot__Type__c, ssot__OpportunityTypeId__c]
+  Campaign:
+    label: Campaign (division site or field motion)
+    dmo: [ssot__Campaign__dlm, ssot__MarketingCampaign__dlm]
+    fields:
+      id: [ssot__Id__c]
+      name: [ssot__Name__c]
+      budgeted_cost: [ssot__BudgetedCostAmount__c, ssot__BudgetedCost__c]
+      actual_cost: [ssot__ActualCostAmount__c, ssot__ActualCost__c]
+  Lead:
+    label: Lead (captured by Piper)
+    dmo: [ssot__Lead__dlm]
+    fields:
+      id: [ssot__Id__c]
+      company: [ssot__CompanyName__c, ssot__Company__c]
+      status: [ssot__LeadStatus__c, ssot__Status__c, ssot__LeadStatusId__c]
+      lead_source: [ssot__LeadSource__c, ssot__LeadSourceId__c]
+      rating: [ssot__LeadRating__c, ssot__Rating__c, ssot__LeadRatingId__c]
+      created: [ssot__CreatedDate__c]
+  Case:
+    label: Service case
+    dmo: [ssot__Case__dlm]
+    fields:
+      id: [ssot__Id__c]
+      account_id: [ssot__AccountId__c]
+      status: [ssot__CaseStatus__c, ssot__Status__c, ssot__CaseStatusId__c]
+      type: [ssot__CaseType__c, ssot__Type__c, ssot__CaseTypeId__c]
+      priority: [ssot__CasePriority__c, ssot__Priority__c, ssot__CasePriorityId__c]
+      created: [ssot__CreatedDate__c]
+  AccountContact:
+    label: Firm contact (one per division record)
+    dmo: [ssot__AccountContact__dlm]
+    fields:
+      id: [ssot__Id__c]
+      account_id: [ssot__AccountId__c]
+      individual_id: [ssot__IndividualId__c, ssot__ContactId__c]
+  Individual:
+    label: Buyer record (per division org)
+    dmo: [ssot__Individual__dlm]
+    fields:
+      id: [ssot__Id__c]
+      first_name: [ssot__FirstName__c]
+      last_name: [ssot__LastName__c]
+  UnifiedLink:
+    label: Identity link (Trust Gate Tuned ruleset)
+    dmo: [UnifiedLinkssotIndividualTgtn__dlm]
+    fields:
+      source_id: [SourceRecordId__c, ssot__SourceRecordId__c]
+      unified_id: [UnifiedRecordId__c, ssot__UnifiedRecordId__c]
+  UnifiedIndividual:
+    label: Unified buyer (Trust Gate Tuned ruleset)
+    dmo: [UnifiedssotIndividualTgtn__dlm]
+    fields:
+      id: [ssot__Id__c]
+      first_name: [ssot__FirstName__c]
+      last_name: [ssot__LastName__c]
+
+relationships:   # left many -> right one
+  - {left: Opportunity.account_id,    right: Account.id,           label: Opportunity belongs to firm}
+  - {left: Opportunity.campaign_id,   right: Campaign.id,          label: Opportunity sourced by campaign}
+  - {left: Case.account_id,           right: Account.id,           label: Case raised by firm}
+  - {left: AccountContact.account_id, right: Account.id,           label: Contact works at firm}
+  - {left: AccountContact.individual_id, right: Individual.id,     label: Contact is a buyer record}
+  - {left: UnifiedLink.source_id,     right: Individual.id,        label: Buyer record resolves to}
+  - {left: UnifiedLink.unified_id,    right: UnifiedIndividual.id, label: Unified buyer}
+
+# Division and channel travel in standard fields as "<Channel> · <Division>" (see revenue_synth.py).
+calculated_dimensions:
+  - {apiName: Opp_Division, label: Division, dataType: Text,
+     expression: 'SPLIT({Opportunity.lead_source}, " · ", 2)',
+     description: Selling division, from the lead source on the opportunity.}
+  - {apiName: Opp_Channel, label: Channel, dataType: Text,
+     expression: 'SPLIT({Opportunity.lead_source}, " · ", 1)',
+     description: "Piper, Field, Event or Partner."}
+  - {apiName: Lead_Division, label: Lead division, dataType: Text,
+     expression: 'SPLIT({Lead.lead_source}, " · ", 2)',
+     description: Which division website's Piper captured the lead.}
+  - {apiName: Deal_Size_Band, label: Deal size band, dataType: Text,
+     expression: 'IF {Opportunity.amount} >= 500000 THEN "Large (500K+)" ELSEIF {Opportunity.amount} >= 150000 THEN "Mid (150-500K)" ELSE "Small (<150K)" END',
+     description: Bands for executive views.}
+
+calculated_measurements:
+  - {apiName: Open_Pipeline, label: Open pipeline, dataType: Currency, aggregationType: Sum, directionality: Up,
+     expression: 'SUM(IF NOT {Opportunity.is_closed} THEN {Opportunity.amount} END)',
+     description: Amount on opportunities not yet closed.}
+  - {apiName: Weighted_Pipeline, label: Weighted pipeline, dataType: Currency, aggregationType: Sum, directionality: Up,
+     expression: 'SUM(IF NOT {Opportunity.is_closed} THEN {Opportunity.amount} * {Opportunity.probability} / 100 END)',
+     description: Open pipeline times stage probability.}
+  - {apiName: Won_Revenue, label: Won revenue, dataType: Currency, aggregationType: Sum, directionality: Up,
+     expression: 'SUM(IF {Opportunity.is_won} THEN {Opportunity.amount} END)',
+     description: Amount on Closed Won opportunities.}
+  - {apiName: Win_Rate, label: Win rate, dataType: Percentage, aggregationType: UserAgg, directionality: Up,
+     expression: 'SUM(IF {Opportunity.is_won} THEN 1 ELSE 0 END) / SUM(IF {Opportunity.is_closed} THEN 1 ELSE 0 END)',
+     description: Won over closed, by count.}
+  - {apiName: Avg_Deal_Size, label: Average deal size, dataType: Currency, aggregationType: UserAgg, directionality: Up,
+     expression: 'AVG(IF {Opportunity.is_won} THEN {Opportunity.amount} END)',
+     description: Average amount of won opportunities.}
+  - {apiName: Piper_Pipeline, label: Piper-sourced pipeline, dataType: Currency, aggregationType: Sum, directionality: Up,
+     expression: 'SUM(IF STARTSWITH({Opportunity.lead_source}, "Piper") AND NOT {Opportunity.is_closed} THEN {Opportunity.amount} END)',
+     description: Open pipeline that started as a Piper conversation.}
+  - {apiName: Divisions_Per_Firm, label: Divisions per firm (cross-sell depth), dataType: Number, aggregationType: UserAgg, directionality: Up,
+     expression: 'COUNTD(IF {Opportunity.is_won} THEN {Opportunity.account_id} + "|" + SPLIT({Opportunity.lead_source}, " · ", 2) END) / COUNTD(IF {Opportunity.is_won} THEN {Opportunity.account_id} END)',
+     description: Average number of divisions each paying firm buys from. The One Buyer goal is to raise it.}
+  - {apiName: Lead_Conversion_Rate, label: Piper lead conversion rate, dataType: Percentage, aggregationType: UserAgg, directionality: Up,
+     expression: 'SUM(IF {Lead.status} = "Closed - Converted" THEN 1 ELSE 0 END) / SUM(IF STARTSWITH({Lead.status}, "Closed") THEN 1 ELSE 0 END)',
+     description: Converted over closed Piper leads.}
+  - {apiName: Open_Cases, label: Open cases, dataType: Number, aggregationType: UserAgg, directionality: Down,
+     expression: 'SUM(IF {Case.status} != "Closed" THEN 1 ELSE 0 END)',
+     description: Service cases not yet closed.}
+  - {apiName: Records_Per_Buyer, label: Records per unified buyer, dataType: Number, aggregationType: UserAgg, directionality: Down,
+     expression: 'COUNTD({UnifiedLink.source_id}) / COUNTD({UnifiedLink.unified_id})',
+     description: How many division records identity resolution folded into one buyer.}
+
+metrics:   # Tableau Next metrics (time-based KPIs) on top of the measurements
+  - {apiName: Open_Pipeline_Metric, label: Open pipeline, measurement: Open_Pipeline, time: Opportunity.close_date,
+     filters_by: [Opp_Division, Opp_Channel]}
+  - {apiName: Won_Revenue_Metric, label: Won revenue, measurement: Won_Revenue, time: Opportunity.close_date,
+     filters_by: [Opp_Division, Opp_Channel]}
+  - {apiName: Win_Rate_Metric, label: Win rate, measurement: Win_Rate, time: Opportunity.close_date,
+     filters_by: [Opp_Division, Opp_Channel]}
+  - {apiName: Piper_Pipeline_Metric, label: Piper-sourced pipeline, measurement: Piper_Pipeline, time: Opportunity.close_date,
+     filters_by: [Opp_Division]}

@@ -1,4 +1,4 @@
-.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 org-sales-agent boundary-restart boundary-diag panel-check
+.PHONY: setup demo test eval eval-claude sync-policy check docker org-up org-down org-deploy org-agent org-check org-test org-buyer360 org-sales-agent boundary-restart boundary-diag panel-check org-revenue-data org-semantic-model
 
 PY ?= python3
 # sf CLI alias of the target org; override with: make org-check ORG=myalias
@@ -88,3 +88,9 @@ boundary-diag:    ## why the org can't reach the boundary: local health, tunnel 
 
 panel-check:      ## panel-day go/no-go: boundary, tunnel, token, org login, live org checks, Jack (QUICK=1 skips the org)
 	@ORG=$(ORG) bash scripts/panel_check.sh
+
+org-revenue-data: ## load synthetic campaigns, opportunities, Piper leads and cases (for the semantic model)
+	$(BIN)/python scripts/semantic/load_revenue.py --org $(ORG)
+
+org-semantic-model: ## build the S&P One Buyer Revenue semantic model in Data 360 (Tableau Semantics API)
+	$(BIN)/python scripts/semantic/build_model.py --org $(ORG)
