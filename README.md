@@ -2,19 +2,38 @@
 
 ![Your AI agent just greeted the wrong Maya Chen. Trust Gate makes Data 360 and Agentforce prove who the buyer is before the agent says a word.](docs/media/hero.jpg)
 
-### Your customers know one S&P. Your AI treats them like four strangers.
+### One buyer, four front doors.
 
-Salesforce gives every S&P website the same view of the same customer. This repo proves it can do that without ever greeting the wrong one.
+Your customers know one S&P. Today, your AI treats them like four strangers. Salesforce can give every S&P website the same view of the same customer. This repo proves it can do that without ever greeting the wrong one.
 
-## The scenario
+## The customer problem
 
-S&P Global sells data and analytics to banks, asset managers and energy traders. It runs four divisions, each with its own website and its own Salesforce org: **Ratings**, **Market Intelligence**, **Energy (Platts)** and **Indices**. An AI sales agent (Piper, from Qualified) answers visitors on each site.
+S&P Global sells data and analytics to banks, asset managers and energy traders. It runs four divisions, each with its own website and its own Salesforce org: **Ratings**, **Market Intelligence**, **Energy (Platts)** and **Indices**. An AI sales agent (Piper, from Qualified) answers visitors on each site. None of the four can see what the others already know about the same buyer, so S&P pays to re-introduce itself to customers it already has.
 
-Today, each division sees only its own slice of a buyer. Maya Chen at Northbridge Financial Group researches a credit rating on Monday and asks about oil benchmarks on Wednesday, and the Energy site treats her like a stranger. Two divisions may chase her at once.
+| | The problem in one line | Tag |
+| --- | --- | --- |
+| **$12M to $15M** | of pipeline a year starts cold with a buyer another division already serves | Assumption: working estimate |
+| **3 in 10** | qualified chats come from accounts another S&P division already knows | Assumption |
+| **4 times a stranger** | Maya visits four S&P sites and each Piper greets her as new | Synthetic: Maya's week |
+| **4 Pipers, 0 shared memory** | each division's agent sees only its own org | Assumption |
+
+Illustrative sizing: $40M to $50M of Piper-sourced pipeline a year, times 30% from already-known accounts. Every input is an Assumption, to be replaced with S&P's own numbers in Phase 0. Fact: Ratings is the largest segment, with $1.34B of revenue in Q2 2026, up 17%.
+
+Maya Chen at Northbridge Financial Group (Synthetic) researches a credit rating on Monday and asks about oil benchmarks on Wednesday, and the Energy site treats her like a stranger. Two divisions may chase her at once.
 
 The fix sounds simple: connect the four orgs through Data 360, recognize Maya wherever she shows up, and let the agent greet her with context. The risk is in the word "recognize". If identity matching links the wrong two people, the agent will happily share one buyer's history with someone else, and every field it shows will be one it was allowed to show.
 
 > S&P Global is a public company used as a realistic scenario. All data in this repo is synthetic; nothing comes from S&P systems.
+
+## What the live demo shows
+
+The 20-minute demo opens in a Salesforce Developer Edition org, in one Lightning app with three tabs. The full clock is in [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md).
+
+| Stop | What you see | What is real |
+| --- | --- | --- |
+| **Command Center** | One rep's morning with a "second brain": the brief, the forecast, and *Thursday with Maya Chen*, which opens Buyer 360 | A simulation: every name and number is Synthetic and nothing on the page calls an API. See [docs/BUYER_360.md](docs/BUYER_360.md#command-center-tab-added-2026-12-15-art-of-the-possible). |
+| **Buyer 360** | The *Four front doors* strip (*Before: 4 separate Pipers*, then *With Buyer 360*), the unified profile, what the agent may see and what it held back, and a live agent reply | Live: the Energy door calls the Trust Gate; the other doors are Synthetic. Piper reads mapped Individual fields, not this page. |
+| **Data 360 and Agentforce** | Identity resolution, the data graph, the *S&P One Buyer Revenue* semantic model, then Agentforce Builder and Preview | Live in the org. The agent reads the data graph, not the semantic model, which feeds analytics. |
 
 ## What this repo is
 
@@ -171,7 +190,7 @@ You can safely run it again. `make org-down` stops the local services.
 
 **Tested in a live org (2026-12-12).** In Agentforce Preview, the agent called the Apex action, the callout reached the boundary through the tunnel, the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. With a permission missing, the same question failed closed to GENERIC. The data graph lookup works too. The gate still personalizes from the boundary service, not the graph, because the graph does not yet carry match confidence or a refresh time. The fixes from that first deploy are in [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md#results-so-far-developer-edition-2026-12-11-and-12). For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
 
-**Buyer 360: the rep's view (new).** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. The page is laid out like a Salesforce record page, and a rep-facing Agentforce sales agent (`Buyer_360_Sales_Agent`, top right) briefs the rep through the same Trust Gate: allowed facts, and only the names of what is held back. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. The same app has an **Account 360** tab for Northbridge and a **Command Center** tab (one rep's day with a "second brain", a Synthetic simulation) that opens the live demo. See [docs/BUYER_360.md](docs/BUYER_360.md).
+**Buyer 360: the rep's view.** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. The page is laid out like a Salesforce record page, and a rep-facing Agentforce sales agent (`Buyer_360_Sales_Agent`, top right) briefs the rep through the same Trust Gate: allowed facts, and only the names of what is held back. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. The same app has an **Account 360** tab for Northbridge and a **Command Center** tab (one rep's day with a "second brain", a Synthetic simulation) that opens the live demo. See [docs/BUYER_360.md](docs/BUYER_360.md).
 
 **Semantic model for Tableau Next.** *S&P One Buyer Revenue* is live in the org's Semantic Layer: one governed definition of pipeline, wins, Piper-sourced demand and divisions per firm, joined to the same unified buyer the Trust Gate uses. All numbers are Synthetic; Tableau Next is not in the demo org. See [docs/SEMANTIC_MODEL.md](docs/SEMANTIC_MODEL.md).
 
