@@ -171,7 +171,9 @@ You can safely run it again. `make org-down` stops the local services.
 
 **Tested in a live org (2026-12-12).** In Agentforce Preview, the agent called the Apex action, the callout reached the boundary through the tunnel, the gate returned PERSONALIZED, and Output Evaluation marked the answer GROUNDED. With a permission missing, the same question failed closed to GENERIC. The data graph lookup works too. The gate still personalizes from the boundary service, not the graph, because the graph does not yet carry match confidence or a refresh time. The fixes from that first deploy are in [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md#results-so-far-developer-edition-2026-12-11-and-12). For the step-by-step version, or a long-lived org with the services hosted somewhere permanent, see [docs/ORG_DEPLOY_TEST.md](docs/ORG_DEPLOY_TEST.md).
 
-**Buyer 360: the rep's view (new).** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. The page is laid out like a Salesforce record page, and a rep-facing Agentforce sales agent (`Buyer_360_Sales_Agent`, top right) briefs the rep through the same Trust Gate: allowed facts, and only the names of what is held back. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. See [docs/BUYER_360.md](docs/BUYER_360.md).
+**Buyer 360: the rep's view (new).** A Lightning app tab that shows a sales rep one buyer across all divisions: the Data 360 unified profile and the records behind it, the MDM golden company, entitlements read in place, what the agent may see and what it held back, and the agent's live reply with a leak check. The page is laid out like a Salesforce record page, and a rep-facing Agentforce sales agent (`Buyer_360_Sales_Agent`, top right) briefs the rep through the same Trust Gate: allowed facts, and only the names of what is held back. S&P sales leaders asked for it in discovery (Synthetic: scenario fiction). It is the rep's view; Piper reads mapped Individual fields, not this page. `make org-buyer360` deploys only this tab, never the credentials. The same app has an **Account 360** tab for Northbridge and a **Command Center** tab (one rep's day with a "second brain", a Synthetic simulation) that opens the live demo. See [docs/BUYER_360.md](docs/BUYER_360.md).
+
+**Semantic model for Tableau Next.** *S&P One Buyer Revenue* is live in the org's Semantic Layer: one governed definition of pipeline, wins, Piper-sourced demand and divisions per firm, joined to the same unified buyer the Trust Gate uses. All numbers are Synthetic; Tableau Next is not in the demo org. See [docs/SEMANTIC_MODEL.md](docs/SEMANTIC_MODEL.md).
 
 | Also | Command |
 | --- | --- |
@@ -181,9 +183,11 @@ You can safely run it again. `make org-down` stops the local services.
 | Services and console as two containers | `make docker` |
 | Deploy the services to Heroku | `heroku create && git push heroku main` |
 | Deploy only the Salesforce metadata | `make org-deploy`, then `make org-test` |
-| Deploy only the Buyer 360 tab | `make org-buyer360` (restart the boundary first: `make boundary-restart`) |
+| Deploy only the Buyer 360 app (Buyer 360, Account 360, Command Center tabs) | `make org-buyer360` (restart the boundary first: `make boundary-restart`) |
 | Panel-day go/no-go (boundary, tunnel, token, org, both agents, Jack) | `make panel-check` (`QUICK=1` skips the org calls) |
 | Publish the Buyer 360 sales agent (first time) | `make org-sales-agent` |
+| Load the synthetic revenue data (campaigns, opportunities, Piper leads, cases) | `make org-revenue-data` |
+| Build the S&P One Buyer Revenue semantic model in Data 360 | `make org-semantic-model` (see [docs/SEMANTIC_MODEL.md](docs/SEMANTIC_MODEL.md)) |
 
 ---
 
@@ -231,4 +235,6 @@ The synthetic dataset is byte-identical to the evidence pack (`sha256 9fad5380â€
 * [docs/OPERATE.md](docs/OPERATE.md): how it would be run: signals, owners, the off switch and the incident path (designed, not built)
 * [docs/adr/](docs/adr/): the six decisions that shape it
 * [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 20-minute demo, minute by minute
+* [docs/BUYER_360.md](docs/BUYER_360.md): the Buyer 360 app (Buyer 360, Account 360, Command Center)
+* [docs/SEMANTIC_MODEL.md](docs/SEMANTIC_MODEL.md): the S&P One Buyer Revenue semantic model
 * [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI helped build this, and what I accepted, rejected and checked
